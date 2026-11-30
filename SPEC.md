@@ -2,7 +2,7 @@
 
 **Status:** especificação para implementação do MVP. **Versão:** 0.1. **Data:** 2026-11-19.
 
-Este documento detalha o [README](README.md) e define comportamentos, contratos e critérios de conclusão. A [Sprint 1](docs/sprint-1/README.md) entregou contratos, vetores e provas isoladas; os serviços e comandos operacionais do MVP ainda serão implementados. Alterações que afetem contratos, segurança ou resultados experimentais devem atualizar esta especificação e registrar a justificativa em uma decisão de arquitetura (ADR).
+Este documento detalha o [README](README.md) e define comportamentos, contratos e critérios de conclusão. A [Sprint 1](docs/sprint-1/README.md) entregou contratos, vetores e provas isoladas; a [Sprint 2](docs/sprint-2/README.md) integrou e reproduziu em laboratório o fluxo e os serviços no perfil C1. As demais configurações e o aceite integral do MVP permanecem pendentes. Alterações que afetem contratos, segurança ou resultados experimentais devem atualizar esta especificação e registrar a justificativa em uma decisão de arquitetura (ADR).
 
 ## 1. Objetivo e limites
 
@@ -45,7 +45,7 @@ Para a persistência de laboratório C1, o [Compose S2-04](deploy/persistence/co
 
 Não usar execução de processos de linha de comando por assinatura na aplicação ou no benchmark de primitivas. Se a terminação TLS exigir componente separado, documentar a fronteira de confiança, proteger o trecho interno e incluir seu custo nas medições; o grupo negociado deve vir do terminador, nunca de um cabeçalho fornecido pelo cliente.
 
-**Resultado do gate S2-02/S2-03:** a [ADR 0001](docs/adr/0001-stack.md#decisão-para-os-serviços--s2-03) seleciona terminação direta nos adaptadores CPython/OpenSSL e HTTP/1.1 via h11 para REST e SOAP 1.2. O corpo bruto segue para os parsers de S2-02. As [trocas mínimas nos três enlaces](docs/sprint-2/evidence/s2-03.json) observaram os dois grupos nas duas pontas, com a suíte e os controles de sessão do §5; a [regressão dos parsers e assinaturas](docs/sprint-2/evidence/s2-03-body.json) passou na imagem do transporte. O fluxo financeiro C1 e sua autorização operacional continuam dependentes de integração.
+**Resultado do gate S2-02/S2-03:** a [ADR 0001](docs/adr/0001-stack.md#decisão-para-os-serviços--s2-03) seleciona terminação direta nos adaptadores CPython/OpenSSL e HTTP/1.1 via h11 para REST e SOAP 1.2. O corpo bruto segue para os parsers de S2-02. As [trocas mínimas nos três enlaces](docs/sprint-2/evidence/s2-03.json) observaram os dois grupos nas duas pontas, com a suíte e os controles de sessão do §5; a [regressão dos parsers e assinaturas](docs/sprint-2/evidence/s2-03-body.json) passou na imagem do transporte. Posteriormente, o fluxo financeiro C1 e sua autorização operacional foram integrados e reproduzidos em laboratório na [Sprint 2](docs/sprint-2/README.md), com a repetição limpa registrada em [S2-15](docs/sprint-2/evidence/s2-15.json).
 
 ## 3. Modelo de domínio e persistência
 
@@ -275,6 +275,8 @@ Não declarar ausência de perdas apenas pela falta de erros: após interromper 
 
 A [verificação integrada da Sprint 1](docs/sprint-1/README.md#reprodução-e-evidência) cobre contratos, vetores e provas isoladas. Os vetores cobrem a parte de canonicalização e assinatura de T14, mas não demonstram C1–C6 nos dois adaptadores. A verificação da sprint não substitui a execução integral de T01–T14 para o aceite do MVP.
 
+A [evidência S2-15](docs/sprint-2/evidence/s2-15.json) registra a repetição independente em checkout limpo do commit `db10dec4a395de2b9d82cc1b3c1ae8db8dcd5730`: o verificador integrado terminou com saída 0, sete suítes aprovadas e zero skips. Essa execução cobre somente o recorte C1 da matriz, não o aceite integral T01–T14 do MVP. Não houve CI configurada ou executada em runner fixado; a reprodução foi local em laboratório.
+
 Separar testes unitários de domínio, contratos, integração com banco e TLS reais, cenários de segurança e demonstrações ponta a ponta. A suíte de CI do MVP deve executar o fluxo C1 e verificações criptográficas disponíveis no ambiente fixado; a liberação do MVP exige todos os casos acima e as seis configurações, sem considerar testes pulados como aprovados. Benchmarks completos são executados fora da CI compartilhada.
 
 ## 9. Organização e sequência de implementação
@@ -297,10 +299,10 @@ docs/adr/            # decisões técnicas e evidências de viabilidade
 | Etapa | Entrega verificável |
 |---|---|
 | 1 — Viabilidade e contratos | Entregue na Sprint 1: referência de laboratório na ADR 0001, provas isoladas de assinatura e TLS, contratos congelados, vetores canônicos e assinados e fixtures. |
-| 2 — Fluxo C1 | Primeiro cumprir o gate de stack dos serviços (§2). Depois, entregar banco, outbox/inbox, API, simuladores, mTLS, ECDSA e cenário completo com recuperação e conciliação. |
-| 3 — Seis configurações | Provedores ML-DSA e duplo, TLS híbrido, políticas e instrumentação por camada. |
-| 4 — Continuidade | Migração, rotação, falhas em trânsito, testes negativos e piloto de medição. |
-| 5 — Avaliação | Coleta, análise, instruções reproduzíveis e demonstração final. |
+| 2 — Fluxo C1 | Entregue em laboratório no perfil C1 na Sprint 2, após o gate de stack dos serviços (§2): banco, outbox/inbox, API, simuladores, mTLS, ECDSA e cenário integrado com recuperação e conciliação ([S2-15](docs/sprint-2/evidence/s2-15.json)). |
+| 3 — Seis configurações | Pendente: C2–C6, provedores ML-DSA e duplo, TLS híbrido, políticas e instrumentação por camada. |
+| 4 — Continuidade | Pendente: migração, rotação, falhas em trânsito, testes negativos e piloto de medição. |
+| 5 — Avaliação | Pendente: coleta, análise, instruções reproduzíveis e demonstração final. |
 
 A entrega deve oferecer comandos documentados para preparar certificados/chaves e cadastros, iniciar o ambiente, executar testes, demonstrar sucesso e falhas, migrar políticas e coletar/analisar experimentos. Uma instalação limpa deve reproduzir o roteiro sem edição manual do banco. Nomes concretos dos comandos serão definidos com a stack; não apresentar comandos inexistentes como funcionais.
 
