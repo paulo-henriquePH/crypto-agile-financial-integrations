@@ -20,3 +20,25 @@ Leia os arquivos de contexto pertinentes antes de propor ou executar uma mudanç
 - Não substitua silenciosamente a baseline de contratos da Sprint 1. Avalie a compatibilidade e, se houver quebra, explicite a versão e a migração, atualize os vetores e repita as verificações afetadas.
 - Não invente resultados nem trate testes não executados ou pulados como aprovados. Na entrega, indique o que foi verificado e o que permanece pendente.
 - Use apenas dados sintéticos. Não versione segredos, chaves privadas ou relatórios locais não sanitizados.
+
+## Commits e Gitflow
+
+### Conventional Commits
+
+- Após executar as verificações pertinentes e confirmar que passaram, registre as alterações em commits locais. Se uma verificação obrigatória falhar ou não puder ser executada, informe o bloqueio e deixe a mudança sem commit.
+- Faça commits pequenos e coesos no formato `<tipo>(<escopo opcional>): <descrição>`, como `docs(agentes): documentar política de Gitflow`. Use tipos como `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci` e `chore`. Indique quebras de compatibilidade com `!` e explique o impacto e a migração no rodapé `BREAKING CHANGE:`.
+- Revise o diff preparado para o commit (`git diff --cached`) e inclua apenas arquivos ou trechos desta tarefa. Não inclua mudanças preexistentes nem reescreva histórico compartilhado.
+
+### Branches e integração
+
+| Branch | Origem ou entradas | Papel ou destino |
+|---|---|---|
+| `main` | Recebe somente `release/*` e `hotfix/*` | Mantém as versões estáveis; marque cada lançamento com uma tag `vX.Y.Z`. |
+| `develop` | Recebe branches de trabalho e a reintegração de releases e hotfixes | Base para o trabalho da próxima versão. |
+| `feature/*`, `fix/*`, `docs/*`, `chore/*` | `develop` | PR para `develop`. |
+| `release/*` | `develop` | PR para `main`; reintegre os ajustes da release em `develop` por PR. |
+| `hotfix/*` | `main` | PR para `main`; reintegre a correção em `develop` e na `release/*` ativa, se houver, por PR. |
+
+- Antes de editar, confirme a branch de trabalho. Use nomes descritivos em minúsculas, com hífens (ex.: `docs/politica-gitflow`). Preserve branches existentes e não troque de branch se isso puder deslocar alterações de outra tarefa.
+- Não faça commits ou pushes diretos em `main` ou `develop`; integre por pull request (PR), após revisão e aprovação das verificações obrigatórias. Não faça force push em branches compartilhadas.
+- Não publique branches ou tags, abra PRs nem execute merges sem solicitação do usuário.
