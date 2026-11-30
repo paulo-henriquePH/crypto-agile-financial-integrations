@@ -34,11 +34,11 @@ Leia os arquivos de contexto pertinentes antes de propor ou executar uma mudanç
 | Branch | Origem ou entradas | Papel ou destino |
 |---|---|---|
 | `main` | Recebe somente `release/*` e `hotfix/*` | Mantém as versões estáveis; marque cada lançamento com uma tag `vX.Y.Z`. |
-| `develop` | Recebe branches de trabalho e a reintegração de releases e hotfixes | Base para o trabalho da próxima versão. |
+| `develop` | Aceita commits e pushes diretos, PRs de branches de trabalho e merges diretos de releases e hotfixes | Base para o trabalho da próxima versão. |
 | `feature/*`, `fix/*`, `docs/*`, `chore/*` | `develop` | PR para `develop`. |
-| `release/*` | `develop` | PR para `main`; reintegre os ajustes da release em `develop` por PR. |
-| `hotfix/*` | `main` | PR para `main`; reintegre a correção em `develop` e na `release/*` ativa, se houver, por PR. |
+| `release/*` | `develop` | PR para `main`; reintegre os ajustes da release em `develop` por merge direto, sem PR. |
+| `hotfix/*` | `main` | PR para `main`; reintegre a correção em `develop` por merge direto, sem PR, e na `release/*` ativa, se houver, por PR. |
 
 - Antes de editar, confirme a branch de trabalho. Use nomes descritivos em minúsculas, com hífens (ex.: `docs/politica-gitflow`). Preserve branches existentes e não troque de branch se isso puder deslocar alterações de outra tarefa.
-- Não faça commits ou pushes diretos em `main` ou `develop`; integre por pull request (PR), após revisão e aprovação das verificações obrigatórias. Não faça force push em branches compartilhadas.
-- Não publique branches ou tags, abra PRs nem execute merges sem solicitação do usuário.
+- Não faça commits ou pushes diretos em `main`; integre por pull request (PR), após revisão e aprovação das verificações obrigatórias. Em `develop`, commits e pushes diretos são permitidos após as validações aplicáveis. Não faça force push em branches compartilhadas.
+- Só faça push (incluindo publicação de branches ou tags), abra PRs ou execute merges quando o usuário solicitar.
