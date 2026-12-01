@@ -10,6 +10,7 @@ from .runtime import ECDSA, ML_DSA, StandardMessage, body, require
 TYP = 'cafi-v2+jws'
 ALGORITHMS = {ECDSA: 'ES256', ML_DSA: 'ML-DSA-65'}
 LENGTHS = {ECDSA: 64, ML_DSA: 3309}
+PROFILES = {'ECDSA': (ECDSA,), 'ML_DSA': (ML_DSA,), 'DUAL': (ECDSA, ML_DSA)}
 
 
 def b64u(data):
@@ -39,12 +40,16 @@ def header_for(alg, kid):
 
 
 def encode(content, profile, signers, sign):
+    require(profile in PROFILES and tuple(alg for alg, _ in signers) == PROFILES[profile]
+            and len({kid for _, kid in signers}) == len(signers), 'emission profile')
     protected = dict(content['protected'], signatureProfile=profile, signers=signer_list(signers))
     payload = b64u(rfc8785.dumps(dict(protected=protected, payload=content['payload'])))
     signatures = []
     for alg, kid in signers:
         hdr = b64u(rfc8785.dumps(header_for(alg, kid)))
-        signatures.append(dict(protected=hdr, signature=b64u(sign(alg, kid, signing_input(hdr, payload)))))
+        raw = sign(alg, kid, signing_input(hdr, payload))
+        require(len(raw) == LENGTHS[alg], 'emission signature length')
+        signatures.append(dict(protected=hdr, signature=b64u(raw)))
     return rfc8785.dumps(dict(payload=payload, signatures=signatures))
 
 
