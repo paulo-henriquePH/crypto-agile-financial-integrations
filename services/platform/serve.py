@@ -22,11 +22,10 @@ def empty(session, status):
 
 def error_context(wire, route, session, code):
     """Recover only error correlation, never a grant or business content."""
-    parsed = body.parse_json(wire)
-    p = parsed.content['protected']
+    parsed, p, _ = incoming.parse_wire(wire, route, validate=False)
     action, op = p['messageType'], p.get('operationId')
-    route.check(action, op)
-    body.require(action in incoming.policy.actions and parsed.profile == 'ECDSA'
+    incoming.check_route(route, action, op)
+    body.require(action in incoming.policy.actions and parsed.profile == incoming.policy.profile
                  and str(UUID(p['messageId'])) == p['messageId']
                  and ((action == 'CREATE_OPERATION' and op is None) or
                       (action == 'QUERY_OPERATION' and str(UUID(op)) == op)), 'invalid context')
@@ -64,12 +63,15 @@ def handle(session):
     status, op, payload = outcome
     typ = 'ERROR' if status >= 400 else ctx.action + '_RESULT'
     template = envelope(outgoing.policy, typ, payload, op, ctx.message)
-    send_response(session, outgoing, route, ctx, template, SECRET, status)
+    response_wire = send_response(session, outgoing, route, ctx, template, SECRET, status)
     protected = json.loads(template)['protected']
     print(json.dumps(dict(service='platform', at=store.stamp(), correlationId=ctx.message,
         messageId=protected['messageId'], operationId=op, instructionVersion=1, sender=ctx.sender,
-        action=ctx.action, policyVersion=1, keyId=outgoing.policy.signing_key_id,
-        group=session.observation['group'], signatureProfile='ECDSA', status=status, code=payload.get('code'))),
+         action=ctx.action, policyVersion=1, keyId=outgoing.policy.signers[0][1],
+         keyIds=[kid for _, kid in outgoing.policy.signers], requestBytes=len(wire), responseBytes=len(response_wire),
+         group=session.observation['group'], protocol=session.observation['protocol'],
+         ciphersuite=session.observation['ciphersuite'], wireFormat=outgoing.policy.wire,
+         signatureProfile=outgoing.policy.profile, status=status, code=payload.get('code'))),
         flush=True)
 
 

@@ -46,11 +46,10 @@ def transact(wire, route, session):
 
 
 def error_context(wire, route, session, code):
-    parsed = body.parse_json(wire)
-    p = parsed.content['protected']
-    body.require(parsed.profile == 'ECDSA' and p['messageType'] in incoming.policy.actions
+    parsed, p, _ = incoming.parse_wire(wire, route, validate=False)
+    body.require(parsed.profile == incoming.policy.profile and p['messageType'] in incoming.policy.actions
                  and all(str(UUID(p[k])) == p[k] for k in ('operationId', 'messageId')), 'invalid context')
-    route.check(p['messageType'], p['operationId'])
+    incoming.check_route(route, p['messageType'], p['operationId'])
     incoming.authenticate(parsed, p, session)
     return Request(p['messageType'], p['messageId'], p['operationId'], p['senderId'], p['recipientId'],
                    p['environment'], None, error_only=code)
@@ -81,11 +80,16 @@ def handle(session):
     status, op, payload = outcome
     template = envelope(outgoing.policy, 'ERROR' if status >= 400 else ctx.action + '_RESULT',
                         payload, op, ctx.message)
-    send_response(session, outgoing, route, ctx, template, SECRET, status)
+    response_wire = send_response(session, outgoing, route, ctx, template, SECRET, status)
     print(json.dumps(dict(service='custodian', at=store.stamp(), correlationId=ctx.message,
           messageId=json.loads(template)['protected']['messageId'], operationId=op, instructionVersion=1,
-          sender=ctx.sender, action=ctx.action, group=session.observation['group'], signatureProfile='ECDSA',
-          policyVersion=1, keyId=outgoing.policy.signing_key_id, status=status, code=payload.get('code'))), flush=True)
+          sender=ctx.sender, action=ctx.action, group=session.observation['group'],
+          protocol=session.observation['protocol'], ciphersuite=session.observation['ciphersuite'],
+          wireFormat=outgoing.policy.wire, signatureProfile=outgoing.policy.profile,
+          policyVersion=1, keyId=outgoing.policy.signers[0][1],
+          keyIds=[kid for _, kid in outgoing.policy.signers], requestBytes=len(wire),
+          responseBytes=len(response_wire) if response_wire is not None else None,
+          status=status, code=payload.get('code'))), flush=True)
 
 
 class Handler(socketserver.BaseRequestHandler):
