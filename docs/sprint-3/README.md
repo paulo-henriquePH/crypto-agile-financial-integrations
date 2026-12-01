@@ -1,6 +1,6 @@
 # Sprint 3 — índice
 
-**Status:** planejamento da Sprint 3; a revisão preparatória não encerra nenhuma task da sprint.
+**Status:** S3-01 é a revisão documental de partida; S3-02–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
 
 Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
 
@@ -27,7 +27,7 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 
 | Onde procurar por task | Estado / conteúdo esperado |
 |---|---|
-| S3-01 — plano e escopo acima | Critérios documentados; não são evidência funcional |
+| S3-01 — [plano](../SPRINT-3.md#s3-01--fixar-o-ponto-de-partida) e [matriz](scope.md#matriz-de-aceite-operacional) | Revisão documental de referências, tarefas e testemunhos previstos; não é evidência funcional nem valida as células |
 | S3-02–04 — políticas, envelopes, transporte | Pendente: isolamento, corpus, rejeições e observações TLS pareadas |
 | S3-05–06 — integrações REST e SOAP | Pendente: matriz REST e células clássicas SOAP com cobertura completa, incluindo erros assinados; lacunas SOAP PQ registradas separadamente |
 | S3-07 — instrumentação | Pendente: dicionário e amostras funcionais, sem benchmark |

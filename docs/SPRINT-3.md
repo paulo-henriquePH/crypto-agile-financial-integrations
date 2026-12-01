@@ -28,8 +28,8 @@ Ordem estrita: cada task depende do commit aprovado da anterior. Resultados e co
 
 ### S3-01 — Fixar o ponto de partida
 
-- **Entrada:** planos, índices e evidências das Sprints 1/2, contratos, ADR e serviços atuais.
-- **Entrega:** este plano, escopo e índice inicial. **Aceite:** referências identificam exatamente o que foi demonstrado; cada célula tem tasks e testemunhos previstos.
+- **Entrada:** planos, índices e evidências das Sprints 1/2, contratos v1/v2, ADRs e serviços atuais.
+- **Entrega:** este plano, [escopo e matriz](sprint-3/scope.md) e [índice](sprint-3/README.md). **Aceite:** referências identificam exatamente o que foi demonstrado; cada célula tem tasks e testemunhos previstos, sem confundir a revisão preparatória v2 com o aceite da sprint.
 - **Verificação/evidência:** conferir links, IDs, revisões e diff contra SPEC/README; o artefato é a matriz documental, sem resultado de teste funcional.
 
 ### S3-02 — Resolver política, identidade e chaves
