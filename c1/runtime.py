@@ -7,12 +7,21 @@ import os
 import stat
 
 from spikes.tls import proof as tls
-from tests.contracts.signed_crypto import ECDSA, OpenSSL, PTR, INT, TEXT
+from tests.contracts.signed_crypto import ECDSA, ML_DSA, OpenSSL, PTR, INT, TEXT
 
 body = import_module('spikes.s2-02.envelopes')
 http = import_module('spikes.s2-03.transport')
 ROOT = Path(__file__).resolve().parents[1]
 require = body.require
+
+
+@dataclass(frozen=True)
+class StandardMessage:
+    """One primitive input per signature, distinct from the v1 shared preimage."""
+    content: object
+    inputs: tuple[bytes, ...]
+    profile: str
+    signatures: tuple[tuple[str, str, bytes], ...]
 
 
 @dataclass(frozen=True)
@@ -52,17 +61,18 @@ def configured_client_spki(directory, certificate):
             api.SSL_free(ssl)
 
 
-def private_sign(crypto, secret, expected_spki, canonical):
+def private_sign(crypto, secret, expected_spki, canonical, algorithm=ECDSA):
     """Unencrypted PEM in a private, read-only secret mount; validate before use."""
+    limit = 4096
     with Path(secret).open('rb') as stream:
         info = os.fstat(stream.fileno())
         require(stat.S_ISREG(info.st_mode) and not info.st_mode & 0o077, 'secret permissions')
-        pem = stream.read(4097)
-    require(len(pem) <= 4096 and pem.startswith(b'-----BEGIN PRIVATE KEY-----'), 'PKCS8 PEM')
+        pem = stream.read(limit + 1)
+    require(len(pem) <= limit and pem.startswith(b'-----BEGIN PRIVATE KEY-----'), 'PKCS8 PEM')
     with crypto.owned(crypto.bind('BIO_new_mem_buf', PTR, TEXT, INT)(pem, len(pem)),
                       'BIO_free', 'secret buffer') as bio:
         load = crypto.bind('PEM_read_bio_PrivateKey', PTR, PTR, PTR, PTR, PTR)
         with crypto.owned(load(bio, None, None, None), 'EVP_PKEY_free', 'message key') as key:
             require(crypto.export_public(key) == expected_spki, 'wrong signing secret')
-            with crypto.public(ECDSA, expected_spki):
-                return crypto.sign(ECDSA, key, canonical)
+            with crypto.public(algorithm, expected_spki):
+                return crypto.sign(algorithm, key, canonical)

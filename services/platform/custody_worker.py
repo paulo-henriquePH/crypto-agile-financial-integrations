@@ -145,8 +145,10 @@ class Worker:
             log(operation, action, 'FAILED', attemptId=attempt, request=str(request) if request else None,
                 **preflight_error)
             return False
+        policy = self.client.out.policy
         tags = dict(attemptId=attempt, participant=recipient, policyVersion=1,
-                    keyId=self.client.out.policy.signing_key_id)
+                    keyId=policy.signers[0][1], keyIds=[kid for _, kid in policy.signers],
+                    wireFormat=policy.wire, signatureProfile=policy.profile)
         try:
             if action == store.KIND:
                 log(operation, action, 'SENT', request=request, attempt=job.attempts+1, **tags)

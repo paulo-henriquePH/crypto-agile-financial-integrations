@@ -13,25 +13,25 @@ As provas de primitivas da Sprint 1 e os gates S2-02/S2-03 (corpos e trocas mín
 
 ## Matriz de aceite operacional
 
-Cada célula abaixo é um **caso pendente**, identificado no futuro relatório por configuração e protocolo. Em cada linha usar uma política estática por enlace, provisionada antes da execução isolada. REST compreende **ambos** os enlaces (gestora→plataforma e plataforma→custodiante); SOAP é plataforma→administrador. Cada seta inclui o caminho de volta.
+Esta matriz orienta o aceite da sprint, não reclassifica a prova preparatória. Usar uma política estática por enlace, provisionada antes da execução isolada. REST compreende **ambos** os enlaces (gestora→plataforma e plataforma→custodiante) em JWS; SOAP é plataforma→administrador em WS-Security. Cada seta inclui o caminho de volta. O [binding v2](../../contracts/v2/) não substitui os vetores e a reprodução C1 v1.
 
 | Configuração | Grupo TLS exigido | Perfil de mensagem | REST/JSON (S3-05/08) | SOAP/XML (S3-06/08) |
 |---|---|---|---|---|
 | C1 | X25519 | ECDSA | C1-REST | C1-SOAP |
-| C2 | X25519 | ML_DSA | C2-REST | C2-SOAP |
-| C3 | X25519 | DUAL | C3-REST | C3-SOAP |
+| C2 | X25519 | ML_DSA | C2-REST | Bloqueado — URI em draft |
+| C3 | X25519 | DUAL | C3-REST | Bloqueado — depende de ML-DSA SOAP |
 | C4 | X25519MLKEM768 | ECDSA | C4-REST | C4-SOAP |
-| C5 | X25519MLKEM768 | ML_DSA | C5-REST | C5-SOAP |
-| C6 | X25519MLKEM768 | DUAL | C6-REST | C6-SOAP |
+| C5 | X25519MLKEM768 | ML_DSA | C5-REST | Bloqueado — URI em draft |
+| C6 | X25519MLKEM768 | DUAL | C6-REST | Bloqueado — depende de ML-DSA SOAP |
 
 **Para preencher uma célula**, correlacionar `runId`, caso, enlace, operação, tentativa, `messageId` e `requestMessageId` a estes testemunhos:
 
-1. **Contrato real:** criação e consulta da plataforma, submissão e consulta do custodiante; `RegisterOperation` e `GetOperation` SOAP 1.2. Verificar pedidos, resultados e pelo menos um `ERROR` pós-autenticação por interface (no SOAP, `Fault/Detail/Message`). Falha de handshake ou parsing pode impedir resposta assinada. Não inferir ausência por HTTP ou Fault externo.
+1. **Contrato real:** criação e consulta da plataforma, submissão e consulta do custodiante; `RegisterOperation` e `GetOperation` SOAP 1.2. Verificar pedidos, resultados e pelo menos um `ERROR` pós-autenticação por interface (no SOAP v2, `Fault/Detail/SignedContent`). Falha de handshake ou parsing pode impedir resposta assinada. Não inferir ausência por HTTP ou Fault externo.
 2. **Proteção efetiva:** política e versão locais, identidade do par, algoritmos e `keyId` realmente usados para assinar e verificar; grupo lido da conexão do próprio POST em cliente **e** servidor, versão, suíte e algoritmo do certificado. Ausência de observação, divergência ou fallback invalida a célula.
-3. **Negativos:** T05/T07/T08 em cada célula, T06 nas quatro células DUAL. Em cada direção, rejeitar conteúdo adulterado ou expirado, contexto ou chave indevidos; para DUAL retirar primeiro ECDSA, depois ML-DSA e invalidar cada uma separadamente. Verificar recusa integral inclusive no retorno e no erro, sem efeito, projeção ou autorização de reenvio indevidos. T14 exige tanto interoperabilidade com os vetores como as doze execuções; uma não substitui a outra.
+3. **Negativos:** T05/T07/T08 em cada célula elegível, T06 nas duas células REST DUAL. Em cada direção, rejeitar conteúdo adulterado ou expirado, contexto ou chave indevidos; para DUAL retirar primeiro ECDSA, depois ML-DSA e invalidar cada uma separadamente. Verificar recusa integral inclusive no retorno e no erro, sem efeito, projeção ou autorização de reenvio indevidos. Em T14, vetores e execuções não se substituem; registrar separadamente as células bloqueadas.
 
 ## Limites e decisões em aberto
 
-- Manter v1, as rotas/ações e a região assinada; sem campos de telemetria no wire. A plataforma autentica e assina como plataforma, preserva a gestora no negócio. TLS híbrido muda o estabelecimento de chaves, não o certificado nem a autenticação mútua.
-- Confirmar em S3-02 a representação local das políticas imutáveis e dos vários `keyId` por direção; em S3-06, o cálculo de admissão do snapshot SOAP com respostas ML-DSA/DUAL ainda dentro de 256 KiB; em S3-07, a fonte de bytes/pacotes TLS e recursos por processo. Nenhuma dessas questões autoriza mudar limite, contrato ou método. Se a solução exigir mudança, bloquear, apresentar alternativas, impacto e ADR conforme o [fluxo de decisões](../../.context/decisoes.md); atualizar SPEC e, se mudar fronteira, o [modelo de ameaças](../security/threat-model.md) antes de prosseguir.
+- Preservar v1 para reprodução. Não acrescentar telemetria ao wire. A plataforma autentica e assina como plataforma, preserva a gestora no negócio. TLS híbrido muda o estabelecimento de chaves, não a autenticação mútua.
+- Seguir as condições da [ADR 0002](../adr/0002-formatos-migracao.md) para reconsiderar SOAP PQ. Em S3-07, definir a fonte de bytes/pacotes TLS e recursos por processo. Nenhuma dessas questões autoriza mudar limite, contrato ou método sem revisão.
 - **Sprint 4:** ativação/janela de políticas, conexões antigas, rotação, operações em trânsito, migração sob carga (T10/T11) e piloto. **Sprint 5:** coleta definitiva, estatística comparativa, relatório e demonstração final. O aceite desta matriz não encerra T01–T14 do MVP.

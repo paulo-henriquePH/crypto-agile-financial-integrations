@@ -1,0 +1,94 @@
+openapi: 3.1.0
+info:
+  title: CAFI — bindings REST de mensagem v2
+  version: 2.0.0
+  description: >-
+    Hosts e semântica financeira dos respectivos contratos v1. O corpo usa JWS
+    General JSON e o perfil local obrigatório em README.md; o schema só descreve
+    a estrutura externa. Falhas anteriores à autenticação podem não ter corpo.
+paths:
+  /v2/operations:
+    post:
+      operationId: createOperation
+      requestBody: {$ref: '#/components/requestBodies/Signed'}
+      responses:
+        '200': {$ref: '#/components/responses/Created'}
+        '201': {$ref: '#/components/responses/Created'}
+        default: {$ref: '#/components/responses/Error'}
+  /v2/operations/{operationId}/status-queries:
+    post:
+      operationId: queryOperation
+      parameters: [{$ref: '#/components/parameters/OperationId'}]
+      requestBody: {$ref: '#/components/requestBodies/Signed'}
+      responses:
+        '200': {$ref: '#/components/responses/Signed'}
+        default: {$ref: '#/components/responses/Error'}
+  /v2/instructions:
+    post:
+      operationId: submitInstruction
+      requestBody: {$ref: '#/components/requestBodies/Signed'}
+      responses:
+        '202': {$ref: '#/components/responses/Signed'}
+        default: {$ref: '#/components/responses/Error'}
+  /v2/instructions/{operationId}/status-queries:
+    post:
+      operationId: queryInstruction
+      parameters: [{$ref: '#/components/parameters/OperationId'}]
+      requestBody: {$ref: '#/components/requestBodies/Signed'}
+      responses:
+        '200': {$ref: '#/components/responses/Signed'}
+        default: {$ref: '#/components/responses/Error'}
+components:
+  parameters:
+    OperationId:
+      name: operationId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  requestBodies:
+    Signed:
+      required: true
+      content:
+        application/jose+json:
+          schema: {$ref: '#/components/schemas/GeneralJWS'}
+  responses:
+    Created:
+      description: Resultado de criação assinado; Location usa o caminho v2.
+      headers:
+        Location:
+          required: true
+          schema: {type: string, pattern: '^/v2/operations/'}
+      content:
+        application/jose+json:
+          schema: {$ref: '#/components/schemas/GeneralJWS'}
+    Signed:
+      description: Resultado assinado.
+      content:
+        application/jose+json:
+          schema: {$ref: '#/components/schemas/GeneralJWS'}
+    Error:
+      description: Erro de aplicação assinado ou erro sem corpo antes da autenticação.
+      content:
+        application/jose+json:
+          schema: {$ref: '#/components/schemas/GeneralJWS'}
+  schemas:
+    Segment:
+      type: string
+      pattern: '^[A-Za-z0-9_-]+$'
+    GeneralJWS:
+      type: object
+      additionalProperties: false
+      required: [payload, signatures]
+      properties:
+        payload: {$ref: '#/components/schemas/Segment'}
+        signatures:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            type: object
+            additionalProperties: false
+            required: [protected, signature]
+            properties:
+              protected: {$ref: '#/components/schemas/Segment'}
+              signature: {$ref: '#/components/schemas/Segment'}

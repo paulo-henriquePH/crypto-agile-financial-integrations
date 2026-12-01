@@ -1,6 +1,6 @@
 # Especificação técnica — Crypto-Agile Financial Integrations
 
-**Status:** especificação para implementação do MVP. **Versão:** 0.1. **Data:** 2026-11-19.
+**Status:** especificação para implementação do MVP. **Versão:** 0.2. **Data:** 2026-11-30.
 
 Este documento detalha o [README](README.md) e define comportamentos, contratos e critérios de conclusão. A [Sprint 1](docs/sprint-1/README.md) entregou contratos, vetores e provas isoladas; a [Sprint 2](docs/sprint-2/README.md) integrou e reproduziu em laboratório o fluxo e os serviços no perfil C1. As demais configurações e o aceite integral do MVP permanecem pendentes. Alterações que afetem contratos, segurança ou resultados experimentais devem atualizar esta especificação e registrar a justificativa em uma decisão de arquitetura (ADR).
 
@@ -8,7 +8,7 @@ Este documento detalha o [README](README.md) e define comportamentos, contratos 
 
 Implementar um ambiente reproduzível no qual uma gestora registra uma compra fictícia de debênture, um custodiante REST processa e simula a liquidação, e um administrador SOAP registra o resultado. A plataforma deve conciliar os registros e permitir a troca de perfis criptográficos por integração sem modificar as regras financeiras.
 
-O MVP cobre ECDSA P-256, ML-DSA-65 e assinatura dupla na camada de mensagem; X25519 e X25519MLKEM768 no estabelecimento de chaves TLS 1.3. Certificados e autenticação TLS permanecem tradicionais. Não inclui instituições reais, negociação, cálculo de PU a partir da taxa, HSM, interface gráfica, notificações assíncronas externas ou autenticação TLS pós-quântica.
+O MVP prevê ECDSA P-256, ML-DSA-65 e assinatura dupla no REST/JWS e ECDSA P-256 no SOAP/WS-Security. SOAP PQ é uma lacuna de compatibilidade, não um regime disponível. A avaliação prevê X25519 e X25519MLKEM768 no estabelecimento de chaves TLS 1.3; certificados e autenticação TLS permanecem tradicionais. Não inclui instituições reais, negociação, cálculo de PU a partir da taxa, HSM, interface gráfica, notificações assíncronas externas ou autenticação TLS pós-quântica.
 
 **Invariantes:** uma instrução produz no máximo um efeito financeiro simulado; recebimento não significa aceitação; aceitação não significa liquidação; divergência de conciliação não altera o estado da liquidação; falha técnica não implica rejeição financeira; nenhum mecanismo exigido pode ser reduzido automaticamente para contornar incompatibilidade.
 
@@ -121,7 +121,7 @@ A [verificação com conexões concorrentes](docs/sprint-2/evidence/s2-06.json) 
 Em consulta já autenticada, divergência entre UUID da rota e UUID assinado retorna `400`
 com `ERROR/INVALID_SCHEMA` correlacionado à mensagem e ao UUID protegidos, antes da consulta de titularidade.
 
-A [baseline congelada da Sprint 1](docs/sprint-1/README.md#congelamento-e-compatibilidade) é a referência para os conectores: inclui [OpenAPI para REST](contracts/openapi/), [WSDL/XSD para SOAP](contracts/soap/) e exemplos e vetores em `contracts/`. Avaliar a compatibilidade antes de alterar esses artefatos; mudanças incompatíveis exigem versão e migração explícitas, atualização dos vetores e repetição das verificações afetadas e da verificação integrada. Rejeitar campos desconhecidos ou duplicados e tipos ou versões não suportados. Usar UTF-8, timestamps UTC em RFC 3339 e identificadores UUID para mensagens e operações.
+A [baseline congelada da Sprint 1](docs/sprint-1/README.md#congelamento-e-compatibilidade) é a referência **v1** reproduzida em C1 histórico: [OpenAPI REST](contracts/openapi/), [WSDL/XSD SOAP](contracts/soap/) e vetores. A tabela a seguir descreve v1. O [binding v2](contracts/v2/) é a referência principal do experimento conforme a [ADR 0002](docs/adr/0002-formatos-migracao.md): altera corpo/tipo de mídia REST e proteção SOAP, prefixo `/v2` no REST e caminho `/v2/soap` e ação `urn:cafi:administrator:v2:*` no SOAP. Preserva contratos de domínio, status, correlação e versão lógica `1.0`; no SOAP, o `ERROR` v2 está em `Fault/Detail/SignedContent`. Novas incompatibilidades exigem migração explícita, vetores e regressão. Rejeitar campos desconhecidos ou duplicados e tipos ou versões não suportados. Usar UTF-8, timestamps UTC em RFC 3339 e identificadores UUID para mensagens e operações.
 
 | Interface | Operação | Resultado |
 |---|---|---|
@@ -168,7 +168,7 @@ As consultas de acompanhamento usam intervalo inicial de 1 s. Timeout de conexã
 
 Usar mTLS com CA local de laboratório, verificação de cadeia e nome do servidor e certificados individuais por participante. Vincular a identidade autenticada ao `senderId` e às permissões de carteira e ação. A plataforma assina como plataforma nos conectores, preservando `managerId` no payload; não representa a assinatura da gestora como assinatura ponta a ponta até o administrador. A plataforma é uma fronteira de confiança explícita.
 
-O envelope possui `protected`, `payload` e `signatures`. O bloco `protected` contém `schemaVersion`, `messageId`, `messageType`, `senderId`, `recipientId`, `environment`, `operationId` quando já existente, `instructionVersion`, `issuedAt`, `expiresAt`, `policyVersion`, `signatureProfile`, `canonicalization` e `signers` (lista ordenada de algoritmo e `keyId`). Respostas incluem `requestMessageId` nesse bloco. Na criação, a operação ainda não tem UUID; sua identidade é `clientOrderId` no payload. As regras de obrigatoriedade são específicas por tipo e não aceitam `null` como substituto de campo ausente.
+O envelope **v1** possui `protected`, `payload` e `signatures`. O bloco `protected` contém `schemaVersion`, `messageId`, `messageType`, `senderId`, `recipientId`, `environment`, `operationId` quando já existente, `instructionVersion`, `issuedAt`, `expiresAt`, `policyVersion`, `signatureProfile`, `canonicalization` e `signers` (lista ordenada de algoritmo e `keyId`). Respostas incluem `requestMessageId` nesse bloco. Na criação, a operação ainda não tem UUID; sua identidade é `clientOrderId` no payload. As regras de obrigatoriedade são específicas por tipo e não aceitam `null` como substituto de campo ausente. A tabela e as regras de representação a seguir preservam os bytes históricos v1.
 
 Cada assinatura cobre integralmente o conteúdo protegido e o payload. A lista de signatários também é assinada; não aceitar algoritmo ou chave fornecidos somente fora dessa região. `signatures` contém uma entrada por signatário, com assinatura em Base64 padrão com padding, sem quebras. O receptor exige correspondência exata entre lista, perfil e política local.
 
@@ -188,6 +188,13 @@ Limites iniciais: 256 KiB por mensagem recebida, profundidade máxima 32 e exata
 
 Validade padrão de mensagem: 120 s; tolerância máxima de relógio: 5 s. Exigir `issuedAt <= agora + tolerância`, `expiresAt >= agora - tolerância` e `0 < expiresAt - issuedAt <= 120 s`. O relógio de segurança usa UTC real injetável em testes; o relógio financeiro simulado é independente. Registrar IDs recebidos e manter as chaves de idempotência por toda a vida da base do experimento, inclusive após expiração de envelopes.
 
+### Proteção v2 nos conectores
+
+- **REST/JWS General JSON:** inclusive nos perfis simples. Cada assinatura cobre os segmentos Base64url recebidos de seu header protegido (`alg`, `kid`, `typ`) e do payload comum. O emissor usa JCS para `{protected, payload}`; o receptor não o reconstrói antes de verificar. Perfil e manifesto ordenado ficam dentro do payload assinado. Rejeitar duplicatas internas/externas e preservar strings financeiras. `ES256` usa `r || s` de 64 B. `ML-DSA-65` (RFC 9964) usa assinatura bruta de 3309 B, modo puro, contexto vazio.
+- **DUAL no REST:** duas assinaturas independentes, não algoritmo composto. Exatamente `ES256` e `ML-DSA-65`, nessa ordem, com chaves autorizadas e todas as assinaturas válidas. O manifesto/perfil declarado precisa corresponder à política local, que não é deduzida da mensagem. Rejeitar perfil duplo em participante exclusivamente clássico, mesmo se a assinatura ES256 for válida; aceitar ECDSA simples somente quando a política a exige.
+- **SOAP/WS-Security:** permitir somente ECDSA P-256/SHA-256 em `ds:Signature` dentro de `wsse:Security`. Validar a única `Reference #body`, o digest SHA-256 do Body real (inclusive Fault) e a assinatura de `SignedInfo`, com Exclusive C14N sem comentários. Não resolver referências externas nem chave recebida. Processar exatamente o `SignedContent` descendente do Body autenticado e validar a correspondência com a ação. O cálculo de admissão de snapshot em v2 usa o mesmo serializador WS-Security das respostas, com assinatura de largura fixa. SOAP PQ/duplo e variantes de tokens/WS-Policy não são suportados neste perfil.
+- **Política e efeitos:** a configuração local vincula formato e perfil à integração e signatários a cada direção; identidade mTLS, autorização, validade e correlação não se alteram. Não tentar formato ou assinatura alternativos em caso de erro. Autenticar antes de consultar recibos ou aplicar efeito. O provisionamento estático v2 não é uma migração em execução; reter bytes históricos e usar o procedimento abaixo para troca operacional.
+
 ### TLS, políticas e chaves
 
 Para `CREATE_OPERATION_RESULT`, a correlação da tentativa inclui o digest SHA-256 da boleta em JCS; a boleta integral no snapshot deve corresponder à enviada. Em REST, conferir o código assinado contra o status também na recepção: `FORBIDDEN` corresponde exclusivamente a `403`, e `NOT_FOUND` a `404`.
@@ -205,7 +212,7 @@ TLS deve aceitar apenas versão 1.3, com grupo X25519 ou X25519MLKEM768 conforme
 | Campo da política | Regra |
 |---|---|
 | `integrationId`, `version` | Integração e versão monotônica imutável. Cada direção define emissor e destinatário autorizados. |
-| `tlsGroup`, `signatureProfile` | Grupo exigido e perfil `ECDSA`, `ML_DSA` ou `DUAL`. |
+| `tlsGroup`, `signatureProfile`, binding | Grupo exigido, binding local por integração e perfil dentre os elegíveis para esse binding. |
 | `signingKeyIds`, `trustedKeyIds` | Chaves de emissão e conjunto autorizado de verificação por participante e algoritmo. |
 | `activateAt`, `previousVersion`, `acceptPreviousUntil` | Instante de ativação e janela explícita para a versão anterior. |
 | `maxMessageAgeSeconds`, `clockSkewSeconds` | Limites de validade, consistentes nos dois lados. |
@@ -246,7 +253,7 @@ Logs estruturados devem conter horário UTC, serviço, `correlationId`, `message
 
 Expor liveness e readiness separadas; readiness verifica banco, chaves e política utilizáveis. Medir tempos com relógio monotônico e segmentar canonicalização, assinatura, verificação, serialização, transporte e persistência. Não somar percentis de segmentos para produzir um percentil fim a fim.
 
-O protocolo de amostragem, aquecimento, carga e análise permanece definido na [metodologia do README](README.md#metodologia-de-avaliação). A implementação deve executar C1–C6, separar conexões novas/persistentes e reproduzir os cenários de rede e migração. Registrar configuração planejada e mecanismo observado; divergência invalida a execução, sem excluir silenciosamente suas falhas do relatório.
+O protocolo de amostragem, aquecimento, carga e análise está na [metodologia do README](README.md#metodologia-de-avaliação). Comparar primeiro v1 e v2 por enlace clássico com boleta, política e TLS fixos; depois comparar perfis mantendo JWS e o transporte fixos. Executar C1–C6 REST e C1/C4 SOAP, separar conexões novas/persistentes e reproduzir os cenários elegíveis. Classificar SOAP PQ como lacuna de compatibilidade e não imputar resultados. Registrar configuração, pares e mecanismos observados; divergência invalida a execução, sem excluir silenciosamente suas falhas. Bytes do corpo podem ser observados no gate funcional; latência, vazão, recursos e continuidade sob carga exigem piloto e coleta.
 
 Cada execução produz manifesto com commit, ambiente, bibliotecas, políticas sem segredos, semente, relógio financeiro, carga, número de amostras e parâmetros de rede. Dados brutos devem incluir `runId`, configuração, protocolo, regime de conexão, operação medida, duração, tamanho, resultado e mecanismos observados. Registrar geração de chaves separadamente do fluxo normal, no qual chaves são reutilizadas.
 
@@ -262,22 +269,22 @@ Não declarar ausência de perdas apenas pela falta de erros: após interromper 
 | T02 | Duas criações simultâneas com a mesma identidade; repetição com conteúdo alterado. | Uma operação; conflito para conteúdo diferente. |
 | T03 | Timeout após commit no custodiante e reinício do worker. | Recuperação por consulta; nenhum lançamento duplicado. |
 | T04 | Indisponibilidade do administrador. | Liquidação preservada; atualização persistida e retomável; conciliação `NOT_READY`. |
-| T05 | Mensagem adulterada, expirada, de outro destinatário/ambiente ou assinada por chave não autorizada. | Rejeição sem efeito financeiro em todos os perfis e protocolos. |
+| T05 | Mensagem adulterada, expirada, de outro destinatário/ambiente ou assinada por chave não autorizada. | Rejeição sem efeito financeiro em todos os perfis elegíveis de cada protocolo. |
 | T06 | Remover ou invalidar uma assinatura no perfil duplo; trocar algoritmo ou `keyId`. | Rejeição integral. |
 | T07 | JSON duplicado; XML com entidades, Body duplicado ou conteúdo assinado substituído. | Rejeição antes de processar negócio; nenhuma resolução externa. |
 | T08 | Certificado inválido, identidade incompatível ou grupo TLS sem interseção. | Falha explícita, sem fallback. |
 | T09 | Envelope repetido, reemissão válida e mesmo `messageId` com bytes diferentes. | Sem novo efeito; reemissão recupera resultado; conflito de ID é rejeitado. |
-| T10 | C1→C4, C1→C5, C1→C6 e rotação com operações em trânsito. | Convergência mensurada; zero perdas e duplicidades; política anterior recusada após a janela. |
+| T10 | Transições elegíveis da metodologia, inclusive v1→v2 e rotação com operações em trânsito. | Convergência mensurada; zero perdas e duplicidades; política anterior recusada após a janela. |
 | T11 | Nova requisição em conexão antiga após ativação; chave revogada durante janela. | Rejeição; nenhuma extensão implícita da política anterior. |
 | T12 | Evento antigo/duplicado, sequência com lacuna e divergência financeira inserida. | Sem regressão de estado; consulta resolve lacuna; divergência identificada por campo. |
 | T13 | Reinício após outbox e após aplicação de efeito, antes da confirmação. | Estado recuperável e efeito aplicado uma única vez. |
-| T14 | Vetores de canonicalização e assinatura e seis configurações nos dois adapters. | Verificação interoperável e mecanismo efetivo igual ao exigido. |
+| T14 | Vetores v1/v2; seis configurações em JWS e duas clássicas em WS-Security. | Provas cruzadas independentes por binding, mecanismo efetivo igual ao exigido e lacunas registradas, sem fallback. |
 
 A [verificação integrada da Sprint 1](docs/sprint-1/README.md#reprodução-e-evidência) cobre contratos, vetores e provas isoladas. Os vetores cobrem a parte de canonicalização e assinatura de T14, mas não demonstram C1–C6 nos dois adaptadores. A verificação da sprint não substitui a execução integral de T01–T14 para o aceite do MVP.
 
 A [evidência S2-15](docs/sprint-2/evidence/s2-15.json) registra a repetição independente em checkout limpo do commit `db10dec4a395de2b9d82cc1b3c1ae8db8dcd5730`: o verificador integrado terminou com saída 0, sete suítes aprovadas e zero skips. Essa execução cobre somente o recorte C1 da matriz, não o aceite integral T01–T14 do MVP. Não houve CI configurada ou executada em runner fixado; a reprodução foi local em laboratório.
 
-Separar testes unitários de domínio, contratos, integração com banco e TLS reais, cenários de segurança e demonstrações ponta a ponta. A suíte de CI do MVP deve executar o fluxo C1 e verificações criptográficas disponíveis no ambiente fixado; a liberação do MVP exige todos os casos acima e as seis configurações, sem considerar testes pulados como aprovados. Benchmarks completos são executados fora da CI compartilhada.
+Separar testes unitários de domínio, contratos, integração com banco e TLS reais, cenários de segurança e demonstrações ponta a ponta. A suíte de CI do MVP deve executar o fluxo C1 e verificações criptográficas disponíveis no ambiente fixado; a liberação exige os casos e células elegíveis, sem considerar testes pulados como aprovados. A [verificação pré-Sprint 3](docs/sprint-3/README.md) cobre apenas o recorte documentado. Benchmarks completos são executados fora da CI compartilhada.
 
 ## 9. Organização e sequência de implementação
 
@@ -300,10 +307,10 @@ docs/adr/            # decisões técnicas e evidências de viabilidade
 |---|---|
 | 1 — Viabilidade e contratos | Entregue na Sprint 1: referência de laboratório na ADR 0001, provas isoladas de assinatura e TLS, contratos congelados, vetores canônicos e assinados e fixtures. |
 | 2 — Fluxo C1 | Entregue em laboratório no perfil C1 na Sprint 2, após o gate de stack dos serviços (§2): banco, outbox/inbox, API, simuladores, mTLS, ECDSA e cenário integrado com recuperação e conciliação ([S2-15](docs/sprint-2/evidence/s2-15.json)). |
-| 3 — Seis configurações | Pendente: C2–C6, provedores ML-DSA e duplo, TLS híbrido, políticas e instrumentação por camada. |
+| 3 — Configurações elegíveis | A revisão preparatória introduz os bindings v2; permanecem pendentes os testes integrais das células elegíveis, TLS híbrido no negócio, políticas e instrumentação por camada. |
 | 4 — Continuidade | Pendente: migração, rotação, falhas em trânsito, testes negativos e piloto de medição. |
 | 5 — Avaliação | Pendente: coleta, análise, instruções reproduzíveis e demonstração final. |
 
 A entrega deve oferecer comandos documentados para preparar certificados/chaves e cadastros, iniciar o ambiente, executar testes, demonstrar sucesso e falhas, migrar políticas e coletar/analisar experimentos. Uma instalação limpa deve reproduzir o roteiro sem edição manual do banco. Nomes concretos dos comandos serão definidos com a stack; não apresentar comandos inexistentes como funcionais.
 
-O MVP está concluído quando os contratos estão versionados, T01–T14 passam, as seis configurações foram observadas em execução, a migração atende aos invariantes e o relatório acompanha dados brutos e manifesto. O README deve então ser atualizado com instalação, comandos reais e limitações encontradas.
+O MVP está concluído quando os contratos estão versionados, T01–T14 passam no escopo elegível, as configurações aplicáveis foram observadas, a migração suporta as transições declaradas sem violar invariantes e o relatório inclui bloqueios, dados brutos e manifesto. O README deve então ser atualizado com instalação, comandos reais e limitações encontradas.

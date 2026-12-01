@@ -8,6 +8,7 @@ Consulte a [SPEC](../SPEC.md) para comportamentos do domínio, interfaces, persi
 | API da plataforma e do custodiante | [Contratos OpenAPI](../contracts/openapi/) |
 | Integração com o administrador | [WSDL, XSD e exemplos SOAP](../contracts/soap/) |
 | Envelopes, perfis e canonicalização | [Contrato de mensagens](../contracts/messages/) e [vetores](../contracts/vectors/) |
+| Binding de rede v2 para migração | [JWS e WS-Security](../contracts/v2/) e [vetores](../contracts/vectors/v2/) |
 | Fronteiras de confiança e controles | [Modelo de ameaças](../docs/security/threat-model.md) e [ADR de stack](../docs/adr/0001-stack.md) |
 
 ## Pontos de atenção

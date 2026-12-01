@@ -10,7 +10,7 @@ import h11
 import psycopg
 
 from c1.runtime import body, connect, require
-from c1.security import Absent, Forbidden, InvalidRoute, Request, Route, fields, parse
+from c1.security import Absent, Forbidden, InvalidRoute, Request, Route, fields
 from c1.transport import send_response
 from services.platform.messages import CREDENTIAL, SECRET, boundary
 from services.platform.store import stamp
@@ -52,10 +52,10 @@ def transact(incoming, outgoing, wire, route, session):
 
 def unavailable_context(incoming, wire, route, session):
     """Recover only correlation on a DB failure, never pass this parse to business."""
-    parsed, p, _ = parse(wire, xml=True)
+    parsed, p, _ = incoming.parse_wire(wire, route)
     action, op = p['messageType'], p['operationId']
     require(action in incoming.policy.actions, 'unexpected action')
-    route.check(action, op)
+    incoming.check_route(route, action, op)
     incoming.authenticate(parsed, p, session)
     return Request(action, p['messageId'], op, p['senderId'], p['recipientId'], p['environment'],
                    None, error_only='UNAVAILABLE')
@@ -83,13 +83,16 @@ def handle(session, incoming, outgoing):
     kind, mid = ('ERROR' if status >= 400 else ctx.action + '_RESULT'), str(uuid4())
     template = response_template(outgoing.policy, kind, ctx.operation, payload, correlation=ctx.message,
                                  receiver_fault=status == 500, message_id=mid)
-    send_response(session, outgoing, route, ctx, template, SECRET, status)
+    response_wire = send_response(session, outgoing, route, ctx, template, SECRET, status)
     obs = session.observation
     print(json.dumps(dict(service='administrator', at=stamp(), correlationId=ctx.message, messageId=mid,
         operationId=ctx.operation, instructionVersion=1, sender=ctx.sender, action=ctx.action, policyVersion=1,
-        keyId=outgoing.policy.signing_key_id, group=obs['group'], protocol=obs['protocol'],
+         keyId=outgoing.policy.signing_key_id, keyIds=[outgoing.policy.signing_key_id],
+         group=obs['group'], protocol=obs['protocol'],
         ciphersuite=obs['ciphersuite'], peerDnsSan=obs['peerDnsSan'], verifyCode=obs['verifyCode'],
-        signatureProfile='ECDSA', status=status, code=payload.get('code'))), flush=True)
+         wireFormat=outgoing.policy.wire, signatureProfile=outgoing.policy.profile,
+         requestBytes=len(wire), responseBytes=len(response_wire) if response_wire is not None else None,
+         status=status, code=payload.get('code'))), flush=True)
 
 
 class Handler(socketserver.BaseRequestHandler):

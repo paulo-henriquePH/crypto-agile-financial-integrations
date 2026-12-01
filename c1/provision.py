@@ -8,26 +8,32 @@ import re
 from tempfile import TemporaryDirectory
 
 from spikes.tls.certificates import issue
-from .runtime import ECDSA, ROOT, require
+from .runtime import ECDSA, ML_DSA, ROOT, require
 
 
-def provision(directory, sender, kid):
+def provision(directory, sender, kid, *, profile='ECDSA'):
     require(all(re.fullmatch(r'[A-Za-z0-9_-]{1,64}', s) for s in (sender, kid)), 'identifier')
     directory = directory.resolve()
     require(not directory.is_relative_to(ROOT), 'external secret mount required')
     directory.mkdir(mode=0o700)  # never overwrite/reuse an existing directory
-    issue(directory, 'genpkey', '-algorithm', 'EC', '-pkeyopt', 'ec_paramgen_curve:P-256',
-          '-out', 'message-private.pem')
     with TemporaryDirectory(dir=directory) as tmp:
         der = Path(tmp) / 'public.der'
-        issue(directory, 'pkey', '-in', 'message-private.pem', '-pubout', '-outform', 'DER', '-out', str(der))
         now = datetime.now(UTC).replace(microsecond=0)
         def stamp(t):
             return t.isoformat().replace('+00:00', 'Z')
-        row = dict(senderId=sender, keyId=kid, algorithm=ECDSA, usage='MESSAGE', state='ACTIVE',
-                   notBefore=stamp(now), notAfter=stamp(now + timedelta(days=1)),
-                   public=base64.b64encode(der.read_bytes()).decode('ascii'))
-        (directory / 'registry.json').write_text(json.dumps([row], indent=2) + '\n', encoding='utf-8')
+        rows = []
+        for algorithm in {'ECDSA': (ECDSA,), 'ML_DSA': (ML_DSA,), 'DUAL': (ECDSA, ML_DSA)}[profile]:
+            ec = algorithm == ECDSA
+            filename = 'message-private.pem' if ec else 'message-ml65.pem'
+            options = (('-algorithm', 'EC', '-pkeyopt', 'ec_paramgen_curve:P-256') if ec else
+                       ('-provparam', 'ml-dsa.output_formats=seed-only', '-algorithm', ML_DSA))
+            issue(directory, 'genpkey', *options, '-out', filename)
+            issue(directory, 'pkey', '-in', filename, '-pubout', '-outform', 'DER', '-out', str(der))
+            rows.append(dict(senderId=sender, keyId=kid if ec else sender + '-ml65', algorithm=algorithm,
+                             usage='MESSAGE', state='ACTIVE', notBefore=stamp(now),
+                             notAfter=stamp(now + timedelta(days=1)),
+                             public=base64.b64encode(der.read_bytes()).decode('ascii')))
+        (directory / 'registry.json').write_text(json.dumps(rows, indent=2) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

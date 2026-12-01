@@ -1,14 +1,35 @@
-# Sprint 3 — índice inicial
+# Sprint 3 — índice
 
-**Status: planejamento. Não há execução nem aceite da Sprint 3 registrado neste índice.**
+**Status:** planejamento da Sprint 3; a revisão preparatória não encerra nenhuma task da sprint.
 
 Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
+
+## Revisão preparatória — referência de migração
+
+A [ADR 0002](../adr/0002-formatos-migracao.md) e os [contratos v2](../../contracts/v2/) estabelecem JWS General JSON e XML Signature em WS-Security como referências ao migrar participantes que já usam esses formatos. O [roteiro](../../scripts/verify-migration/README.md) e o [corpus gerado em execução](../../contracts/vectors/v2/) registram como reproduzir o contraste de formatos e perfis sob X25519, sem atribuir essa evidência às Sprints 1 e 2.
+
+**Rodada da matriz:** `py -B scripts/verify-migration/verify.py --rfc9964 "$env:LOCALAPPDATA\Temp\opencode\cafi-rfc9964.txt" --report "$env:LOCALAPPDATA\Temp\opencode\cafi-migration-v2-final.json"`; `PASSED`, saída 0, zero skips. Revisão `531e61546da5b7b9e992c336b2a01a0fbc48a854`, árvore modificada, digest dos arquivos de entrada `74fcf014dadc524a2e0b6f34eea4730527f4dbeb205429affb784be11739c88a`; SHA-256 do relatório local não versionado: `2ab6520f445d1d0e9aa253ea0f2db54f382d55cd4fb8a5f7249e5a1fa565c8a4`. As quatro células chegaram a `SETTLED/MATCHED`, com a mesma boleta (SHA-256 `f6902e8f8529afe2fee1c01b6f2d489ef650dafd42f0d4b05ae6695666481644`) e TLS observado `TLSv1.3 / X25519 / TLS_AES_256_GCM_SHA384`.
+
+| Célula | Plataforma REST pedido/resposta | Custodiante REST pedido/resposta | Administrador SOAP pedido/resposta |
+|---|---:|---:|---:|
+| v1 clássico (envelope próprio, ECDSA) | 1104 / 1285 | 1193 / 796 | 1961 / 2067 |
+| v2 clássico (JWS ES256, WS-Security ECDSA) | 1456 / 1697 | 1574 / 1045 | 2701 / 2796 |
+| v2 ML-DSA-65 REST; SOAP ECDSA | 5786 / 6027 | 5905 / 5375 | 2701 / 2796 |
+| v2 DUAL REST (ES256 **e** ML-DSA-65); SOAP ECDSA | 6058 / 6288 | 6165 / 5657 | 2701 / 2796 |
+
+Valores em **bytes de corpo HTTP**, não incluem cabeçalhos, tráfego TLS, tempo ou vazão. As duas primeiras linhas comparam formatos mantendo ECDSA e TLS; as três últimas comparam regimes REST mantendo JWS e TLS. O verificador validou OpenAPI v2 e carregou o WSDL v2 localmente; conferiu o vetor Compact da RFC 9964 com JWCrypto e CAFI EVP. JWCrypto 1.6.2 (com `cryptography` 50.0.2) cruzou os dois enlaces REST; SignXML 5.3.1 cruzou leitura SOAP e Fault assinado. O par independente usou `lxml` 6.1.3 e OpenSSL 4.0.3. Houve rejeições REST de assinatura/chave incorreta, duplicações, política incompatível e assinatura ausente em DUAL; SOAP rejeitou Body alterado/duplicado, referência externa, chave ou assinatura errada e DOCTYPE. São verificações do recorte do roteiro, **não** cobertura integral de T01–T14 nem benchmark.
+
+SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem alegar proteção PQ em todo o fluxo. O bloqueio foi observado no par SignXML com a URI de `draft-eastlake-rfc9231bis-xmlsec-uris-11`, não deduzido da ausência de uma API de ML-DSA. Células com TLS híbrido, migração em trânsito, rotação, desempenho e T01–T14 integrais não pertencem a esta revisão.
+
+**Regressão histórica:** `powershell -NoProfile -File scripts/verify-sprint1/verify.ps1` passou com saída 0, zero skips e todas as 12 etapas aprovadas; relatório local `.spikes/verify-sprint1/normal-1efc7fb56e87420cbea13b3a8ed667c1.json`, SHA-256 `cb94b4579b0319273ce4fcd766c0645ff0497642c3ad20ea1db4decfb1f586b7`. `powershell -NoProfile -File scripts/verify-c1/verify.ps1` passou nos 12 testes. A primeira tentativa de `py -B scripts/verify-sprint2/verify.py --report "$env:LOCALAPPDATA\Temp\opencode\cafi-migration-s2.json"` falhou por timeout (exit 124) em `administrator`; não foi contada como aprovada. Repetida isoladamente com `--report "$env:LOCALAPPDATA\Temp\opencode\cafi-migration-s2-final.json"`, a suíte **S2-14 passou**: `platform`, `settlement`, `custody`, `recovery`, `administrator`, `reconciliation` e `parser-and-identity` tiveram exit 0 e resultado `PASSED`, sem skips aceitos pelo verificador. Relatório local sanitizado não versionado, SHA-256 `1924ef84377704fb93af63d1c327296633b9c7e84d96f97262944ce3f6431e69`, sobre revisão `531e61546da5b7b9e992c336b2a01a0fbc48a854` com árvore modificada. Esses gates de regressão não equivalem ao aceite integral do MVP ou da Sprint 3.
+
+## Tasks da Sprint 3
 
 | Onde procurar por task | Estado / conteúdo esperado |
 |---|---|
 | S3-01 — plano e escopo acima | Critérios documentados; não são evidência funcional |
 | S3-02–04 — políticas, envelopes, transporte | Pendente: isolamento, corpus, rejeições e observações TLS pareadas |
-| S3-05–06 — integrações REST e SOAP | Pendente: seis células por protocolo, incluindo erros assinados |
+| S3-05–06 — integrações REST e SOAP | Pendente: matriz REST e células clássicas SOAP com cobertura completa, incluindo erros assinados; lacunas SOAP PQ registradas separadamente |
 | S3-07 — instrumentação | Pendente: dicionário e amostras funcionais, sem benchmark |
 | S3-08 — integração | Pendente: regressão C1, matriz integrada e contraprova |
 | S3-09 — encerramento | Pendente: reprodução independente e revisão final |
