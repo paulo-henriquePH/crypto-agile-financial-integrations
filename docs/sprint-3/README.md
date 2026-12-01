@@ -1,6 +1,6 @@
 # Sprint 3 — índice
 
-**Status:** S3-01 é a revisão documental de partida; S3-02–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
+**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json) sobre árvore modificada; S3-03–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
 
 Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
 
@@ -28,10 +28,15 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 | Onde procurar por task | Estado / conteúdo esperado |
 |---|---|
 | S3-01 — [plano](../SPRINT-3.md#s3-01--fixar-o-ponto-de-partida) e [matriz](scope.md#matriz-de-aceite-operacional) | Revisão documental de referências, tarefas e testemunhos previstos; não é evidência funcional nem valida as células |
-| S3-02–04 — políticas, envelopes, transporte | Pendente: isolamento, corpus, rejeições e observações TLS pareadas |
+| S3-02 — políticas e credenciais | [Casos estáticos](evidence/s3-02.json): direções distintas, provisionamento externo, recusa de contexto/chave e regressão v1; sem alegar operação integrada v2 |
+| S3-03–04 — envelopes e transporte | Pendente: corpus, rejeições e observações TLS pareadas |
 | S3-05–06 — integrações REST e SOAP | Pendente: matriz REST e células clássicas SOAP com cobertura completa, incluindo erros assinados; lacunas SOAP PQ registradas separadamente |
 | S3-07 — instrumentação | Pendente: dicionário e amostras funcionais, sem benchmark |
 | S3-08 — integração | Pendente: regressão C1, matriz integrada e contraprova |
 | S3-09 — encerramento | Pendente: reprodução independente e revisão final |
+
+### Política estática S3-02
+
+O provisionador offline `deploy.platform.identity.provision_link` admite `CAFI_REQUEST_PROFILE` e `CAFI_RESPONSE_PROFILE` (`legacy`, `jws-es256`, `jws-ml65`, `jws-dual`; no administrador, `legacy` ou `wsse-es256`). Se qualquer uma estiver definida, gera `public.json` com `integrationId`, `keys` públicos e duas entradas versionadas em `directions`, com emissor, destinatário, ambiente, ações, escopo e IDs de emissão/confiança. `CAFI_WIRE_PROFILE` continua o padrão da direção não especificada. Provisionar **volume novo antes de subir os pares**; não editar volume já usado nem publicar privadas. O emissor monta sua própria privada de mensagem, separada de TLS; o par usa o catálogo público. A configuração histórica ainda é legível. Não há ativação em trânsito ou grupo TLS híbrido nesta task.
 
 Ao executar cada task, acrescentar aqui o link para a evidência sanitizada **depois de gerada**, indicando commit/estado da árvore, comando, ambiente, casos/células, resultado, exits, skips e limites. Para cada célula preservar a relação com os registros de pedido, resposta, erro, negativos e TLS nas duas pontas. Identificar falhas e bloqueios pelo mesmo ID de caso. Manter relatórios locais detalhados, credenciais e privadas fora do Git.

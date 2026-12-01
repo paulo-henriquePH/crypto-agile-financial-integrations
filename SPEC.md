@@ -219,6 +219,8 @@ TLS deve aceitar apenas versão 1.3, com grupo X25519 ou X25519MLKEM768 conforme
 
 O receptor escolhe políticas a partir da integração autenticada; `policyVersion` na mensagem apenas referencia uma versão permitida. Nunca carregar confiança a partir de uma chave pública ou URL enviada na mensagem. Registrar chaves públicas previamente, vinculadas a participante, algoritmo, uso, validade e estado (`ACTIVE`, `VERIFY_ONLY`, `REVOKED`). Chaves revogadas são rejeitadas imediatamente, inclusive dentro de janela de transição.
 
+Na S3-02, o provisionamento estático opcional registra `integrationId`, as direções `request`/`response`, versão `1`, binding/perfil, identidades, ambiente, ações, carteiras e IDs de chaves por direção em `public.json` local. O serviço seleciona a direção a partir do enlace configurado, não de `policyVersion` ou `kid` recebido. O registro público é carregado antes das tentativas; a emissão exige chave `ACTIVE` do emissor e algoritmo provisionados, e a verificação reavalia uso, validade e estado em cada tentativa. A configuração histórica em lista ou `{wireProfile, keys}` continua legível para reproduzir v1 e a referência preparatória v2; não é um mecanismo de negociação ou ativação. A versão estática `1` e X25519 permanecem os únicos valores operacionais desse recorte; grupos híbridos e janelas de transição exigem as tasks posteriores.
+
 Gerar chaves com o gerador seguro da biblioteca. Privadas devem ficar em arquivos de segredo com acesso restrito ao processo, montados fora do repositório. Não reutilizar a chave de certificado TLS como chave de assinatura de mensagem. Não versionar privadas, senhas ou volumes de banco; fornecer apenas geradores e exemplos sem segredos.
 
 ### Migração e rotação

@@ -8,6 +8,7 @@ from hashlib import sha256
 import json
 import re
 from threading import Lock, local
+from types import MappingProxyType
 from uuid import UUID
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -80,6 +81,8 @@ class Direction:
     wire: str = 'legacy'
     profile: str = 'ECDSA'
     pq_key_id: str | None = None
+    version: int = 1
+    tls_group: str = 'X25519'
 
     @property
     def signers(self):
@@ -113,7 +116,7 @@ def registry(records):
         with OpenSSL().public(key.algorithm, spki):
             keys[kid] = key
         seen.add(spki)
-    return keys
+    return MappingProxyType(keys)
 
 
 @dataclass(frozen=True)
@@ -261,6 +264,7 @@ def validate_logical(p, payload, signatures, xml):
 class Boundary:
     def __init__(self, direction, keys, *, clock=lambda: datetime.now(UTC)):
         self.policy, self.keys, self.clock = direction, keys, clock
+        require(direction.version == 1 and direction.tls_group == 'X25519', 'unsupported static policy')
         self.crypto = OpenSSL()
 
     def route(self, action, operation):
@@ -313,6 +317,7 @@ class Boundary:
 
     def _direction_time(self, p, now):
         d = self.policy
+        require(type(p['policyVersion']) is int and p['policyVersion'] == d.version, 'policy version')
         require((p['senderId'], p['recipientId'], p['environment']) ==
                 (d.sender, d.recipient, d.environment), 'direction')
         issued, expires = utc(p['issuedAt']), utc(p['expiresAt'])

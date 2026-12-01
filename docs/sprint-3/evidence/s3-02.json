@@ -1,0 +1,30 @@
+{
+  "task": "S3-02",
+  "scope": "Política estática local por integração e direção; sem migração em trânsito",
+  "environment": "Docker Linux amd64, cafi-transport:s2-03, CPython 3.13.11/OpenSSL 3.5.9",
+  "revision": "1c5d8486b78682ec0634905d0fe2e6287c4d6aae (árvore modificada pela task)",
+  "checks": [
+    {
+      "command": "docker run --rm --network none --mount type=bind,source=<checkout>,target=/work,readonly -w /work -e PYTHONPATH=/work cafi-transport:s2-03 python -B -m unittest tests.c1.test_static_policy -v",
+      "result": "4 tests OK; exit 0; zero skips",
+      "cases": [
+        "direções simultâneas JWS/legado; chaves e catálogo imutável",
+        "versão, emissor, escopo, chave cruzada, uso e estado recusados",
+        "provisionamento externo com perfis de pedido e resposta distintos; assinatura/verificação EVP ECDSA e ML-DSA com privadas isoladas",
+        "VERIFY_ONLY, validade, chave TLS reutilizada e chave de outra direção recusadas"
+      ]
+    },
+    {
+      "command": "powershell -NoProfile -File scripts/verify-c1/verify.ps1",
+      "result": "12 tests OK; exit 0; zero skips; regressão v1"
+    },
+    {
+      "command": "py -B scripts/verify-migration/verify.py --rfc9964 <arquivo RFC local> --report <relatório externo>",
+      "result": "PASSED; exit 0; zero skips; v1-classic, v2-classic, v2-ml65, v2-dual: SETTLED/MATCHED",
+      "inputsSHA256": "713198cebbee5d6e30eeaacd85787e09df8c6730922b759764f9969651f270af",
+      "reportSHA256": "eff2f4a1e064f6cabfb68f9cd5dc52bc49ee7b33c0c5753fe391085f85857411",
+      "note": "A primeira tentativa saiu 1 porque detectou alteração das entradas durante a execução; somente a repetição estável conta como aprovada. Essa rodada usou o provisionamento histórico do roteiro, não o manifesto estático novo."
+    }
+  ],
+  "limits": "Testes estáticos de política e regressão da fronteira histórica; não demonstram ativação, TLS híbrido, serviços completos sob política nova, matriz S3-05/06 nem migração."
+}
