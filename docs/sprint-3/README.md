@@ -1,6 +1,6 @@
 # Sprint 3 — índice
 
-**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json) sobre árvore modificada; S3-03–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
+**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json) sobre árvore modificada. S3-04–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
 
 Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
 
@@ -29,7 +29,8 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 |---|---|
 | S3-01 — [plano](../SPRINT-3.md#s3-01--fixar-o-ponto-de-partida) e [matriz](scope.md#matriz-de-aceite-operacional) | Revisão documental de referências, tarefas e testemunhos previstos; não é evidência funcional nem valida as células |
 | S3-02 — políticas e credenciais | [Casos estáticos](evidence/s3-02.json): direções distintas, provisionamento externo, recusa de contexto/chave e regressão v1; sem alegar operação integrada v2 |
-| S3-03–04 — envelopes e transporte | Pendente: corpus, rejeições e observações TLS pareadas |
+| S3-03 — envelopes e assinaturas | [Prova isolada](evidence/s3-03.json): bytes históricos e perfis v2 com chaves efêmeras, negativos por classe; não é aceite das células nos serviços |
+| S3-04 — transporte | Pendente: observações TLS pareadas com ambos os grupos nos três enlaces |
 | S3-05–06 — integrações REST e SOAP | Pendente: matriz REST e células clássicas SOAP com cobertura completa, incluindo erros assinados; lacunas SOAP PQ registradas separadamente |
 | S3-07 — instrumentação | Pendente: dicionário e amostras funcionais, sem benchmark |
 | S3-08 — integração | Pendente: regressão C1, matriz integrada e contraprova |

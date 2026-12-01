@@ -58,7 +58,9 @@ def encode(content, sign):
     child(child(ref, DS + 'Transforms'), DS + 'Transform', Algorithm=EXC)
     child(ref, DS + 'DigestMethod', Algorithm=SHA256)
     child(ref, DS + 'DigestValue', base64.b64encode(sha256(_canonical(target)).digest()).decode())
-    child(sig, DS + 'SignatureValue', base64.b64encode(sign(_canonical(info))).decode())
+    signature = sign(_canonical(info))
+    require(len(signature) == 64, 'XMLDSig emission signature length')
+    child(sig, DS + 'SignatureValue', base64.b64encode(signature).decode())
     return etree.tostring(root, encoding='utf-8')
 
 
