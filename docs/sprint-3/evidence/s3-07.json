@@ -1,0 +1,1641 @@
+{
+  "task": "S3-07",
+  "revision": "328ccac374132ea16a50d719ef567ecbe7c034a6 (árvore modificada pela task; 0823067 e 328ccac já commitados)",
+  "command": "python3 -B scripts/verify-sprint3/measures.py --report \"${TMPDIR:-/tmp}/cafi-s3-07-measures.json\"",
+  "result": "PASSED; exit 0; zero skips",
+  "reportSHA256": "e121c74ae40cf66ad14cfbd960c44580b81e79400a5da7964c22612272cbfcca",
+  "inputsSHA256": "caf188d08174c307b841d355e5c7d26fe0f60b52926e75c464d7f18fe66b2a75",
+  "environment": {
+    "host": "Darwin arm64",
+    "hostPython": "3.14.5",
+    "dockerEngine": "linux/arm64 29.2.0",
+    "imagePlatform": "linux/amd64",
+    "images": {
+      "cafi-transport:s2-03": "sha256:dd1ad4ea82dc1291329000866e4c9cce300cd980594fbc8d1a2f8ad748dfd019",
+      "cafi-platform:migration": "sha256:ca9e9cdc2a83f56baa2eb1eaf06c2b12df28fab4123e39ee9d1d6f2a6de4088a",
+      "cafi-custodian:migration": "sha256:ac6630d7ff29590fbabe844d27a81d04288a0e0cd484fca8818543a2416d42ad",
+      "cafi-administrator:migration": "sha256:c3bf76531a0a1568363ca058c2bf3dec22a39047d9aff6e8cb977ecf33327493",
+      "cafi-migration-peer:v2": "sha256:c87e94410e7762ea70747c39914b49a0946686cb11c7cd8a85781047ce8d0762"
+    }
+  },
+  "parameters": {
+    "cells": [
+      "C6-REST",
+      "C4-SOAP"
+    ],
+    "fixture": "acceptance",
+    "primitiveIterations": 20,
+    "seed": null,
+    "order": "fixed",
+    "regime": "new-connection-per-exchange",
+    "clock": "time.perf_counter_ns"
+  },
+  "unitTests": "cafi-transport:s2-03: tests.c1.test_static_policy, test_boundary, test_tls_groups, test_metrics — 24 testes, OK, zero skips",
+  "dictionary": "docs/sprint-3/medidas.md; dicionário lido dentro da imagem igual ao do checkout",
+  "primitives": {
+    "runtime": "OpenSSL 3.5.9 29 Sep 2026",
+    "messageBytes": 1024,
+    "algorithms": {
+      "ECDSA-P256-SHA256": {
+        "publicKeySpkiBytes": 91,
+        "publicKeyRawBytes": 65,
+        "signatureWireBytes": [
+          64
+        ],
+        "signatureEvpBytes": [
+          70,
+          71,
+          72
+        ],
+        "samplesPerOperation": 20
+      },
+      "ML-DSA-65": {
+        "publicKeySpkiBytes": 1974,
+        "publicKeyRawBytes": 1952,
+        "signatureWireBytes": [
+          3309
+        ],
+        "signatureEvpBytes": [
+          3309
+        ],
+        "samplesPerOperation": 20
+      }
+    },
+    "note": "tempos de keygen/sign/verify ficam só no relatório local; sem estatística comparativa"
+  },
+  "cells": {
+    "C6-REST": {
+      "runId": "s305-v2-classic-8d6ff636",
+      "expected": {
+        "platform": {
+          "group": "X25519MLKEM768",
+          "wire": "jws",
+          "profile": "DUAL"
+        },
+        "custodian": {
+          "group": "X25519MLKEM768",
+          "wire": "jws",
+          "profile": "DUAL"
+        },
+        "platform-custody": {
+          "group": "X25519MLKEM768",
+          "wire": "jws",
+          "profile": "DUAL"
+        }
+      },
+      "financial": "SETTLED",
+      "tcpInfo": [
+        "unavailable"
+      ],
+      "records": 59,
+      "pairs": 2,
+      "counts": {
+        "REST/listener/refusal-unsigned": 47,
+        "REST/listener/refusal-signed": 3,
+        "REST/listener/success": 7,
+        "REST/client/success": 2,
+        "client/unmeasured": 2
+      },
+      "valid": true,
+      "problems": []
+    },
+    "C4-SOAP": {
+      "runId": "s306-v2-classic-c9939818",
+      "expected": {
+        "platform": {
+          "group": "X25519MLKEM768",
+          "wire": "jws",
+          "profile": "ECDSA"
+        },
+        "custodian": {
+          "group": "X25519MLKEM768",
+          "wire": "jws",
+          "profile": "ECDSA"
+        },
+        "platform-custody": {
+          "group": "X25519MLKEM768",
+          "wire": "jws",
+          "profile": "ECDSA"
+        },
+        "administrator": {
+          "group": "X25519MLKEM768",
+          "wire": "wsse",
+          "profile": "ECDSA"
+        },
+        "platform-administrator": {
+          "group": "X25519MLKEM768",
+          "wire": "wsse",
+          "profile": "ECDSA"
+        },
+        "platform-reconciliation": {
+          "group": "X25519MLKEM768",
+          "wire": "wsse",
+          "profile": "ECDSA"
+        }
+      },
+      "financial": "SETTLED/MATCHED",
+      "tcpInfo": [
+        "unavailable"
+      ],
+      "records": 41,
+      "pairs": 4,
+      "counts": {
+        "REST/listener/refusal-unsigned": 5,
+        "REST/listener/refusal-signed": 1,
+        "REST/listener/success": 3,
+        "SOAP/listener/refusal-unsigned": 19,
+        "SOAP/listener/refusal-signed": 4,
+        "SOAP/listener/success": 5,
+        "REST/client/success": 2,
+        "SOAP/client/success": 2,
+        "client/unmeasured": 3
+      },
+      "valid": true,
+      "problems": []
+    }
+  },
+  "discrepancyProbe": {
+    "expectedGroupFlipped": {
+      "valid": false,
+      "problems": [
+        "observed TLS TLSv1.3/X25519MLKEM768 differs from required X25519",
+        "local policy differs from expected jws/DUAL"
+      ]
+    },
+    "tlsWitnessRemoved": {
+      "valid": false,
+      "problems": [
+        "TLS byte/segment witness"
+      ]
+    }
+  },
+  "discrepancyProbeNote": "discrepância induzida sobre um registro válido da execução (grupo exigido invertido; testemunho TLS removido) e reavaliada pelo mesmo verificador; a execução integrada com testemunho ausente é a contraprova da S3-08",
+  "samples": {
+    "C6-REST": {
+      "success.listener.acceptance": {
+        "service": "platform",
+        "action": "CREATE_OPERATION",
+        "status": 201,
+        "code": null,
+        "operationId": "4e617c36-591f-4164-8c60-0b6d3d448df6",
+        "messageId": "958eff6d-7973-43fd-8e98-80211612e0c3",
+        "correlationId": "04b7ab49-67fb-4468-9f52-c74d27baf311",
+        "policyVersion": 1,
+        "requestBytes": 6058,
+        "responseBytes": 6288,
+        "measure": "acceptance",
+        "metrics": {
+          "schema": "cafi-s3-07-measures/1",
+          "clock": "time.perf_counter_ns",
+          "connection": {
+            "regime": "new-connection-per-exchange",
+            "role": "server",
+            "localPort": 8443,
+            "peerPort": 38366
+          },
+          "observed": {
+            "protocol": "TLSv1.3",
+            "group": "X25519MLKEM768",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "peerDnsSan": "manager.cafi.test"
+          },
+          "totalNs": 493178209,
+          "threadCpuNs": 229952463,
+          "timings": {
+            "crypto.sign": {
+              "count": 2,
+              "ns": 5794375
+            },
+            "crypto.verify": {
+              "count": 2,
+              "ns": 4496500
+            },
+            "key.load": {
+              "count": 2,
+              "ns": 5417500
+            },
+            "message.canonicalize": {
+              "count": 3,
+              "ns": 953417
+            },
+            "message.parse": {
+              "count": 1,
+              "ns": 16590333
+            },
+            "message.serialize": {
+              "count": 1,
+              "ns": 403708
+            },
+            "message.template": {
+              "count": 1,
+              "ns": 10720500
+            },
+            "persistence": {
+              "count": 2,
+              "ns": 276317375
+            },
+            "tls.context": {
+              "count": 1,
+              "ns": 6689042
+            },
+            "tls.handshake": {
+              "count": 1,
+              "ns": 80320500
+            },
+            "transport.read": {
+              "count": 1,
+              "ns": 59202291
+            },
+            "transport.write": {
+              "count": 1,
+              "ns": 1188166
+            }
+          },
+          "sizes": {
+            "http.bodyReceived": [
+              6058
+            ],
+            "http.bodySent": [
+              6288
+            ]
+          },
+          "tls": {
+            "handshake": {
+              "bytesRead": 2377,
+              "bytesWritten": 2314,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            },
+            "final": {
+              "bytesRead": 8596,
+              "bytesWritten": 8785,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            }
+          },
+          "mechanisms": {
+            "verified": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "GESTORA-ALFA-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              },
+              {
+                "algorithm": "ML-DSA-65",
+                "keyId": "GESTORA-ALFA-ml65",
+                "signatureBytes": 3309,
+                "publicKeyBytes": 1974
+              }
+            ],
+            "signed": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "PLATFORM-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              },
+              {
+                "algorithm": "ML-DSA-65",
+                "keyId": "PLATFORM-ml65",
+                "signatureBytes": 3309,
+                "publicKeyBytes": 1974
+              }
+            ]
+          },
+          "policy": {
+            "inbound": {
+              "wireFormat": "jws",
+              "signatureProfile": "DUAL",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            },
+            "outbound": {
+              "wireFormat": "jws",
+              "signatureProfile": "DUAL",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            }
+          },
+          "process": {
+            "pid": 1,
+            "exchanges": 19,
+            "uptimeNs": 19694932385,
+            "cpuUserNs": 7385072000,
+            "cpuSystemNs": 240065000,
+            "maxRssKiB": 111068,
+            "rssKiB": 111472
+          }
+        }
+      },
+      "success.link.client": {
+        "service": "platform-custody",
+        "action": "SUBMIT_INSTRUCTION",
+        "status": 202,
+        "result": "RECEIVED",
+        "operationId": "4e617c36-591f-4164-8c60-0b6d3d448df6",
+        "messageId": "e29731bf-868a-443b-9f5b-2d33c2e2c0a7",
+        "correlationId": "120d57db-268a-40e1-8a29-3889a6aa8d44",
+        "attemptId": 1,
+        "measure": "acceptance",
+        "metrics": {
+          "schema": "cafi-s3-07-measures/1",
+          "clock": "time.perf_counter_ns",
+          "connection": {
+            "regime": "new-connection-per-exchange",
+            "role": "client",
+            "localPort": 46198,
+            "peerPort": 8443
+          },
+          "observed": {
+            "protocol": "TLSv1.3",
+            "group": "X25519MLKEM768",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "peerDnsSan": "custodian.cafi.test"
+          },
+          "totalNs": 434467416,
+          "threadCpuNs": 160556707,
+          "timings": {
+            "crypto.sign": {
+              "count": 2,
+              "ns": 16423583
+            },
+            "crypto.verify": {
+              "count": 2,
+              "ns": 5896958
+            },
+            "key.load": {
+              "count": 2,
+              "ns": 8062208
+            },
+            "message.canonicalize": {
+              "count": 3,
+              "ns": 1360500
+            },
+            "message.parse": {
+              "count": 1,
+              "ns": 10382458
+            },
+            "message.serialize": {
+              "count": 1,
+              "ns": 456875
+            },
+            "message.template": {
+              "count": 1,
+              "ns": 25087750
+            },
+            "persistence": {
+              "count": 1,
+              "ns": 19258583
+            },
+            "tcp.connect": {
+              "count": 1,
+              "ns": 2426542
+            },
+            "tls.context": {
+              "count": 1,
+              "ns": 4078500
+            },
+            "tls.handshake": {
+              "count": 1,
+              "ns": 52223125
+            },
+            "transport.read": {
+              "count": 1,
+              "ns": 246619374
+            },
+            "transport.write": {
+              "count": 1,
+              "ns": 1630208
+            }
+          },
+          "sizes": {
+            "http.bodySent": [
+              6165
+            ],
+            "http.bodyReceived": [
+              5657
+            ]
+          },
+          "tls": {
+            "handshake": {
+              "bytesRead": 2315,
+              "bytesWritten": 2380,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            },
+            "final": {
+              "bytesRead": 8092,
+              "bytesWritten": 8709,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            }
+          },
+          "mechanisms": {
+            "signed": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "PLATFORM-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              },
+              {
+                "algorithm": "ML-DSA-65",
+                "keyId": "PLATFORM-ml65",
+                "signatureBytes": 3309,
+                "publicKeyBytes": 1974
+              }
+            ],
+            "verified": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "CUSTODIANTE-GAMA-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              },
+              {
+                "algorithm": "ML-DSA-65",
+                "keyId": "CUSTODIANTE-GAMA-ml65",
+                "signatureBytes": 3309,
+                "publicKeyBytes": 1974
+              }
+            ]
+          },
+          "policy": {
+            "outbound": {
+              "wireFormat": "jws",
+              "signatureProfile": "DUAL",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            },
+            "inbound": {
+              "wireFormat": "jws",
+              "signatureProfile": "DUAL",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            }
+          },
+          "process": {
+            "pid": 1,
+            "exchanges": 1,
+            "uptimeNs": 2054613500,
+            "cpuUserNs": 5820138000,
+            "cpuSystemNs": 207826000,
+            "maxRssKiB": 108448,
+            "rssKiB": 108656
+          }
+        }
+      },
+      "success.link.server": {
+        "service": "custodian",
+        "action": "SUBMIT_INSTRUCTION",
+        "status": 202,
+        "code": null,
+        "operationId": "4e617c36-591f-4164-8c60-0b6d3d448df6",
+        "messageId": "e29731bf-868a-443b-9f5b-2d33c2e2c0a7",
+        "correlationId": "120d57db-268a-40e1-8a29-3889a6aa8d44",
+        "policyVersion": 1,
+        "requestBytes": 6165,
+        "responseBytes": 5657,
+        "measure": "acceptance",
+        "metrics": {
+          "schema": "cafi-s3-07-measures/1",
+          "clock": "time.perf_counter_ns",
+          "connection": {
+            "regime": "new-connection-per-exchange",
+            "role": "server",
+            "localPort": 8443,
+            "peerPort": 46198
+          },
+          "observed": {
+            "protocol": "TLSv1.3",
+            "group": "X25519MLKEM768",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "peerDnsSan": "platform.cafi.test"
+          },
+          "totalNs": 297087416,
+          "threadCpuNs": 132216041,
+          "timings": {
+            "crypto.sign": {
+              "count": 2,
+              "ns": 4117042
+            },
+            "crypto.verify": {
+              "count": 2,
+              "ns": 5050708
+            },
+            "key.load": {
+              "count": 2,
+              "ns": 5418250
+            },
+            "message.canonicalize": {
+              "count": 3,
+              "ns": 703833
+            },
+            "message.parse": {
+              "count": 1,
+              "ns": 19303083
+            },
+            "message.serialize": {
+              "count": 1,
+              "ns": 386125
+            },
+            "message.template": {
+              "count": 1,
+              "ns": 7521167
+            },
+            "persistence": {
+              "count": 2,
+              "ns": 183513958
+            },
+            "tls.context": {
+              "count": 1,
+              "ns": 6651833
+            },
+            "tls.handshake": {
+              "count": 1,
+              "ns": 42489834
+            },
+            "transport.read": {
+              "count": 1,
+              "ns": 2878250
+            },
+            "transport.write": {
+              "count": 1,
+              "ns": 747125
+            }
+          },
+          "sizes": {
+            "http.bodyReceived": [
+              6165
+            ],
+            "http.bodySent": [
+              5657
+            ]
+          },
+          "tls": {
+            "handshake": {
+              "bytesRead": 2380,
+              "bytesWritten": 2315,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            },
+            "final": {
+              "bytesRead": 8709,
+              "bytesWritten": 8092,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            }
+          },
+          "mechanisms": {
+            "verified": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "PLATFORM-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              },
+              {
+                "algorithm": "ML-DSA-65",
+                "keyId": "PLATFORM-ml65",
+                "signatureBytes": 3309,
+                "publicKeyBytes": 1974
+              }
+            ],
+            "signed": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "CUSTODIANTE-GAMA-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              },
+              {
+                "algorithm": "ML-DSA-65",
+                "keyId": "CUSTODIANTE-GAMA-ml65",
+                "signatureBytes": 3309,
+                "publicKeyBytes": 1974
+              }
+            ]
+          },
+          "policy": {
+            "inbound": {
+              "wireFormat": "jws",
+              "signatureProfile": "DUAL",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            },
+            "outbound": {
+              "wireFormat": "jws",
+              "signatureProfile": "DUAL",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            }
+          },
+          "process": {
+            "pid": 1,
+            "exchanges": 15,
+            "uptimeNs": 50861842648,
+            "cpuUserNs": 7352234000,
+            "cpuSystemNs": 203802000,
+            "maxRssKiB": 110812,
+            "rssKiB": 111084
+          }
+        }
+      },
+      "refusal.signed": {
+        "service": "platform",
+        "action": "CREATE_OPERATION",
+        "status": 400,
+        "code": "INVALID_SCHEMA",
+        "operationId": null,
+        "messageId": "7a041395-dc6c-41b1-808e-b0e1d92d4edb",
+        "correlationId": "cffee5ff-c477-4598-a496-d086ccb86258",
+        "policyVersion": 1,
+        "requestBytes": 6055,
+        "responseBytes": 5652,
+        "measure": "acceptance",
+        "metrics": {
+          "schema": "cafi-s3-07-measures/1",
+          "clock": "time.perf_counter_ns",
+          "connection": {
+            "regime": "new-connection-per-exchange",
+            "role": "server",
+            "localPort": 8443,
+            "peerPort": 46350
+          },
+          "observed": {
+            "protocol": "TLSv1.3",
+            "group": "X25519MLKEM768",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "peerDnsSan": "manager.cafi.test"
+          },
+          "totalNs": 142021751,
+          "threadCpuNs": 85121750,
+          "timings": {
+            "crypto.sign": {
+              "count": 2,
+              "ns": 7839750
+            },
+            "crypto.verify": {
+              "count": 2,
+              "ns": 5585542
+            },
+            "key.load": {
+              "count": 2,
+              "ns": 8358833
+            },
+            "message.canonicalize": {
+              "count": 3,
+              "ns": 1044000
+            },
+            "message.parse": {
+              "count": 2,
+              "ns": 14897876
+            },
+            "message.serialize": {
+              "count": 1,
+              "ns": 424584
+            },
+            "message.template": {
+              "count": 1,
+              "ns": 8375667
+            },
+            "tls.context": {
+              "count": 1,
+              "ns": 3780709
+            },
+            "tls.handshake": {
+              "count": 1,
+              "ns": 12703708
+            },
+            "transport.read": {
+              "count": 1,
+              "ns": 53560250
+            },
+            "transport.write": {
+              "count": 1,
+              "ns": 712875
+            }
+          },
+          "sizes": {
+            "http.bodyReceived": [
+              6055
+            ],
+            "http.bodySent": [
+              5652
+            ]
+          },
+          "tls": {
+            "handshake": {
+              "bytesRead": 2378,
+              "bytesWritten": 2313,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            },
+            "final": {
+              "bytesRead": 8594,
+              "bytesWritten": 8085,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            }
+          },
+          "mechanisms": {
+            "verified": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "GESTORA-ALFA-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              },
+              {
+                "algorithm": "ML-DSA-65",
+                "keyId": "GESTORA-ALFA-ml65",
+                "signatureBytes": 3309,
+                "publicKeyBytes": 1974
+              }
+            ],
+            "signed": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "PLATFORM-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              },
+              {
+                "algorithm": "ML-DSA-65",
+                "keyId": "PLATFORM-ml65",
+                "signatureBytes": 3309,
+                "publicKeyBytes": 1974
+              }
+            ]
+          },
+          "policy": {
+            "inbound": {
+              "wireFormat": "jws",
+              "signatureProfile": "DUAL",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            },
+            "outbound": {
+              "wireFormat": "jws",
+              "signatureProfile": "DUAL",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            }
+          },
+          "process": {
+            "pid": 1,
+            "exchanges": 9,
+            "uptimeNs": 2697069627,
+            "cpuUserNs": 6810360000,
+            "cpuSystemNs": 223073000,
+            "maxRssKiB": 106604,
+            "rssKiB": 106748
+          }
+        }
+      },
+      "refusal.unsigned.partialDual": {
+        "service": "platform",
+        "event": "exchange_refused",
+        "httpStatus": 401,
+        "refusal": "AUTHENTICATION",
+        "error": "ValueError",
+        "measure": null,
+        "metrics": {
+          "schema": "cafi-s3-07-measures/1",
+          "clock": "time.perf_counter_ns",
+          "connection": {
+            "regime": "new-connection-per-exchange",
+            "role": "server",
+            "localPort": 8443,
+            "peerPort": 46312
+          },
+          "observed": {
+            "protocol": "TLSv1.3",
+            "group": "X25519MLKEM768",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "peerDnsSan": "manager.cafi.test"
+          },
+          "totalNs": 42078709,
+          "threadCpuNs": 37208333,
+          "timings": {
+            "crypto.verify": {
+              "count": 2,
+              "ns": 7567709
+            },
+            "message.parse": {
+              "count": 1,
+              "ns": 13489125
+            },
+            "tls.context": {
+              "count": 1,
+              "ns": 3773625
+            },
+            "tls.handshake": {
+              "count": 1,
+              "ns": 12573833
+            },
+            "transport.read": {
+              "count": 1,
+              "ns": 1048042
+            },
+            "transport.write": {
+              "count": 1,
+              "ns": 517166
+            }
+          },
+          "sizes": {
+            "http.bodyReceived": [
+              6058
+            ],
+            "http.bodySent": [
+              0
+            ]
+          },
+          "tls": {
+            "handshake": {
+              "bytesRead": 2377,
+              "bytesWritten": 2313,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            },
+            "final": {
+              "bytesRead": 8596,
+              "bytesWritten": 2371,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            }
+          },
+          "mechanisms": {
+            "verified": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "GESTORA-ALFA-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              }
+            ]
+          },
+          "policy": {
+            "inbound": {
+              "wireFormat": "jws",
+              "signatureProfile": "DUAL",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            }
+          },
+          "process": {
+            "pid": 1,
+            "exchanges": 4,
+            "uptimeNs": 2427134085,
+            "cpuUserNs": 6638312000,
+            "cpuSystemNs": 216012000,
+            "maxRssKiB": 106356,
+            "rssKiB": 106528
+          }
+        }
+      }
+    },
+    "C4-SOAP": {
+      "success.link.client": {
+        "service": "platform-administrator",
+        "action": "REGISTER_OPERATION",
+        "status": 200,
+        "result": "CONFIRMED",
+        "operationId": "07f8cc59-59e4-4ab7-98c6-4a8409c708bb",
+        "messageId": "80c3f743-7a3c-4d38-8d13-f2bd0f5d1151",
+        "correlationId": "6feef56a-a390-424a-916c-c86f3ec3fdf3",
+        "attemptId": 1,
+        "measure": "publication",
+        "metrics": {
+          "schema": "cafi-s3-07-measures/1",
+          "clock": "time.perf_counter_ns",
+          "connection": {
+            "regime": "new-connection-per-exchange",
+            "role": "client",
+            "localPort": 41864,
+            "peerPort": 8443
+          },
+          "observed": {
+            "protocol": "TLSv1.3",
+            "group": "X25519MLKEM768",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "peerDnsSan": "administrator.cafi.test"
+          },
+          "totalNs": 667065000,
+          "threadCpuNs": 358062668,
+          "timings": {
+            "crypto.sign": {
+              "count": 1,
+              "ns": 1959916
+            },
+            "crypto.verify": {
+              "count": 1,
+              "ns": 4037458
+            },
+            "key.load": {
+              "count": 1,
+              "ns": 5116667
+            },
+            "message.canonicalize": {
+              "count": 4,
+              "ns": 1187375
+            },
+            "message.parse": {
+              "count": 1,
+              "ns": 21439208
+            },
+            "message.serialize": {
+              "count": 1,
+              "ns": 7283667
+            },
+            "message.template": {
+              "count": 1,
+              "ns": 151490083
+            },
+            "persistence": {
+              "count": 2,
+              "ns": 32696874
+            },
+            "tcp.connect": {
+              "count": 1,
+              "ns": 2539166
+            },
+            "tls.context": {
+              "count": 1,
+              "ns": 29471000
+            },
+            "tls.handshake": {
+              "count": 1,
+              "ns": 62070417
+            },
+            "transport.read": {
+              "count": 1,
+              "ns": 290793167
+            },
+            "transport.write": {
+              "count": 1,
+              "ns": 2069042
+            }
+          },
+          "sizes": {
+            "http.bodySent": [
+              2701
+            ],
+            "http.bodyReceived": [
+              2796
+            ]
+          },
+          "tls": {
+            "handshake": {
+              "bytesRead": 2325,
+              "bytesWritten": 2380,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            },
+            "final": {
+              "bytesRead": 5240,
+              "bytesWritten": 5294,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            }
+          },
+          "mechanisms": {
+            "signed": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "PLATFORM-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              }
+            ],
+            "verified": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "ADMINISTRADOR-DELTA-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              }
+            ]
+          },
+          "policy": {
+            "outbound": {
+              "wireFormat": "wsse",
+              "signatureProfile": "ECDSA",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            },
+            "inbound": {
+              "wireFormat": "wsse",
+              "signatureProfile": "ECDSA",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            }
+          },
+          "process": {
+            "pid": 1,
+            "exchanges": 1,
+            "uptimeNs": 5890401044,
+            "cpuUserNs": 6397685000,
+            "cpuSystemNs": 271642000,
+            "maxRssKiB": 112788,
+            "rssKiB": 112984
+          }
+        }
+      },
+      "success.link.server": {
+        "service": "administrator",
+        "action": "REGISTER_OPERATION",
+        "status": 200,
+        "code": null,
+        "operationId": "07f8cc59-59e4-4ab7-98c6-4a8409c708bb",
+        "messageId": "80c3f743-7a3c-4d38-8d13-f2bd0f5d1151",
+        "correlationId": "6feef56a-a390-424a-916c-c86f3ec3fdf3",
+        "policyVersion": 1,
+        "requestBytes": 2701,
+        "responseBytes": 2796,
+        "measure": "publication",
+        "metrics": {
+          "schema": "cafi-s3-07-measures/1",
+          "clock": "time.perf_counter_ns",
+          "connection": {
+            "regime": "new-connection-per-exchange",
+            "role": "server",
+            "localPort": 8443,
+            "peerPort": 41864
+          },
+          "observed": {
+            "protocol": "TLSv1.3",
+            "group": "X25519MLKEM768",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "peerDnsSan": "platform.cafi.test"
+          },
+          "totalNs": 583321501,
+          "threadCpuNs": 155958084,
+          "timings": {
+            "crypto.sign": {
+              "count": 1,
+              "ns": 627667
+            },
+            "crypto.verify": {
+              "count": 1,
+              "ns": 2423667
+            },
+            "key.load": {
+              "count": 1,
+              "ns": 3001208
+            },
+            "message.canonicalize": {
+              "count": 8,
+              "ns": 1380917
+            },
+            "message.parse": {
+              "count": 1,
+              "ns": 26280875
+            },
+            "message.serialize": {
+              "count": 1,
+              "ns": 1383791
+            },
+            "message.template": {
+              "count": 1,
+              "ns": 13681041
+            },
+            "persistence": {
+              "count": 2,
+              "ns": 209744250
+            },
+            "tls.context": {
+              "count": 1,
+              "ns": 6668459
+            },
+            "tls.handshake": {
+              "count": 1,
+              "ns": 77553250
+            },
+            "transport.read": {
+              "count": 1,
+              "ns": 210749958
+            },
+            "transport.write": {
+              "count": 1,
+              "ns": 707375
+            }
+          },
+          "sizes": {
+            "http.bodyReceived": [
+              2701
+            ],
+            "http.bodySent": [
+              2796
+            ]
+          },
+          "tls": {
+            "handshake": {
+              "bytesRead": 2380,
+              "bytesWritten": 2325,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            },
+            "final": {
+              "bytesRead": 5294,
+              "bytesWritten": 5240,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            }
+          },
+          "mechanisms": {
+            "verified": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "PLATFORM-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              }
+            ],
+            "signed": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "ADMINISTRADOR-DELTA-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              }
+            ]
+          },
+          "policy": {
+            "inbound": {
+              "wireFormat": "wsse",
+              "signatureProfile": "ECDSA",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            },
+            "outbound": {
+              "wireFormat": "wsse",
+              "signatureProfile": "ECDSA",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            }
+          },
+          "process": {
+            "pid": 1,
+            "exchanges": 26,
+            "uptimeNs": 97811238170,
+            "cpuUserNs": 8360724000,
+            "cpuSystemNs": 267158000,
+            "maxRssKiB": 123420,
+            "rssKiB": 120868
+          }
+        }
+      },
+      "success.listener.query": {
+        "service": "administrator",
+        "action": "QUERY_ADMIN_RECORD",
+        "status": 200,
+        "code": null,
+        "operationId": "b7bcacec-6db4-4039-a0d6-0cca4b67fd9e",
+        "messageId": "93bf203f-a86e-414b-b180-d6d6802b9692",
+        "correlationId": "ccc83a21-2c17-460c-a6e3-a5241d70f83c",
+        "policyVersion": 1,
+        "requestBytes": 1859,
+        "responseBytes": 262144,
+        "measure": "query",
+        "metrics": {
+          "schema": "cafi-s3-07-measures/1",
+          "clock": "time.perf_counter_ns",
+          "connection": {
+            "regime": "new-connection-per-exchange",
+            "role": "server",
+            "localPort": 8443,
+            "peerPort": 35848
+          },
+          "observed": {
+            "protocol": "TLSv1.3",
+            "group": "X25519MLKEM768",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "peerDnsSan": "platform.cafi.test"
+          },
+          "totalNs": 425160876,
+          "threadCpuNs": 242057626,
+          "timings": {
+            "crypto.sign": {
+              "count": 1,
+              "ns": 666500
+            },
+            "crypto.verify": {
+              "count": 1,
+              "ns": 2046000
+            },
+            "key.load": {
+              "count": 1,
+              "ns": 4458334
+            },
+            "message.canonicalize": {
+              "count": 4,
+              "ns": 4735501
+            },
+            "message.parse": {
+              "count": 1,
+              "ns": 12681875
+            },
+            "message.serialize": {
+              "count": 1,
+              "ns": 5202665
+            },
+            "message.template": {
+              "count": 1,
+              "ns": 68310501
+            },
+            "persistence": {
+              "count": 2,
+              "ns": 207853208
+            },
+            "tls.context": {
+              "count": 1,
+              "ns": 4133500
+            },
+            "tls.handshake": {
+              "count": 1,
+              "ns": 12057250
+            },
+            "transport.read": {
+              "count": 1,
+              "ns": 18774917
+            },
+            "transport.write": {
+              "count": 1,
+              "ns": 3792958
+            }
+          },
+          "sizes": {
+            "http.bodyReceived": [
+              1859
+            ],
+            "http.bodySent": [
+              262144
+            ]
+          },
+          "tls": {
+            "handshake": {
+              "bytesRead": 2381,
+              "bytesWritten": 2323,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            },
+            "final": {
+              "bytesRead": 4448,
+              "bytesWritten": 264918,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            }
+          },
+          "mechanisms": {
+            "verified": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "PLATFORM-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              }
+            ],
+            "signed": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "ADMINISTRADOR-DELTA-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              }
+            ]
+          },
+          "policy": {
+            "inbound": {
+              "wireFormat": "wsse",
+              "signatureProfile": "ECDSA",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            },
+            "outbound": {
+              "wireFormat": "wsse",
+              "signatureProfile": "ECDSA",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            }
+          },
+          "process": {
+            "pid": 1,
+            "exchanges": 23,
+            "uptimeNs": 34492445766,
+            "cpuUserNs": 7827376000,
+            "cpuSystemNs": 258528000,
+            "maxRssKiB": 123420,
+            "rssKiB": 123152
+          }
+        }
+      },
+      "refusal.signed": {
+        "service": "administrator",
+        "action": "REGISTER_OPERATION",
+        "status": 400,
+        "code": "INVALID_SCHEMA",
+        "operationId": "a772630b-346b-4e88-ae56-77c66890f693",
+        "messageId": "83e94631-0e55-43bf-a875-5a4fce44ceba",
+        "correlationId": "090d1e02-124b-467b-ac73-b7b9c48ed920",
+        "policyVersion": 1,
+        "requestBytes": 2698,
+        "responseBytes": 2281,
+        "measure": "publication",
+        "metrics": {
+          "schema": "cafi-s3-07-measures/1",
+          "clock": "time.perf_counter_ns",
+          "connection": {
+            "regime": "new-connection-per-exchange",
+            "role": "server",
+            "localPort": 8443,
+            "peerPort": 59076
+          },
+          "observed": {
+            "protocol": "TLSv1.3",
+            "group": "X25519MLKEM768",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "peerDnsSan": "platform.cafi.test"
+          },
+          "totalNs": 109607500,
+          "threadCpuNs": 103557833,
+          "timings": {
+            "crypto.sign": {
+              "count": 1,
+              "ns": 1332125
+            },
+            "crypto.verify": {
+              "count": 1,
+              "ns": 2493084
+            },
+            "key.load": {
+              "count": 1,
+              "ns": 3880292
+            },
+            "message.canonicalize": {
+              "count": 4,
+              "ns": 698541
+            },
+            "message.parse": {
+              "count": 1,
+              "ns": 18580542
+            },
+            "message.serialize": {
+              "count": 1,
+              "ns": 3484083
+            },
+            "message.template": {
+              "count": 1,
+              "ns": 10171875
+            },
+            "tls.context": {
+              "count": 1,
+              "ns": 5704750
+            },
+            "tls.handshake": {
+              "count": 1,
+              "ns": 16361000
+            },
+            "transport.read": {
+              "count": 1,
+              "ns": 1035417
+            },
+            "transport.write": {
+              "count": 1,
+              "ns": 800875
+            }
+          },
+          "sizes": {
+            "http.bodyReceived": [
+              2698
+            ],
+            "http.bodySent": [
+              2281
+            ]
+          },
+          "tls": {
+            "handshake": {
+              "bytesRead": 2382,
+              "bytesWritten": 2325,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            },
+            "final": {
+              "bytesRead": 5288,
+              "bytesWritten": 4725,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            }
+          },
+          "mechanisms": {
+            "verified": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "PLATFORM-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              }
+            ],
+            "signed": [
+              {
+                "algorithm": "ECDSA-P256-SHA256",
+                "keyId": "ADMINISTRADOR-DELTA-0",
+                "signatureBytes": 64,
+                "publicKeyBytes": 91
+              }
+            ]
+          },
+          "policy": {
+            "inbound": {
+              "wireFormat": "wsse",
+              "signatureProfile": "ECDSA",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            },
+            "outbound": {
+              "wireFormat": "wsse",
+              "signatureProfile": "ECDSA",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            }
+          },
+          "process": {
+            "pid": 1,
+            "exchanges": 12,
+            "uptimeNs": 3706763418,
+            "cpuUserNs": 6548213000,
+            "cpuSystemNs": 224071000,
+            "maxRssKiB": 112848,
+            "rssKiB": 113148
+          }
+        }
+      },
+      "refusal.unsigned": {
+        "service": "administrator",
+        "event": "exchange_refused",
+        "httpStatus": 401,
+        "refusal": "AUTHENTICATION",
+        "error": "ValueError",
+        "measure": null,
+        "metrics": {
+          "schema": "cafi-s3-07-measures/1",
+          "clock": "time.perf_counter_ns",
+          "connection": {
+            "regime": "new-connection-per-exchange",
+            "role": "server",
+            "localPort": 8443,
+            "peerPort": 59006
+          },
+          "observed": {
+            "protocol": "TLSv1.3",
+            "group": "X25519MLKEM768",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "peerDnsSan": "platform.cafi.test"
+          },
+          "totalNs": 186459500,
+          "threadCpuNs": 141794499,
+          "timings": {
+            "message.canonicalize": {
+              "count": 1,
+              "ns": 2410416
+            },
+            "message.parse": {
+              "count": 1,
+              "ns": 47009917
+            },
+            "tls.context": {
+              "count": 1,
+              "ns": 29694709
+            },
+            "tls.handshake": {
+              "count": 1,
+              "ns": 97500834
+            },
+            "transport.read": {
+              "count": 1,
+              "ns": 3465417
+            },
+            "transport.write": {
+              "count": 1,
+              "ns": 1271875
+            }
+          },
+          "sizes": {
+            "http.bodyReceived": [
+              2698
+            ],
+            "http.bodySent": [
+              0
+            ]
+          },
+          "tls": {
+            "handshake": {
+              "bytesRead": 2381,
+              "bytesWritten": 2324,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            },
+            "final": {
+              "bytesRead": 5292,
+              "bytesWritten": 2382,
+              "segmentsIn": null,
+              "segmentsOut": null,
+              "tcpBytesReceived": null,
+              "tcpBytesAcked": null,
+              "tcpInfo": "unavailable"
+            }
+          },
+          "mechanisms": {},
+          "policy": {
+            "inbound": {
+              "wireFormat": "wsse",
+              "signatureProfile": "ECDSA",
+              "version": 1,
+              "tlsGroup": "X25519MLKEM768"
+            }
+          },
+          "process": {
+            "pid": 1,
+            "exchanges": 1,
+            "uptimeNs": 3085835043,
+            "cpuUserNs": 6021095000,
+            "cpuSystemNs": 203844000,
+            "maxRssKiB": 109136,
+            "rssKiB": 109656
+          }
+        }
+      }
+    }
+  },
+  "limits": [
+    "functional synthetic sample: no warm-up, sampling, load or emulated network; no comparative statistics",
+    "TCP segment counters unavailable: TCP_INFO truncated by amd64 user-mode emulation; TLS bytes from OpenSSL BIOs remain measured on both ends",
+    "amd64 images emulated on this host: absolute times are not reference timings",
+    "em recusa sem resposta assinada, mechanisms.verified pode ser prefixo da ordem do perfil: só verificações bem-sucedidas são registradas (DUAL recusado no ML-DSA guarda apenas ES256)",
+    "client/unmeasured conta linhas de cliente sem registro de medida (sem conexão aberta); são contadas, não validadas"
+  ],
+  "notVerified": [
+    "C1–C5 REST e C1 SOAP medidas (S3-08)",
+    "regressão S2-15 (S3-08)",
+    "reprodução em checkout limpo (S3-09)",
+    "segmentos TCP por conexão em host nativo amd64"
+  ]
+}

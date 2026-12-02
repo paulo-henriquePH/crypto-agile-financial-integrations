@@ -1,6 +1,6 @@
 # Sprint 3 — índice
 
-**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json); S3-04 tem [prova de transporte](evidence/s3-04.json); S3-05 tem [verificação REST C1–C6](evidence/s3-05.json) sobre árvore modificada; S3-06 tem [verificação SOAP C1/C4](evidence/s3-06.json) sobre árvore modificada. S3-07–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
+**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json); S3-04 tem [prova de transporte](evidence/s3-04.json); S3-05 tem [verificação REST C1–C6](evidence/s3-05.json) sobre árvore modificada; S3-06 tem [verificação SOAP C1/C4](evidence/s3-06.json) sobre árvore modificada; S3-07 tem [instrumentação e amostra funcional](evidence/s3-07.json) sobre árvore modificada. S3-08–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
 
 Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
 
@@ -33,7 +33,7 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 | S3-04 — transporte | [POSTs sintéticos e negativos T08](evidence/s3-04.json): ambos os grupos observados em cliente e servidor nos três enlaces; sem afirmar processamento financeiro híbrido |
 | S3-05 — integrações REST | [Matriz C1–C6](evidence/s3-05.json): dois enlaces v2 com política estática, pedidos/resultados/erros assinados, negativos DUAL e lançamentos; não demonstra SOAP nem MATCHED |
 | S3-06 — integração SOAP | [C1/C4 WS-Security](evidence/s3-06.json): registro, consulta, Fault assinado, negativos T05/T07/T08 e limite de resposta; C2/C3/C5/C6 SOAP bloqueadas; não é repetição em commit limpo |
-| S3-07 — instrumentação | Pendente: dicionário e amostras funcionais, sem benchmark |
+| S3-07 — instrumentação | [Dicionário](medidas.md) e [amostra C6-REST/C4-SOAP](evidence/s3-07.json): segmentos por camada, bytes TLS pareados nas duas pontas, mecanismos e política por registro, sucesso e recusa por protocolo, discrepância induzida marcada inválida; segmentos TCP indisponíveis sob emulação amd64; sem benchmark |
 | S3-08 — integração | Pendente: regressão C1, matriz integrada e contraprova |
 | S3-09 — encerramento | Pendente: reprodução independente e revisão final |
 

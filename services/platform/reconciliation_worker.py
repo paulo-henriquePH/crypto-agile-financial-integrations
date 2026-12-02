@@ -5,6 +5,7 @@ import math
 from random import uniform
 from time import sleep
 
+from c1 import metrics
 from . import reconciliation_store as store
 from .administrator import Client
 from .administrator_store import GET
@@ -30,6 +31,7 @@ class Worker:
         return dict(code=code, retryDelaySeconds=delay, blocked=not retry or failures >= 5)
 
     def run_job(self, db, operation, version):
+        metrics.discard()
         if not store.reserve(db, operation, version):
             return True
         job = store.due(db, operation, version, self.recipient)
@@ -45,7 +47,7 @@ class Worker:
                           keyId=p['signers'][0]['keyId'], policyVersion=p['policyVersion'],
                           signatureProfile=p['signatureProfile'], group=obs['group'], protocol=obs['protocol'],
                           ciphersuite=obs['ciphersuite'], peerDnsSan=obs['peerDnsSan'], verifyCode=obs['verifyCode'])
-            with db.transaction():
+            with metrics.segment('persistence'), db.transaction():
                 status = store.record(db, operation, version, job, response)
                 if status == 'NOT_READY':
                     store.defer(db, operation, version, 0, 'NOT_FOUND', self.absence_interval)
@@ -56,7 +58,7 @@ class Worker:
         except EXCHANGE as exc:
             status = None
             fields.update(self.failure(db, operation, version, job, *classify(exc)))
-        log(operation, version, status or 'FAILED', **fields)
+        log(operation, version, status or 'FAILED', metrics=metrics.take(), **fields)
         return status is not None
 
     def cycle(self):

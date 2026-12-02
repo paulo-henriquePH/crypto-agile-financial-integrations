@@ -1,5 +1,5 @@
 """Compose the exact approved libraries; repository root on PYTHONPATH."""
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
@@ -9,6 +9,7 @@ import stat
 
 from spikes.tls import proof as tls
 from tests.contracts.signed_crypto import ECDSA, ML_DSA, OpenSSL, PTR, INT, TEXT
+from . import metrics
 
 body = import_module('spikes.s2-02.envelopes')
 http = import_module('spikes.s2-03.transport')
@@ -52,20 +53,47 @@ def link_group(directory):
     return tls.X25519
 
 
+class TimedLink:
+    """Same HTTP channel; measures stay in the process record, never on the wire."""
+    def __init__(self, link):
+        self._link = link
+
+    def __getattr__(self, name):
+        return getattr(self._link, name)
+
+    def send(self, headers, data, **kwargs):
+        with metrics.segment('transport.write'):
+            result = self._link.send(headers, data, **kwargs)
+        metrics.size('http.bodySent', len(data))
+        return result
+
+    def receive(self, header_type):
+        with metrics.segment('transport.read'):
+            head, data = self._link.receive(header_type)
+        metrics.size('http.bodyReceived', len(data))
+        return head, data
+
+
 @contextmanager
 def connect(directory, certificate, socket, *, server, peer_dns, timeout=10):
     """Wrap an accepted/connected socket; certificate and peer_dns are local config."""
     api = tls.OpenSSL()
     group = link_group(directory)
-    with api.context(directory, certificate, server=server, group=group) as (ctx, _):
-        with http.channel(api, ctx, socket, server=server, group=group,
-                          peer=peer_dns, limit=body.MAX_BYTES, timeout=timeout) as (link, observation):
-            cert = api.SSL_get0_peer_certificate(link.ssl)
-            crypto = OpenSSL()
-            local_cert = api.SSL_get_certificate(link.ssl)
-            require(local_cert, 'local certificate')
-            yield Session(link, observation, crypto.export_public(api.X509_get0_pubkey(cert)),
-                           crypto.export_public(api.X509_get0_pubkey(local_cert)))
+    with ExitStack() as stack:
+        with metrics.segment('tls.context'):
+            ctx, _ = stack.enter_context(api.context(directory, certificate, server=server, group=group))
+        with metrics.segment('tls.handshake'):
+            link, observation = stack.enter_context(http.channel(
+                api, ctx, socket, server=server, group=group, peer=peer_dns, limit=body.MAX_BYTES,
+                timeout=timeout))
+        # Registered after the channel: runs before SSL_free on exit.
+        stack.callback(metrics.close_link, metrics.open_link(link.ssl, socket, observation, server=server))
+        cert = api.SSL_get0_peer_certificate(link.ssl)
+        crypto = OpenSSL()
+        local_cert = api.SSL_get_certificate(link.ssl)
+        require(local_cert, 'local certificate')
+        yield Session(TimedLink(link), observation, crypto.export_public(api.X509_get0_pubkey(cert)),
+                      crypto.export_public(api.X509_get0_pubkey(local_cert)))
 
 
 def configured_client_spki(directory, certificate):
@@ -85,15 +113,17 @@ def configured_client_spki(directory, certificate):
 def private_sign(crypto, secret, expected_spki, canonical, algorithm=ECDSA):
     """Unencrypted PEM in a private, read-only secret mount; validate before use."""
     limit = 4096
-    with Path(secret).open('rb') as stream:
-        info = os.fstat(stream.fileno())
-        require(stat.S_ISREG(info.st_mode) and not info.st_mode & 0o077, 'secret permissions')
-        pem = stream.read(limit + 1)
-    require(len(pem) <= limit and pem.startswith(b'-----BEGIN PRIVATE KEY-----'), 'PKCS8 PEM')
-    with crypto.owned(crypto.bind('BIO_new_mem_buf', PTR, TEXT, INT)(pem, len(pem)),
-                      'BIO_free', 'secret buffer') as bio:
-        load = crypto.bind('PEM_read_bio_PrivateKey', PTR, PTR, PTR, PTR, PTR)
-        with crypto.owned(load(bio, None, None, None), 'EVP_PKEY_free', 'message key') as key:
-            require(crypto.export_public(key) == expected_spki, 'wrong signing secret')
-            with crypto.public(algorithm, expected_spki):
-                return crypto.sign(algorithm, key, canonical)
+    with metrics.segment('key.load'):
+        with Path(secret).open('rb') as stream:
+            info = os.fstat(stream.fileno())
+            require(stat.S_ISREG(info.st_mode) and not info.st_mode & 0o077, 'secret permissions')
+            pem = stream.read(limit + 1)
+        require(len(pem) <= limit and pem.startswith(b'-----BEGIN PRIVATE KEY-----'), 'PKCS8 PEM')
+        with crypto.owned(crypto.bind('BIO_new_mem_buf', PTR, TEXT, INT)(pem, len(pem)),
+                          'BIO_free', 'secret buffer') as bio:
+            load = crypto.bind('PEM_read_bio_PrivateKey', PTR, PTR, PTR, PTR, PTR)
+            with crypto.owned(load(bio, None, None, None), 'EVP_PKEY_free', 'message key') as key:
+                require(crypto.export_public(key) == expected_spki, 'wrong signing secret')
+                with crypto.public(algorithm, expected_spki):
+                    with metrics.segment('crypto.sign'):
+                        return crypto.sign(algorithm, key, canonical)

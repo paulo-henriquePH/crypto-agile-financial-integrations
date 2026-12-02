@@ -5,6 +5,7 @@ import math
 from random import uniform
 from time import sleep
 
+from c1 import metrics
 from c1.runtime import require
 from c1.security import utc
 from . import administrator_store as store, response_receipts
@@ -46,7 +47,7 @@ class Worker:
         p, payload = response.content['protected'], response.content['payload']
         mid = p['messageId']
         fields = dict(attemptId=attempt, correlationId=p['requestMessageId'], messageId=mid, status=response.status)
-        with db.transaction():
+        with metrics.segment('persistence'), db.transaction():
             require(response_receipts.register(db, response, kind='ADMINISTRATOR_RESPONSE'), 'response message ID reused')
             if p['messageType'] != 'ERROR':
                 # Recovery GetOperation must prove the exact persisted intent;
@@ -63,11 +64,12 @@ class Worker:
                 fields.update(self.fail(db, operation, job, attempt, payload['code'], payload['retryable'], mid))
             if outcome != 'FAILED':
                 store.finish(db, attempt, outcome, response=mid)
-        log(operation, action, outcome, **fields)
+        log(operation, action, outcome, metrics=metrics.take(), **fields)
         return outcome != 'FAILED'
 
     def run_job(self, db, operation):
         recipient = self.recipient
+        metrics.discard()
         if not store.reserve(db, operation, recipient):
             return True
         interrupted = None
@@ -91,7 +93,7 @@ class Worker:
         def before_send(request, wire, observed):
             nonlocal mid
             mid = request.message
-            with db.transaction():
+            with metrics.segment('persistence'), db.transaction():
                 store.prepared(db, operation, recipient, attempt, action, mid, wire)
             log(operation, action, 'SENDING', attemptId=attempt, authorityId=str(proof) if proof else None,
                 correlationId=mid, participant=recipient, policyVersion=1, keyId=self.client.out.policy.signing_key_id,
@@ -112,7 +114,7 @@ class Worker:
                 pending = store.unfinished(db, operation, recipient)
                 fields = (self.fail(db, operation, job, attempt, code, retry)
                           if pending and pending[0] == attempt else dict(code=code))
-            log(operation, action, 'FAILED', attemptId=attempt, correlationId=mid, **fields)
+            log(operation, action, 'FAILED', attemptId=attempt, correlationId=mid, metrics=metrics.take(), **fields)
             return False
 
     def cycle(self):

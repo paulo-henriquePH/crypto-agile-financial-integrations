@@ -8,6 +8,7 @@ import socket
 from time import monotonic
 from uuid import UUID
 
+from c1 import metrics
 from c1.runtime import configured_client_spki, connect, http, require
 from c1.security import Request, Route, utc
 from c1.transport import receive_response_wire, request_headers
@@ -42,9 +43,10 @@ class VerifiedResponse:
 @contextmanager
 def connection(directory=CREDENTIAL, *, connect_timeout=3, exchange_timeout=10):
     deadline = monotonic() + exchange_timeout
-    with socket.create_connection((DNS, 8443), timeout=min(connect_timeout, exchange_timeout)) as sock, connect(
-            directory, 'platform', sock, server=False, peer_dns=DNS,
-            timeout=deadline - monotonic()) as session:
+    with metrics.segment('tcp.connect'):
+        sock = socket.create_connection((DNS, 8443), timeout=min(connect_timeout, exchange_timeout))
+    with sock, connect(directory, 'platform', sock, server=False, peer_dns=DNS,
+                       timeout=deadline - monotonic()) as session:
         yield session
 
 

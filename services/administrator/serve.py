@@ -9,6 +9,7 @@ from uuid import uuid4
 import h11
 import psycopg
 
+from c1 import metrics
 from c1.runtime import body, connect, require
 from c1.security import Absent, Forbidden, InvalidRoute, Request, Route, fields
 from c1.transport import send_response
@@ -24,9 +25,10 @@ def transact(incoming, outgoing, wire, route, session):
 
         def lookup(ref):
             nonlocal db, stored
-            db = stack.enter_context(psycopg.connect(host='db', user='administrator', dbname='administrator',
-                password=Path('/credentials/administrator/password').read_text(), connect_timeout=3))
-            stored = store.owner(db, ref)
+            with metrics.segment('persistence'):
+                db = stack.enter_context(psycopg.connect(host='db', user='administrator', dbname='administrator',
+                    password=Path('/credentials/administrator/password').read_text(), connect_timeout=3))
+                stored = store.owner(db, ref)
             return stored
 
         try:
@@ -39,11 +41,12 @@ def transact(incoming, outgoing, wire, route, session):
         except Forbidden as exc:
             return exc.request, store.fault(exc.request, 'FORBIDDEN')
 
-        if not store.allowed(db, ctx, incoming.policy.scopes, stored, payload):
-            ctx = replace(ctx, scope=None, error_only='FORBIDDEN')
-            return ctx, store.fault(ctx, 'FORBIDDEN')
-        outcome = store.apply(db, ctx, payload, wire,
-                              fits=lambda snapshot: fits_snapshot(outgoing.policy, ctx.operation, snapshot))
+        with metrics.segment('persistence'):
+            if not store.allowed(db, ctx, incoming.policy.scopes, stored, payload):
+                ctx = replace(ctx, scope=None, error_only='FORBIDDEN')
+                return ctx, store.fault(ctx, 'FORBIDDEN')
+            outcome = store.apply(db, ctx, payload, wire,
+                                  fits=lambda snapshot: fits_snapshot(outgoing.policy, ctx.operation, snapshot))
         if ctx.error_only:
             # A reused messageId may conflict even on an authorized missing UUID.
             ctx = replace(ctx, error_only=outcome[1]['code'])
@@ -78,6 +81,10 @@ def handle(session, incoming, outgoing):
                             'unauthorized key', 'inactive key', 'TLS/message key reuse')
         session.link.send(h11.Response(status_code=401 if auth else 400,
                                        headers=[('Content-Length', '0')]), b'')
+        # No 'status' key: signed-result counters in historical verifiers stay unchanged.
+        print(json.dumps(dict(service='administrator', event='exchange_refused', httpStatus=401 if auth else 400,
+                              refusal='AUTHENTICATION' if auth else 'REQUEST', error=type(exc).__name__,
+                              metrics=metrics.take())), flush=True)
         return
 
     kind, mid = ('ERROR' if status >= 400 else ctx.action + '_RESULT'), str(uuid4())
@@ -92,7 +99,7 @@ def handle(session, incoming, outgoing):
         ciphersuite=obs['ciphersuite'], peerDnsSan=obs['peerDnsSan'], verifyCode=obs['verifyCode'],
          wireFormat=outgoing.policy.wire, signatureProfile=outgoing.policy.profile,
          requestBytes=len(wire), responseBytes=len(response_wire) if response_wire is not None else None,
-         status=status, code=payload.get('code'))), flush=True)
+         status=status, code=payload.get('code'), metrics=metrics.take())), flush=True)
 
 
 class Handler(socketserver.BaseRequestHandler):
