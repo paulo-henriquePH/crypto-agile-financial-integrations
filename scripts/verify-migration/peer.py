@@ -106,7 +106,10 @@ def call(role, out, route, perform):
             CREDENTIAL, role, sock, server=False, peer_dns=peer) as session:
         obs = session.observation
         assert (obs['protocol'], obs['group'].upper(), obs['ciphersuite'], obs['peerDnsSan'], obs['verifyCode']) == (
-            'TLSv1.3', 'X25519', 'TLS_AES_256_GCM_SHA384', peer, 0)
+            'TLSv1.3', out.policy.tls_group, 'TLS_AES_256_GCM_SHA384', peer, 0)
+        assert (obs['peerKeyType'], obs['peerCertificateSignature'], obs['sessionReused'],
+                obs['sessionHasTicket'], obs['sessionResumable'], obs['earlyDataStatus']) == (
+                    'EC', 'ecdsa-with-SHA256', False, False, False, 'SSL_EARLY_DATA_NOT_SENT')
         return perform(session)
 
 
@@ -208,6 +211,112 @@ def custody(mode, operation=None):
         return dict(status=status, result=message['payload'].get('code') or message['payload']['state'])
 
     return call('platform', out, route, perform)
+
+
+def rest_negative(role, operation=None):
+    """Exercise both REST listeners without creating or projecting financial work."""
+    integration = 'platform' if role == 'manager' else 'custodian'
+    out, back = boundary(False, integration), boundary(True, integration)
+    action = 'QUERY_OPERATION' if role == 'manager' else 'QUERY_INSTRUCTION'
+    operation_from_caller = operation is not None
+    operation = operation or str(uuid4())
+    route = out.route(action, operation)
+    template = envelope(out.policy, action, {}, operation)
+    source = json.loads(template)
+
+    def edit(field, value):
+        changed = deepcopy(source)
+        changed['protected'].update(signatureProfile=out.policy.profile,
+                                    signers=[dict(algorithm=alg, keyId=kid)
+                                             for alg, kid in out.policy.signers])
+        changed['protected'][field] = value
+        return make_jws(serialized({k: changed[k] for k in ('protected', 'payload')}),
+                        out.policy.signers)
+
+    patterns = {
+        'wrong-recipient': edit('recipientId', 'OTHER-PARTICIPANT'),
+        'wrong-environment': edit('environment', 'OTHER'),
+        'duplicate-json': serialized(json.loads(rest_message(template, out.policy))).replace(
+            b'"signatures":', b'"payload":"AA","signatures":'),
+    }
+    expired = deepcopy(source)
+    expired['protected'].update(issuedAt='2000-01-01T00:00:00Z',
+                                expiresAt='2000-01-01T00:02:00Z',
+                                signatureProfile=out.policy.profile,
+                                signers=[dict(algorithm=alg, keyId=kid) for alg, kid in out.policy.signers])
+    patterns['expired'] = make_jws(serialized({k: expired[k] for k in ('protected', 'payload')}),
+                                   out.policy.signers)
+    valid = rest_message(template, out.policy)
+    first_alg = out.policy.signers[0][0]
+    patterns['wrong-key'] = rest_message(template, out.policy, key_override={
+        first_alg: jwk.JWK.generate(kty='EC', crv='P-256') if first_alg == ECDSA
+        else jwk.JWK.generate(kty='AKP', alg='ML-DSA-65')})
+    for idx, (alg, kid) in enumerate(out.policy.signers):
+        broken = json.loads(valid)
+        sig = broken['signatures'][idx]['signature']
+        broken['signatures'][idx]['signature'] = ('A' if sig[0] != 'A' else 'B') + sig[1:]
+        patterns[f'invalid-{alg}'] = serialized(broken)
+        if out.policy.profile == 'DUAL':
+            broken = json.loads(valid)
+            del broken['signatures'][idx]
+            patterns[f'missing-{alg}'] = serialized(broken)
+    for name, wire in patterns.items():
+        assert wire != valid, name
+        rejected(role, out, route, wire)
+
+    # Authenticate a real, signed result or NOT_FOUND, then verify that removing
+    # either signature prevents consumption. No state-changing command is issued.
+    def response_checks(session):
+        _, ctx = out.sign(template, route, SECRET, session, lookup=lambda _: SCOPE)
+        session.link.send(request_headers(route, session, valid), valid)
+        head, response = session.link.receive(h11.Response)
+        assert head.status_code == (200 if role == 'manager' or operation_from_caller else 404)
+        verify_jws(response, back, back.policy.profile)
+        rejected_responses = []
+        for idx, (alg, _) in enumerate(back.policy.signers):
+            for kind in ('invalid', 'missing') if back.policy.profile == 'DUAL' else ('invalid',):
+                altered = json.loads(response)
+                if kind == 'missing':
+                    del altered['signatures'][idx]
+                else:
+                    sig = altered['signatures'][idx]['signature']
+                    altered['signatures'][idx]['signature'] = ('A' if sig[0] != 'A' else 'B') + sig[1:]
+                try:
+                    back.receive(serialized(altered), route, session, request=ctx)
+                except ValueError:
+                    rejected_responses.append(f'{kind}-{alg}')
+                else:
+                    raise AssertionError(f'accepted {kind}-{alg} response')
+        content, _ = back.receive(response, route, session, request=ctx)
+        assert (content['payload']['code'] == 'NOT_FOUND' if role != 'manager' and not operation_from_caller
+                else content['payload']['state'] in ('RECEIVED', 'VALIDATED', 'SETTLED'))
+        return rejected_responses
+
+    return dict(requests=list(patterns), responses=call(role, out, route, response_checks),
+                status=200 if role == 'manager' or operation_from_caller else 404)
+
+
+def custody_submit_negative():
+    """Invalid signed submit attempts must not reserve an inbox entry."""
+    out = boundary(False, 'custodian')
+    operation = str(uuid4())
+    route = out.route('SUBMIT_INSTRUCTION', operation)
+    template = envelope(out.policy, 'SUBMIT_INSTRUCTION',
+                        dict(managerId=SCOPE[0], boleta=BOLETA), operation)
+    valid = rest_message(template, out.policy)
+    patterns = {}
+    for idx, (alg, _) in enumerate(out.policy.signers):
+        broken = json.loads(valid)
+        sig = broken['signatures'][idx]['signature']
+        broken['signatures'][idx]['signature'] = ('A' if sig[0] != 'A' else 'B') + sig[1:]
+        patterns[f'invalid-{alg}'] = serialized(broken)
+        if out.policy.profile == 'DUAL':
+            broken = json.loads(valid)
+            del broken['signatures'][idx]
+            patterns[f'missing-{alg}'] = serialized(broken)
+    for wire in patterns.values():
+        rejected('platform', out, route, wire)
+    return dict(operationId=operation, rejected=list(patterns))
 
 
 def independent_wsse(template, key=None):
@@ -361,6 +470,7 @@ if __name__ == '__main__':
         result = {name: importlib.metadata.version(name) for name in ('jwcrypto', 'signxml', 'cryptography', 'lxml')}
         result['peerOpenSSL'] = backend.openssl_version_text()
     else:
-        result = {'manager': manager, 'custody': custody, 'soap': soap,
+        result = {'manager': manager, 'custody': custody, 'rest-negative': rest_negative,
+                  'custody-submit-negative': custody_submit_negative, 'soap': soap,
                   'official': official, 'contracts': contracts}[action](*args)
     print(json.dumps(result), flush=True)

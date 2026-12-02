@@ -1,0 +1,28 @@
+{
+  "task": "S3-05",
+  "revision": "22694ace28ee774a719d860bac3bd09b88e9e900 (árvore modificada pela task)",
+  "environment": "Docker Linux amd64; cafi-transport:s2-03; cafi-migration-peer:v2 (JWCrypto 1.6.2, cryptography 50.0.2)",
+  "rest": {
+    "command": "py -B scripts/verify-sprint3-rest/verify.py --report <temporário externo>/cafi-s3-05-static-final.json",
+    "result": "PASSED; exit 0; C1–C6; zero skips",
+    "reportSHA256": "5dcce2c994177b4970d5c61012f079066963e79f557b752d46b93a77d5f798d5",
+    "inputsSHA256": "9805bc04c05cb03f3f7993b2d445f597fca6f65f2fb4bf04bdd309af36f1abbf",
+    "cells": [
+      {"id": "C1", "tlsGroup": "X25519", "profile": "jws-es256", "runId": "s305-v2-classic-1f4a5ad9"},
+      {"id": "C2", "tlsGroup": "X25519", "profile": "jws-ml65", "runId": "s305-v2-classic-152ec9c2"},
+      {"id": "C3", "tlsGroup": "X25519", "profile": "jws-dual", "runId": "s305-v2-classic-e20b466c"},
+      {"id": "C4", "tlsGroup": "X25519MLKEM768", "profile": "jws-es256", "runId": "s305-v2-classic-b9b3e4db"},
+      {"id": "C5", "tlsGroup": "X25519MLKEM768", "profile": "jws-ml65", "runId": "s305-v2-classic-e9b97c17"},
+      {"id": "C6", "tlsGroup": "X25519MLKEM768", "profile": "jws-dual", "runId": "s305-v2-classic-82d792c4"}
+    ],
+    "perCell": "Dois enlaces REST reais com política estática versão 1 em ambas as direções; criação/consulta e submissão/consulta JWS v2; recibo 202, NOT_FOUND 404 autenticado, resultado SETTLED, uma operação, um inbox e dois lançamentos. Observações TLS 1.3, suíte e grupo negociado conferidas no par e nos logs dos listeners para os POSTs de criação e submissão; certificado EC/ECDSA conferido no par.",
+    "negativeCases": "JSON externo duplicado, conteúdo financeiro inválido, contexto, expiração, chave indevida e assinatura alterada recusados; envio sem criar inbox. Em C3/C6, cada assinatura ECDSA e ML-DSA foi removida e invalidada separadamente em pedidos, resultados e NOT_FOUND. Respostas capturadas foram alteradas e rejeitadas localmente na fronteira de recepção."
+  },
+  "regression": {
+    "command": "py -B scripts/verify-sprint2/verify.py --report <temporário externo>/cafi-s3-05-sprint2.json",
+    "result": "S2-14 PASSED; exit 0; sete suítes com exit 0 e sem skips aceitos pelo runner: platform, settlement, custody, recovery, administrator, reconciliation, parser-and-identity",
+    "reportSHA256": "e67078804819d499c19d0c5d8a9794dce1856bfee7d27a1acf9c534bc6f14826",
+    "scope": "Regressão integrada C1 v1 em X25519, incluindo custódia, SOAP e conciliação; não é evidência SOAP v2."
+  },
+  "limits": "A verificação de respostas adulteradas usa bytes dos serviços reais e a fronteira receptora local, não um servidor emissor malicioso; não demonstra ausência de projeção após consumo por worker de uma resposta adulterada. T08 nos três enlaces e dois grupos consta da evidência S3-04; esta execução confere o grupo nos dois POSTs REST. Sem SOAP, MATCHED, migração em trânsito, rotação, 0-RTT ativo ou medição de desempenho."
+}

@@ -1,6 +1,6 @@
 # Sprint 3 — índice
 
-**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json); S3-04 tem [prova de transporte](evidence/s3-04.json) sobre árvore modificada. S3-05–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
+**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json); S3-04 tem [prova de transporte](evidence/s3-04.json); S3-05 tem [verificação REST C1–C6](evidence/s3-05.json) sobre árvore modificada. S3-06–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
 
 Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
 
@@ -31,7 +31,8 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 | S3-02 — políticas e credenciais | [Casos estáticos](evidence/s3-02.json): direções distintas, provisionamento externo, recusa de contexto/chave e regressão v1; sem alegar operação integrada v2 |
 | S3-03 — envelopes e assinaturas | [Prova isolada](evidence/s3-03.json): bytes históricos e perfis v2 com chaves efêmeras, negativos por classe; não é aceite das células nos serviços |
 | S3-04 — transporte | [POSTs sintéticos e negativos T08](evidence/s3-04.json): ambos os grupos observados em cliente e servidor nos três enlaces; sem afirmar processamento financeiro híbrido |
-| S3-05–06 — integrações REST e SOAP | Pendente: matriz REST e células clássicas SOAP com cobertura completa, incluindo erros assinados; lacunas SOAP PQ registradas separadamente |
+| S3-05 — integrações REST | [Matriz C1–C6](evidence/s3-05.json): dois enlaces v2 com política estática, pedidos/resultados/erros assinados, negativos DUAL e lançamentos; não demonstra SOAP nem MATCHED |
+| S3-06 — integração SOAP | Pendente: células clássicas SOAP com cobertura completa, incluindo Fault assinado; lacunas SOAP PQ registradas separadamente |
 | S3-07 — instrumentação | Pendente: dicionário e amostras funcionais, sem benchmark |
 | S3-08 — integração | Pendente: regressão C1, matriz integrada e contraprova |
 | S3-09 — encerramento | Pendente: reprodução independente e revisão final |
