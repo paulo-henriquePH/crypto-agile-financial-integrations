@@ -23,7 +23,7 @@ from signxml.algorithms import SignatureMethod
 from signxml.exceptions import InvalidInput
 
 from c1 import wsse
-from c1.runtime import ROOT, ECDSA, ML_DSA, connect
+from c1.runtime import ROOT, ECDSA, ML_DSA, body, connect, http, tls
 from c1.security import Boundary, fields
 from c1.soap import envelope as soap_template
 from c1.transport import receive_response_wire, request_headers
@@ -425,8 +425,191 @@ def soap(mode, operation=None):
         raise AssertionError('draft URI support changed; repeat the SOAP decision gate')
     rejected('platform', out, route, draft_wire)
     return dict(rejected=[*cases, 'draft-ml-dsa-uri'], draft={'revision': 11, 'uri': DRAFT_URI,
-                  'signatureBytes': len(sig), 'primitiveVerified': True,
-                  'signxml': 'URI not recognized', 'connector': 'unsupported'})
+                   'signatureBytes': len(sig), 'primitiveVerified': True,
+                   'signxml': 'URI not recognized', 'connector': 'unsupported'})
+
+
+def soap_s3(mode):
+    """S3-06: service-level SOAP witnesses, independent of the historical v1 tests."""
+    out, back = boundary(False, 'administrator'), boundary(True, 'administrator')
+    assert out.policy.wire == back.policy.wire == 'wsse'
+    operation = str(uuid4())
+    payload = dict(managerId=SCOPE[0], boleta=BOLETA, state='SETTLED', sequence='4')
+    route = out.route('REGISTER_OPERATION', operation)
+    template = soap_template(out.policy, 'REGISTER_OPERATION', operation, payload)
+    valid = etree.tostring(independent_wsse(template))
+    assert len(valid) <= body.MAX_BYTES
+
+    if mode == 'negative':
+        root = etree.fromstring(valid)
+        target = root.find(wsse.S + 'Body')
+        security = root.find(wsse.S + 'Header/' + wsse.WSSE + 'Security')
+        signature = security.find(wsse.DS + 'Signature')
+        value = signature.find(wsse.DS + 'SignatureValue')
+
+        def mutated(change):
+            doc = deepcopy(root)
+            change(doc)
+            return etree.tostring(doc)
+
+        cases = {
+            'modified-body': mutated(lambda d: setattr(d.find('.//' + wsse.C + 'Quantity'), 'text', '101')),
+            'duplicate-body': mutated(lambda d: d.append(deepcopy(d.find(wsse.S + 'Body')))),
+            'substituted-content': mutated(lambda d: d.find(wsse.S + 'Body').append(
+                deepcopy(d.find(wsse.S + 'Body')[0]))),
+            'wrong-reference': mutated(lambda d: d.find('.//' + wsse.DS + 'Reference').set('URI', '#other')),
+            'wrong-key': etree.tostring(independent_wsse(template, ec.generate_private_key(ec.SECP256R1()))),
+            'invalid-signature': mutated(lambda d: setattr(d.find('.//' + wsse.DS + 'SignatureValue'),
+                                                          'text', base64.b64encode(bytes(64)).decode())),
+            'doctype': b'<!DOCTYPE s:Envelope>' + valid,
+            'entity': b'<!DOCTYPE s:Envelope [<!ENTITY x "value">]>' + valid,
+            'expired': etree.tostring(independent_wsse(soap_template(
+                out.policy, 'REGISTER_OPERATION', operation, payload, issued=datetime(2000, 1, 1, tzinfo=UTC)))),
+            'wrong-recipient': etree.tostring(independent_wsse(soap_template(
+                replace(out.policy, recipient='OTHER'), 'REGISTER_OPERATION', operation, payload))),
+            'wrong-environment': etree.tostring(independent_wsse(soap_template(
+                replace(out.policy, environment='OTHER'), 'REGISTER_OPERATION', operation, payload))),
+        }
+        assert target is not None and value is not None
+        for wire in cases.values():
+            rejected('platform', out, route, wire)
+        # A signed, valid action sent to a different operation must not create a snapshot.
+        def wrong_route(session):
+            session.link.send(request_headers(out.route('QUERY_ADMIN_RECORD', operation), session, valid), valid)
+            head, response = session.link.receive(h11.Response)
+            assert head.status_code == 400 and response
+            # The authenticated error is bound to the original signed action.
+            ctx = out.sign(template, route, SECRET, session, lookup=lambda _: SCOPE)[1]
+            node, _ = back.receive(response, route, session, request=ctx)
+            assert fields(node[1])['code'] == 'INVALID_SCHEMA'
+        call('platform', out, route, wrong_route)
+        return dict(rejected=list(cases) + ['wrong-action'], operationId=operation)
+
+    if mode == 'fault':
+        query = out.route('QUERY_ADMIN_RECORD', operation)
+        query_template = soap_template(out.policy, 'QUERY_ADMIN_RECORD', operation, {})
+        query_wire = etree.tostring(independent_wsse(query_template))
+        def perform(session):
+            ctx = out.sign(query_template, query, SECRET, session, lookup=lambda _: SCOPE)[1]
+            session.link.send(request_headers(query, session, query_wire), query_wire)
+            head, response = session.link.receive(h11.Response)
+            assert head.status_code == 400
+            signed = verify_xml(response, carrier(public(back, back.policy.signing_key_id)))
+            assert fields(signed.find(wsse.S + 'Fault/' + wsse.S + 'Detail/' + wsse.C +
+                                      'SignedContent/' + wsse.C + 'Payload'))['code'] == 'NOT_FOUND'
+            checks = {}
+            for name, candidate in (
+                ('fault-reason', response.replace(b'Request failed', b'Request altered', 1)),
+                ('fault-code', response.replace(b's:Sender', b's:Receiver', 1)),
+                ('fault-detail', response.replace(b'NOT_FOUND', b'NOT_FOUNX', 1)),
+            ):
+                assert candidate != response
+                try:
+                    back.receive(candidate, query, session, request=ctx)
+                except ValueError:
+                    checks[name] = 'rejected'
+                else:
+                    raise AssertionError('altered Fault authorized a new send: ' + name)
+            node, _ = back.receive(response, query, session, request=ctx)
+            assert fields(node[1])['code'] == 'NOT_FOUND'
+            return dict(operationId=operation, requestId=ctx.message,
+                        responseId=fields(node[0])['messageId'], rejected=checks,
+                        status=head.status_code, responseBytes=len(response))
+        return call('platform', out, query, perform)
+
+    if mode == 'tls':
+        def refused(name, attempt):
+            try:
+                attempt()
+            except http.TLSFailure:
+                return name
+            raise AssertionError('TLS accepted ' + name)
+
+        def wrong_name():
+            with socket.create_connection((out.policy.recipient_dns, 8443), timeout=3) as sock:
+                with connect(CREDENTIAL, 'platform', sock, server=False,
+                             peer_dns='wrong-administrator.cafi.test'):
+                    raise AssertionError('wrong SAN accepted')
+
+        def handshake(certificate, group):
+            api = tls.OpenSSL()
+            with socket.create_connection((out.policy.recipient_dns, 8443), timeout=3) as sock, \
+                    api.context(CREDENTIAL, certificate, server=False, group=group) as (ctx, _), \
+                    http.channel(api, ctx, sock, server=False, group=group,
+                                 peer=out.policy.recipient_dns, limit=body.MAX_BYTES) as (link, _):
+                link.send(h11.Request(method='POST', target=route.path, headers=[
+                    ('Host', out.policy.recipient_dns), ('Content-Type', route.media),
+                    ('Content-Length', str(len(valid)))]), valid)
+                link.receive(h11.Response)
+                raise AssertionError('unexpected TLS exchange')
+
+        opposite = tls.HYBRID if out.policy.tls_group == 'X25519' else tls.X25519
+        return dict(rejected=[
+            refused('wrong-server-name', wrong_name),
+            refused('missing-client-certificate', lambda: handshake(None, out.policy.tls_group.encode())),
+            refused('disjoint-group', lambda: handshake('platform', opposite)),
+        ], expectedGroup=out.policy.tls_group)
+
+    if mode == 'budget':
+        # Use the actual emission serializer for the exact byte boundary;
+        # SignXML independently verifies the signed response on each side.
+        # Do not call the service's admission predicate as the oracle.
+        issued = datetime(2000, 1, 1, tzinfo=UTC)
+        fixed = '00000000-0000-0000-0000-000000000000'
+        def maximum(item):
+            return max(wsse.measure(soap_template(
+                back.policy, kind, operation, item, correlation=fixed,
+                message_id=fixed, issued=issued))
+                for kind in ('REGISTER_OPERATION_RESULT', 'QUERY_ADMIN_RECORD_RESULT'))
+        base = dict(payload, state='REJECTED', reason='<&> ação \U0001d11e\r\nlinha 2',
+                    rejectionOrigin='CUSTODIAN')
+        digits = body.MAX_BYTES - maximum(dict(base, sequence='1')) + 1
+        result = []
+        for delta, accepted in ((0, True), (1, False)):
+            item = dict(base, sequence='1' + '2' * (digits - 1 + delta))
+            # The first digit does not affect serialized width.
+            expected = maximum(item)
+            assert expected == body.MAX_BYTES + delta, (expected, delta)
+            request_template = soap_template(
+                out.policy, 'REGISTER_OPERATION', operation if accepted else str(uuid4()), item)
+            request = etree.tostring(independent_wsse(request_template))
+            assert len(request) <= body.MAX_BYTES
+            op = fields(etree.fromstring(request).find('.//' + wsse.C + 'Protected'))['operationId']
+            this_route = out.route('REGISTER_OPERATION', op)
+            def perform(session):
+                ctx = out.sign(request_template, this_route, SECRET, session, lookup=lambda _: SCOPE)[1]
+                session.link.send(request_headers(this_route, session, request), request)
+                status, node, wire = receive_response_wire(session, back, this_route, ctx)
+                assert len(wire) <= body.MAX_BYTES
+                assert verify_xml(wire, carrier(public(back, back.policy.signing_key_id))).tag == wsse.S + 'Body'
+                data = fields(node[1])
+                assert (status, data.get('code')) == (
+                    (200, None) if accepted else (400, 'INVALID_BUSINESS')), (
+                        status, data.get('code'), data.get('message'), expected)
+                if not accepted:
+                    assert data['message'] == 'SNAPSHOT_RESPONSE_TOO_LARGE'
+                return status, len(wire), fields(node[0])['messageId']
+            status, length, mid = call('platform', out, this_route, perform)
+            query_template = soap_template(out.policy, 'QUERY_ADMIN_RECORD', op, {})
+            query_wire = etree.tostring(independent_wsse(query_template))
+            query_route = out.route('QUERY_ADMIN_RECORD', op)
+            def query(session):
+                ctx = out.sign(query_template, query_route, SECRET, session, lookup=lambda _: SCOPE)[1]
+                session.link.send(request_headers(query_route, session, query_wire), query_wire)
+                status, node, wire = receive_response_wire(session, back, query_route, ctx)
+                assert len(wire) <= body.MAX_BYTES
+                verify_xml(wire, carrier(public(back, back.policy.signing_key_id)))
+                data = fields(node[1])
+                assert (status, data.get('code')) == (
+                    (200, None) if accepted else (400, 'NOT_FOUND'))
+                if accepted:
+                    assert data['sequence'] == item['sequence']
+                return len(wire)
+            query_bytes = call('platform', out, query_route, query)
+            result.append(dict(operationId=op, maxSuccessBytes=expected, requestBytes=len(request),
+                               responseBytes=length, queryBytes=query_bytes, accepted=accepted, responseId=mid))
+        return dict(cases=result)
+    raise ValueError('unknown SOAP S3-06 mode')
 
 
 def official(path):
@@ -471,6 +654,6 @@ if __name__ == '__main__':
         result['peerOpenSSL'] = backend.openssl_version_text()
     else:
         result = {'manager': manager, 'custody': custody, 'rest-negative': rest_negative,
-                  'custody-submit-negative': custody_submit_negative, 'soap': soap,
+                   'custody-submit-negative': custody_submit_negative, 'soap': soap, 'soap-s3': soap_s3,
                   'official': official, 'contracts': contracts}[action](*args)
     print(json.dumps(result), flush=True)

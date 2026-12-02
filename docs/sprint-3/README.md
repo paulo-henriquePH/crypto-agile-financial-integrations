@@ -1,6 +1,6 @@
 # Sprint 3 — índice
 
-**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json); S3-04 tem [prova de transporte](evidence/s3-04.json); S3-05 tem [verificação REST C1–C6](evidence/s3-05.json) sobre árvore modificada. S3-06–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
+**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json); S3-04 tem [prova de transporte](evidence/s3-04.json); S3-05 tem [verificação REST C1–C6](evidence/s3-05.json) sobre árvore modificada; S3-06 tem [verificação SOAP C1/C4](evidence/s3-06.json) sobre árvore modificada. S3-07–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
 
 Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
 
@@ -32,7 +32,7 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 | S3-03 — envelopes e assinaturas | [Prova isolada](evidence/s3-03.json): bytes históricos e perfis v2 com chaves efêmeras, negativos por classe; não é aceite das células nos serviços |
 | S3-04 — transporte | [POSTs sintéticos e negativos T08](evidence/s3-04.json): ambos os grupos observados em cliente e servidor nos três enlaces; sem afirmar processamento financeiro híbrido |
 | S3-05 — integrações REST | [Matriz C1–C6](evidence/s3-05.json): dois enlaces v2 com política estática, pedidos/resultados/erros assinados, negativos DUAL e lançamentos; não demonstra SOAP nem MATCHED |
-| S3-06 — integração SOAP | Pendente: células clássicas SOAP com cobertura completa, incluindo Fault assinado; lacunas SOAP PQ registradas separadamente |
+| S3-06 — integração SOAP | [C1/C4 WS-Security](evidence/s3-06.json): registro, consulta, Fault assinado, negativos T05/T07/T08 e limite de resposta; C2/C3/C5/C6 SOAP bloqueadas; não é repetição em commit limpo |
 | S3-07 — instrumentação | Pendente: dicionário e amostras funcionais, sem benchmark |
 | S3-08 — integração | Pendente: regressão C1, matriz integrada e contraprova |
 | S3-09 — encerramento | Pendente: reprodução independente e revisão final |
@@ -46,3 +46,13 @@ O provisionador offline `deploy.platform.identity.provision_link` admite `CAFI_R
 `CAFI_TLS_GROUP=X25519MLKEM768` no provisionamento offline de **cada** enlace cria volumes novos para seus dois pares; omitir conserva X25519. Execute o provisionador dos três enlaces com o mesmo valor nas duas pontas de cada enlace (por exemplo, `docker compose run --rm -e CAFI_TLS_GROUP=X25519MLKEM768 identity` no projeto correspondente); a configuração fica no `public.json` montado, não no POST. Não editar volumes existentes nem configurar um grupo diferente por direção. A [prova isolada](evidence/s3-04.json) usou POST sintético sem handler financeiro; as células integradas permanecem para S3-05/06/08.
 
 Ao executar cada task, acrescentar aqui o link para a evidência sanitizada **depois de gerada**, indicando commit/estado da árvore, comando, ambiente, casos/células, resultado, exits, skips e limites. Para cada célula preservar a relação com os registros de pedido, resposta, erro, negativos e TLS nas duas pontas. Identificar falhas e bloqueios pelo mesmo ID de caso. Manter relatórios locais detalhados, credenciais e privadas fora do Git.
+
+### Reprodução focada S3-06
+
+Em checkout confiável, com Docker Engine Linux `amd64`, Compose, Git, Python ≥ 3.10 e a imagem `cafi-transport:s2-03` preparada conforme [S2-03](../../spikes/s2-03/README.md), execute na raiz:
+
+```powershell
+py -B scripts/verify-sprint3-soap/verify.py --report "$env:LOCALAPPDATA\Temp\opencode\cafi-s3-06-soap.json"
+```
+
+O verificador cria projetos e volumes novos por célula, provisiona os três enlaces antes de iniciar os processos, executa C1/C4 SOAP, confere PostgreSQL e os mecanismos observados e classifica separadamente os bloqueios SOAP PQ. O relatório detalhado fica fora do checkout. Exigir saída 0, ambas as células e zero skips; a execução parcial (`C1` ou `C4`) serve apenas a diagnóstico. Não rode verificadores Compose simultaneamente: eles compartilham tags de imagens. As regressões S2 e REST estão identificadas na [evidência S3-06](evidence/s3-06.json); a matriz integrada e a reprodução em commit limpo pertencem a S3-08/09.
