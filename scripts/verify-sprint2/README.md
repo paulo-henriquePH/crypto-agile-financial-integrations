@@ -9,8 +9,10 @@ Na raiz ou em qualquer diretório, com Python ≥ 3.10, Git, Docker Engine Linux
 py -B scripts/verify-sprint2/verify.py
 ```
 
-No Linux, use `python3 -B`. No Windows, o verificador procura Docker Desktop
-também em `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin`. **Não execute
+No macOS e no Linux, use `python3 -B`; PowerShell não é necessário: a suíte
+`parser-and-identity` executa [`scripts/verify-c1/verify.py`](../verify-c1/verify.py),
+o mesmo contêiner endurecido do histórico `verify.ps1`. No Windows, o verificador
+procura Docker Desktop também em `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin`. **Não execute
 ao mesmo tempo que outros verificadores Compose**: os nomes de projeto e volumes
 são exclusivos, mas as imagens locais `:s2-*` são compartilhadas. Não use
 `PYTHONOPTIMIZE`; as provas existentes dependem de `assert`.
