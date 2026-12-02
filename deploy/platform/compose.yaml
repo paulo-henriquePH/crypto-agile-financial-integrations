@@ -5,7 +5,7 @@ x-runtime: &runtime
   working_dir: /repo
   read_only: true
   user: "999:999"
-  security_opt: [no-new-privileges:true]
+  security_opt: !override [no-new-privileges:true]
   environment: {PYTHONPATH: /repo, PYTHONDONTWRITEBYTECODE: "1"}
   cap_drop: [ALL]
 services:
