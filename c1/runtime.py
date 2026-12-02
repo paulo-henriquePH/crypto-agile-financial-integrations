@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
+import json
 import os
 import stat
 
@@ -32,12 +33,32 @@ class Session:
     local_spki: bytes
 
 
+def tls_group(group):
+    require(group in ('X25519', 'X25519MLKEM768'), 'unsupported TLS group')
+    return group.encode('ascii')
+
+
+def link_group(directory):
+    """Resolve the one group for a link before opening TLS; never use wire input."""
+    path = Path(directory) / 'public.json'
+    if not path.exists():
+        return tls.X25519  # isolated C1 adapter tests with explicit in-memory policy
+    config = json.loads(path.read_bytes())
+    if isinstance(config, dict) and 'directions' in config:
+        request = config['directions']['request']['tlsGroup']
+        response = config['directions']['response']['tlsGroup']
+        require(request == response, 'TLS group differs between directions')
+        return tls_group(request)
+    return tls.X25519
+
+
 @contextmanager
 def connect(directory, certificate, socket, *, server, peer_dns, timeout=10):
     """Wrap an accepted/connected socket; certificate and peer_dns are local config."""
     api = tls.OpenSSL()
-    with api.context(directory, certificate, server=server, group=tls.X25519) as (ctx, _):
-        with http.channel(api, ctx, socket, server=server, group=tls.X25519,
+    group = link_group(directory)
+    with api.context(directory, certificate, server=server, group=group) as (ctx, _):
+        with http.channel(api, ctx, socket, server=server, group=group,
                           peer=peer_dns, limit=body.MAX_BYTES, timeout=timeout) as (link, observation):
             cert = api.SSL_get0_peer_certificate(link.ssl)
             crypto = OpenSSL()
@@ -50,7 +71,7 @@ def connect(directory, certificate, socket, *, server, peer_dns, timeout=10):
 def configured_client_spki(directory, certificate):
     """Inspect the configured TLS leaf before opening a connection."""
     api = tls.OpenSSL()
-    with api.context(directory, certificate, server=False, group=tls.X25519) as (ctx, _):
+    with api.context(directory, certificate, server=False, group=link_group(directory)) as (ctx, _):
         ssl = api.SSL_new(ctx)
         tls.require(ssl, 'local SSL context')
         try:

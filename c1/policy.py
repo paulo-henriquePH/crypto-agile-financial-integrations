@@ -52,7 +52,7 @@ def load_static(integration, response, config):
             {'version', 'tlsGroup', 'wireProfile', 'senderId', 'recipientId', 'environment',
              'actions', 'scopes', 'signingKeyIds', 'trustedKeyIds'}, 'policy fields')
     require(type(selected['version']) is int and selected['version'] == 1, 'policy version')
-    require(selected['tlsGroup'] == 'X25519', 'unsupported static TLS group')
+    require(selected['tlsGroup'] in ('X25519', 'X25519MLKEM768'), 'unsupported static TLS group')
     wire, profile = wire_policy(integration, selected['wireProfile'])
     sender = PARTICIPANTS[integration if response else LINKS[integration][0]]
     recipient = PARTICIPANTS[LINKS[integration][0] if response else integration]

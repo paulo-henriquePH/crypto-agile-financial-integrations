@@ -19,6 +19,11 @@ def provision_link(client, server, base=Path('/identities')):
     _, request_profile = wire_policy(server, request_setting)
     _, response_profile = wire_policy(server, response_setting)
     static = 'CAFI_REQUEST_PROFILE' in os.environ or 'CAFI_RESPONSE_PROFILE' in os.environ
+    group = os.environ.get('CAFI_TLS_GROUP', 'X25519')
+    if group not in ('X25519', 'X25519MLKEM768'):
+        raise ValueError('unsupported TLS group')
+    if group != 'X25519':
+        static = True
     if all((base / role / 'public.json').is_file() for role in roles):
         for role in roles:
             config = json.loads((base / role / 'public.json').read_bytes())
@@ -29,8 +34,11 @@ def provision_link(client, server, base=Path('/identities')):
             else:
                 expected = setting
                 actual = config.get('wireProfile', 'legacy') if isinstance(config, dict) else 'legacy'
-            if actual != expected:
-                raise ValueError('existing identity has a different wire profile; provision a new volume')
+            actual_groups = tuple(config['directions'][name]['tlsGroup']
+                                  for name in ('request', 'response')) \
+                if isinstance(config, dict) and 'directions' in config else ('X25519', 'X25519')
+            if actual != expected or actual_groups != (group, group):
+                raise ValueError('existing identity has a different profile or TLS group; provision a new volume')
         return  # Already provisioned. Never silently replace an existing identity.
     with TemporaryDirectory() as tmp:
         ca = Path(tmp)
@@ -54,7 +62,7 @@ def provision_link(client, server, base=Path('/identities')):
                             'DUAL': ('ECDSA', 'ML-DSA-65')}[selected_profile]
                     ids = [PARTICIPANTS[role] + ('-0' if alg == 'ECDSA' else '-ml65')
                            for alg in algs]
-                    return dict(version=1, tlsGroup='X25519', wireProfile=setting, senderId=PARTICIPANTS[role],
+                    return dict(version=1, tlsGroup=group, wireProfile=setting, senderId=PARTICIPANTS[role],
                                 recipientId=PARTICIPANTS[dest], environment='LAB',
                                 actions=list(LINKS[server][1:]), scopes=[['GESTORA-ALFA', 'FUNDO-ALFA']],
                                 signingKeyIds=ids, trustedKeyIds=ids)

@@ -264,7 +264,8 @@ def validate_logical(p, payload, signatures, xml):
 class Boundary:
     def __init__(self, direction, keys, *, clock=lambda: datetime.now(UTC)):
         self.policy, self.keys, self.clock = direction, keys, clock
-        require(direction.version == 1 and direction.tls_group == 'X25519', 'unsupported static policy')
+        require(direction.version == 1 and direction.tls_group in ('X25519', 'X25519MLKEM768'),
+                'unsupported static policy')
         self.crypto = OpenSSL()
 
     def route(self, action, operation):
@@ -303,7 +304,7 @@ class Boundary:
         d = self.policy
         observation = session.observation
         require(observation['peerDnsSan'] == d.sender_dns and observation['verifyCode'] == 0
-                and observation['group'].upper() == 'X25519' and observation['protocol'] == 'TLSv1.3'
+                and observation['group'].upper() == d.tls_group.upper() and observation['protocol'] == 'TLSv1.3'
                 and observation['ciphersuite'] == 'TLS_AES_256_GCM_SHA384', 'authenticated link')
         now = self.clock()
         require(parsed.profile == d.profile, 'unexpected profile')

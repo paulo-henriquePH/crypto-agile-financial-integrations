@@ -1,0 +1,33 @@
+{
+  "task": "S3-04",
+  "revision": "55015d09e8ad6e0c48407ca892b13672df2c6ba4 (árvore modificada pela task)",
+  "environment": "Docker Linux amd64; cafi-transport:s2-03; CPython 3.13.11 e OpenSSL 3.5.9",
+  "checks": [
+    {
+      "command": "docker run --rm --network none --mount type=bind,source=<checkout>,target=/work,readonly -w /work -e PYTHONPATH=/work cafi-transport:s2-03 python -B -m unittest tests.c1.test_static_policy tests.c1.test_boundary tests.c1.test_tls_groups -v",
+      "result": "19 testes OK; exit 0; zero skips",
+      "cases": {
+        "positivePost": "6 trocas: manager/platform, platform/custodian e platform/administrator em X25519 e X25519MLKEM768; POST e retorno HTTP sobre mTLS h11; observações TLS de cliente e servidor conferidas por troca",
+        "t08": "9 recusas: grupo disjunto, CA não confiável e SAN incompatível nos três enlaces; nenhum POST entregue ao receptor",
+        "policy": "grupo desconhecido, grupos diferentes por direção e reutilização de volume com outro grupo recusados",
+        "historical": "12 testes da fronteira C1 e 4 testes da política estática"
+      }
+    },
+    {
+      "command": "powershell -NoProfile -File scripts/verify-c1/verify.ps1",
+      "result": "12 testes OK; exit 0; zero skips; regressão isolada v1"
+    },
+    {
+      "command": "py -B scripts/verify-sprint2/verify.py --report <temporário externo>",
+      "result": "primeira rodada interrompida pelo prazo externo de 600 s sem relatório; repetição saiu 1, FAILED antes de qualquer cenário porque Docker Engine Linux estava indisponível",
+      "note": "A repetição não conta como regressão integrada aprovada; relatório local cafi-s3-04-sprint2-retry.json, nenhum cenário executado."
+    },
+    {
+      "command": "py -B scripts/verify-sprint2/verify.py --report <temporário externo>/cafi-s3-04-sprint2-final.json",
+      "result": "PASSED; exit 0; sete suítes com exit 0 e sem skips aceitos pelo runner: platform, settlement, custody, recovery, administrator, reconciliation, parser-and-identity",
+      "scope": "Regressão financeira C1 v1 em X25519, incluindo SETTLED/MATCHED e observação dos três enlaces; não é ensaio financeiro no grupo híbrido.",
+      "reportSHA256": "3977ade9fc02a48855d5879e85f2c7914454305fe6161678248216f025c4022c"
+    }
+  ],
+  "limits": "POSTs sintéticos exercitam a stack direta e as três identidades de enlace, não os handlers financeiros nem as células C4–C6 completas. A regressão C1 cobre somente a configuração histórica X25519. TLS híbrido não implica certificado PQ. Ativação em trânsito, rotação, 0-RTT ativo, benchmark e integração da matriz continuam pendentes."
+}

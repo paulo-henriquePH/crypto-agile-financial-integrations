@@ -1,6 +1,6 @@
 # Especificação técnica — Crypto-Agile Financial Integrations
 
-**Status:** especificação para implementação do MVP. **Versão:** 0.2. **Data:** 2026-11-30.
+**Status:** especificação para implementação do MVP. **Versão:** 0.2. **Data:** 2026-12-02.
 
 Este documento detalha o [README](README.md) e define comportamentos, contratos e critérios de conclusão. A [Sprint 1](docs/sprint-1/README.md) entregou contratos, vetores e provas isoladas; a [Sprint 2](docs/sprint-2/README.md) integrou e reproduziu em laboratório o fluxo e os serviços no perfil C1. As demais configurações e o aceite integral do MVP permanecem pendentes. Alterações que afetem contratos, segurança ou resultados experimentais devem atualizar esta especificação e registrar a justificativa em uma decisão de arquitetura (ADR).
 
@@ -222,6 +222,8 @@ TLS deve aceitar apenas versão 1.3, com grupo X25519 ou X25519MLKEM768 conforme
 O receptor escolhe políticas a partir da integração autenticada; `policyVersion` na mensagem apenas referencia uma versão permitida. Nunca carregar confiança a partir de uma chave pública ou URL enviada na mensagem. Registrar chaves públicas previamente, vinculadas a participante, algoritmo, uso, validade e estado (`ACTIVE`, `VERIFY_ONLY`, `REVOKED`). Chaves revogadas são rejeitadas imediatamente, inclusive dentro de janela de transição.
 
 Na S3-02, o provisionamento estático opcional registra `integrationId`, as direções `request`/`response`, versão `1`, binding/perfil, identidades, ambiente, ações, carteiras e IDs de chaves por direção em `public.json` local. O serviço seleciona a direção a partir do enlace configurado, não de `policyVersion` ou `kid` recebido. O registro público é carregado antes das tentativas; a emissão exige chave `ACTIVE` do emissor e algoritmo provisionados, e a verificação reavalia uso, validade e estado em cada tentativa. A configuração histórica em lista ou `{wireProfile, keys}` continua legível para reproduzir v1 e a referência preparatória v2; não é um mecanismo de negociação ou ativação. A versão estática `1` e X25519 permanecem os únicos valores operacionais desse recorte; grupos híbridos e janelas de transição exigem as tasks posteriores.
+
+Na S3-04, o provisionador offline aceita `CAFI_TLS_GROUP=X25519` (padrão histórico) ou `X25519MLKEM768` para **um enlace inteiro**; um volume novo fixa o mesmo grupo nas duas direções em ambas as pontas. O contexto OpenSSL limita o handshake a esse único grupo e `SSL_get0_group_name` observa o grupo da sessão viva em cliente e servidor, junto de TLS 1.3, suíte, cadeia/SAN, perfil do certificado e controles de sessão. A fronteira de mensagem compara a observação com a política local; configuração ausente no formato histórico continua X25519. Grupos diferentes entre direções ou tentativa de reutilizar volume com outro grupo falham antes do envio. Isto não é ativação de política em trânsito nem prova das células financeiras C4–C6: a task exercita POSTs sintéticos sobre os três enlaces, sem handlers de negócio.
 
 Gerar chaves com o gerador seguro da biblioteca. Privadas devem ficar em arquivos de segredo com acesso restrito ao processo, montados fora do repositório. Não reutilizar a chave de certificado TLS como chave de assinatura de mensagem. Não versionar privadas, senhas ou volumes de banco; fornecer apenas geradores e exemplos sem segredos.
 

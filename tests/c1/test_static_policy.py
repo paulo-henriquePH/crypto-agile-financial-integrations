@@ -47,7 +47,7 @@ class StaticPolicy(unittest.TestCase):
     def test_cross_link_version_scope_usage_and_state_refused(self):
         base = self.config()
         cases = []
-        for field, value in [('version', 2), ('tlsGroup', 'X25519MLKEM768'), ('senderId', 'PLATFORM'),
+        for field, value in [('version', 2), ('tlsGroup', 'unknown'), ('senderId', 'PLATFORM'),
                              ('scopes', [['GESTORA-ALFA', 'OTHER']]),
                              ('signingKeyIds', base['directions']['response']['signingKeyIds'])]:
             config = deepcopy(base)

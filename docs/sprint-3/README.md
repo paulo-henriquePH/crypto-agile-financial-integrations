@@ -1,6 +1,6 @@
 # Sprint 3 — índice
 
-**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json) sobre árvore modificada. S3-04–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
+**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json); S3-04 tem [prova de transporte](evidence/s3-04.json) sobre árvore modificada. S3-05–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
 
 Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
 
@@ -30,7 +30,7 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 | S3-01 — [plano](../SPRINT-3.md#s3-01--fixar-o-ponto-de-partida) e [matriz](scope.md#matriz-de-aceite-operacional) | Revisão documental de referências, tarefas e testemunhos previstos; não é evidência funcional nem valida as células |
 | S3-02 — políticas e credenciais | [Casos estáticos](evidence/s3-02.json): direções distintas, provisionamento externo, recusa de contexto/chave e regressão v1; sem alegar operação integrada v2 |
 | S3-03 — envelopes e assinaturas | [Prova isolada](evidence/s3-03.json): bytes históricos e perfis v2 com chaves efêmeras, negativos por classe; não é aceite das células nos serviços |
-| S3-04 — transporte | Pendente: observações TLS pareadas com ambos os grupos nos três enlaces |
+| S3-04 — transporte | [POSTs sintéticos e negativos T08](evidence/s3-04.json): ambos os grupos observados em cliente e servidor nos três enlaces; sem afirmar processamento financeiro híbrido |
 | S3-05–06 — integrações REST e SOAP | Pendente: matriz REST e células clássicas SOAP com cobertura completa, incluindo erros assinados; lacunas SOAP PQ registradas separadamente |
 | S3-07 — instrumentação | Pendente: dicionário e amostras funcionais, sem benchmark |
 | S3-08 — integração | Pendente: regressão C1, matriz integrada e contraprova |
@@ -39,5 +39,9 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 ### Política estática S3-02
 
 O provisionador offline `deploy.platform.identity.provision_link` admite `CAFI_REQUEST_PROFILE` e `CAFI_RESPONSE_PROFILE` (`legacy`, `jws-es256`, `jws-ml65`, `jws-dual`; no administrador, `legacy` ou `wsse-es256`). Se qualquer uma estiver definida, gera `public.json` com `integrationId`, `keys` públicos e duas entradas versionadas em `directions`, com emissor, destinatário, ambiente, ações, escopo e IDs de emissão/confiança. `CAFI_WIRE_PROFILE` continua o padrão da direção não especificada. Provisionar **volume novo antes de subir os pares**; não editar volume já usado nem publicar privadas. O emissor monta sua própria privada de mensagem, separada de TLS; o par usa o catálogo público. A configuração histórica ainda é legível. Não há ativação em trânsito ou grupo TLS híbrido nesta task.
+
+### Transporte estático S3-04
+
+`CAFI_TLS_GROUP=X25519MLKEM768` no provisionamento offline de **cada** enlace cria volumes novos para seus dois pares; omitir conserva X25519. Execute o provisionador dos três enlaces com o mesmo valor nas duas pontas de cada enlace (por exemplo, `docker compose run --rm -e CAFI_TLS_GROUP=X25519MLKEM768 identity` no projeto correspondente); a configuração fica no `public.json` montado, não no POST. Não editar volumes existentes nem configurar um grupo diferente por direção. A [prova isolada](evidence/s3-04.json) usou POST sintético sem handler financeiro; as células integradas permanecem para S3-05/06/08.
 
 Ao executar cada task, acrescentar aqui o link para a evidência sanitizada **depois de gerada**, indicando commit/estado da árvore, comando, ambiente, casos/células, resultado, exits, skips e limites. Para cada célula preservar a relação com os registros de pedido, resposta, erro, negativos e TLS nas duas pontas. Identificar falhas e bloqueios pelo mesmo ID de caso. Manter relatórios locais detalhados, credenciais e privadas fora do Git.
