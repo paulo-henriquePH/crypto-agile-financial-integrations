@@ -12,6 +12,13 @@ services:
   platform:
     <<: *runtime
     command: [python, -m, services.platform.serve]
+    # `up --wait` must mean "listening": read the kernel socket table instead of
+    # connecting, so the probe never reaches TLS nor adds lines to the exchange log.
+    healthcheck:
+      test: [CMD, python, -c, "import sys; sys.exit(not any(l.split()[1] == '00000000:20FB' and l.split()[3] == '0A' for l in open('/proc/net/tcp').readlines()[1:]))"]
+      interval: 1s
+      timeout: 3s
+      retries: 120
     volumes:
       - platform_identity:/identity:ro
       - platform_key:/credentials/platform:ro

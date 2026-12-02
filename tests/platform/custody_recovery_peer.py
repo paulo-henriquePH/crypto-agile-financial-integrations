@@ -43,7 +43,8 @@ def reply(session, signer, route, request, template, secret, status):
                                 request.operation, request.message)
         if mode in ('short-absence', 'write-absence') and status == 404:
             value = json.loads(template)
-            lifetime = 1 if mode == 'short-absence' else 6
+            # write-absence must outlive the paused writer's container start (slow under amd64 emulation).
+            lifetime = 1 if mode == 'short-absence' else 20
             expiry = datetime.now(UTC) + timedelta(seconds=lifetime)
             value['protected']['expiresAt'] = expiry.isoformat().replace('+00:00', 'Z')
             template = json.dumps(value).encode()

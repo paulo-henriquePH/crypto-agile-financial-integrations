@@ -77,7 +77,7 @@ class Flow(Scenario):
         return rev
 
     def reconcile(self, error=False):
-        return self.once('--absence-interval', '.1', '--retry-base', '.1', '--exchange-timeout', '3',
+        return self.once('--absence-interval', '.1', '--retry-base', '.1', '--exchange-timeout', '8',  # below the peer's 15 s stall
                          expected=(int(error),), service=RECONCILIATION)
 
     def publish(self):
