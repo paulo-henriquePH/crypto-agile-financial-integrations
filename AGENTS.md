@@ -27,6 +27,7 @@ Leia os arquivos de contexto pertinentes antes de propor ou executar uma mudanç
 
 - Após executar as verificações pertinentes e confirmar que passaram, registre as alterações em commits locais. Se uma verificação obrigatória falhar ou não puder ser executada, informe o bloqueio e deixe a mudança sem commit.
 - Faça commits pequenos e coesos no formato `<tipo>(<escopo opcional>): <descrição>`, como `docs(agentes): documentar política de Gitflow`. Use tipos como `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci` e `chore`. Indique quebras de compatibilidade com `!` e explique o impacto e a migração no rodapé `BREAKING CHANGE:`.
+- Mantenha a mensagem em uma ou duas linhas: o assunto e, se necessário, uma linha curta de complemento. Não adicione `Co-Authored-By`, menção a IA ou outro rodapé de atribuição, inclusive em commits de merge.
 - Revise o diff preparado para o commit (`git diff --cached`) e inclua apenas arquivos ou trechos desta tarefa. Não inclua mudanças preexistentes nem reescreva histórico compartilhado.
 
 ### Branches e integração
