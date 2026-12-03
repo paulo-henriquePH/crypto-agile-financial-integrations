@@ -1,0 +1,1531 @@
+{
+  "task": "S3-08",
+  "revision": "a224d424bb7df5ef6556322f8364e1a76339ca34",
+  "treeDirty": false,
+  "command": "python3 -B scripts/verify-sprint3/verify.py --rfc9964 <texto oficial externo> --report <externo>",
+  "result": "PASSED; exit 0; zero skips",
+  "reportSHA256": "4d9391cd1f069a029bff01883c437faa70d4d2080f7ceac00d97a225bcc23552",
+  "inputsSHA256": "de03d04b3064d80f901e5d0eb07b68790149763c8228a6ce36e2af0f83b04473",
+  "environment": {
+    "host": "Darwin arm64",
+    "hostPython": "3.14.5",
+    "dockerEngine": "linux/arm64 29.2.0",
+    "imagePlatform": "linux/amd64",
+    "images": {
+      "cafi-transport:s2-03": "sha256:dd1ad4ea82dc1291329000866e4c9cce300cd980594fbc8d1a2f8ad748dfd019",
+      "cafi-platform:migration": "sha256:f18d1408bd8ea817c77b641579016f270f134aa411b67761d8fc2f712e134c9f",
+      "cafi-custodian:migration": "sha256:26f99786d624b3847183e079c8e5381937aa350a51bb281f0e1e67ae0c45ccac",
+      "cafi-administrator:migration": "sha256:2f72fea382def5435a281797ba8953998bf13517c420de2f3d648cbd36d26fcb",
+      "cafi-migration-peer:v2": "sha256:83543bd1f3ac12d0357a89062732c38eb754ce864182beb76979fb3396d6a601"
+    }
+  },
+  "parameters": {
+    "seed": 412292884,
+    "order": [
+      "C1-SOAP",
+      "C4-SOAP",
+      "C2-REST",
+      "C1-REST",
+      "C5-REST",
+      "C3-REST",
+      "C4-REST",
+      "C6-REST"
+    ],
+    "fixture": "acceptance",
+    "regime": "new-connection-per-exchange",
+    "clock": "time.perf_counter_ns",
+    "composeCommandTimeoutSeconds": 120,
+    "regressionTimeoutSeconds": 14400
+  },
+  "seconds": 6710.4,
+  "unitTests": [
+    {
+      "image": "cafi-transport:s2-03",
+      "modules": [
+        "tests.c1.test_static_policy",
+        "tests.c1.test_boundary",
+        "tests.c1.test_tls_groups",
+        "tests.c1.test_metrics"
+      ],
+      "exit": 0,
+      "tests": 24,
+      "seconds": 40.3,
+      "result": "PASSED"
+    },
+    {
+      "image": "cafi-migration-peer:v2",
+      "modules": [
+        "tests.c1.test_standard_signatures"
+      ],
+      "exit": 0,
+      "tests": 5,
+      "seconds": 6.4,
+      "result": "PASSED"
+    }
+  ],
+  "vectors": {
+    "versions": {
+      "jwcrypto": "1.6.2",
+      "signxml": "5.3.1",
+      "cryptography": "50.0.2",
+      "lxml": "6.1.3",
+      "peerOpenSSL": "OpenSSL 4.0.3 29 Sep 2026"
+    },
+    "contracts": {
+      "openapiV2": "valid",
+      "wsdlV2": "loaded locally"
+    },
+    "officialRFC9964": {
+      "vector": "RFC 9964 Figure 4",
+      "verifiedBy": [
+        "JWCrypto",
+        "CAFI EVP"
+      ]
+    }
+  },
+  "primitiveSizes": {
+    "ECDSA-P256-SHA256": {
+      "publicKeySpkiBytes": 91,
+      "publicKeyRawBytes": 65,
+      "signatureWireBytes": [
+        64
+      ],
+      "signatureEvpBytes": [
+        70,
+        71,
+        72
+      ]
+    },
+    "ML-DSA-65": {
+      "publicKeySpkiBytes": 1974,
+      "publicKeyRawBytes": 1952,
+      "signatureWireBytes": [
+        3309
+      ],
+      "signatureEvpBytes": [
+        3309
+      ]
+    }
+  },
+  "cells": {
+    "C1-REST": {
+      "protocol": "REST",
+      "cell": "C1",
+      "runId": "s305-v2-classic-390a98f5",
+      "tlsGroup": "X25519",
+      "restProfile": "jws-es256",
+      "soapProfile": null,
+      "result": "PASSED",
+      "financial": "SETTLED",
+      "operationId": "7acd5df8-6403-463f-b3df-d4f32307aeea",
+      "mixedFlow": false,
+      "links": {
+        "manager->platform": {
+          "records": 21,
+          "observedGroups": [
+            "X25519"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ECDSA",
+              "tlsGroup": "X25519",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256"
+          ]
+        },
+        "platform->custodian": {
+          "records": 20,
+          "observedGroups": [
+            "X25519"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ECDSA",
+              "tlsGroup": "X25519",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256"
+          ]
+        }
+      },
+      "seconds": 84.4,
+      "measures": {
+        "valid": true,
+        "records": 41,
+        "pairs": 2,
+        "counts": {
+          "REST/listener/refusal-unsigned": 29,
+          "REST/listener/refusal-signed": 3,
+          "REST/listener/success": 7,
+          "REST/client/success": 2,
+          "client/unmeasured": 2
+        },
+        "tcpInfo": [
+          "unavailable"
+        ],
+        "problems": []
+      },
+      "witness": {
+        "group": "X25519",
+        "profile": "jws-es256",
+        "policyVersion": 1,
+        "links": {
+          "platform": {
+            "messageId": "e6669e74-7910-4484-8eff-7e642705d42d",
+            "correlationId": "7c706a41-3fcc-44e3-92b7-2fb145350d0d",
+            "keyIds": [
+              "PLATFORM-0"
+            ],
+            "requestBytes": 1456,
+            "responseBytes": 1697,
+            "group": "x25519"
+          },
+          "custodian": {
+            "messageId": "df4da5b7-edb6-48f1-9958-c48a24473be1",
+            "correlationId": "0641f3f2-f14e-4fe4-9891-5a7a2facaecb",
+            "keyIds": [
+              "CUSTODIANTE-GAMA-0"
+            ],
+            "requestBytes": 1574,
+            "responseBytes": 1045,
+            "group": "x25519"
+          }
+        },
+        "negatives": {
+          "creation": {
+            "rejected": [
+              "duplicate-json",
+              "wrong-key",
+              "invalid-GESTORA-ALFA-0",
+              "classic-rejects-dual",
+              "financial-number",
+              "legacy-on-v2"
+            ]
+          },
+          "manager": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "status": 200
+          },
+          "custodianSubmit": {
+            "operationId": "3a28dddd-b01c-4af6-a63a-a96721aa9b04",
+            "rejected": [
+              "invalid-ECDSA-P256-SHA256"
+            ]
+          },
+          "custodianAbsent": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "status": 404
+          },
+          "custodianResult": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "status": 200
+          }
+        },
+        "result": "SETTLED",
+        "financialEffects": 2,
+        "inbox": 1,
+        "operations": 1
+      }
+    },
+    "C2-REST": {
+      "protocol": "REST",
+      "cell": "C2",
+      "runId": "s305-v2-classic-0ffad053",
+      "tlsGroup": "X25519",
+      "restProfile": "jws-ml65",
+      "soapProfile": null,
+      "result": "PASSED",
+      "financial": "SETTLED",
+      "operationId": "a5fa0595-7fd0-4c1c-865d-bc66e82285e8",
+      "mixedFlow": false,
+      "links": {
+        "manager->platform": {
+          "records": 17,
+          "observedGroups": [
+            "X25519"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ML_DSA",
+              "tlsGroup": "X25519",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ML-DSA-65"
+          ]
+        },
+        "platform->custodian": {
+          "records": 20,
+          "observedGroups": [
+            "X25519"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ML_DSA",
+              "tlsGroup": "X25519",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ML-DSA-65"
+          ]
+        }
+      },
+      "seconds": 84.0,
+      "measures": {
+        "valid": true,
+        "records": 37,
+        "pairs": 2,
+        "counts": {
+          "REST/listener/refusal-unsigned": 25,
+          "REST/listener/refusal-signed": 3,
+          "REST/listener/success": 7,
+          "REST/client/success": 2,
+          "client/unmeasured": 2
+        },
+        "tcpInfo": [
+          "unavailable"
+        ],
+        "problems": []
+      },
+      "witness": {
+        "group": "X25519",
+        "profile": "jws-ml65",
+        "policyVersion": 1,
+        "links": {
+          "platform": {
+            "messageId": "6f6cf8e6-433c-418e-9e35-0c138f089f19",
+            "correlationId": "59257d5e-9174-487b-adfa-1884c564192d",
+            "keyIds": [
+              "PLATFORM-ml65"
+            ],
+            "requestBytes": 5786,
+            "responseBytes": 6027,
+            "group": "x25519"
+          },
+          "custodian": {
+            "messageId": "b22141e1-0743-47f0-a096-93d897a1220e",
+            "correlationId": "fc71827a-7f5a-4239-b6e8-e75650a50e52",
+            "keyIds": [
+              "CUSTODIANTE-GAMA-ml65"
+            ],
+            "requestBytes": 5905,
+            "responseBytes": 5375,
+            "group": "x25519"
+          }
+        },
+        "negatives": {
+          "creation": {
+            "rejected": [
+              "duplicate-json",
+              "wrong-key",
+              "invalid-GESTORA-ALFA-ml65",
+              "financial-number"
+            ]
+          },
+          "manager": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ML-DSA-65"
+            ],
+            "status": 200
+          },
+          "custodianSubmit": {
+            "operationId": "f326adec-822a-4728-b4cc-7d6c462011dd",
+            "rejected": [
+              "invalid-ML-DSA-65"
+            ]
+          },
+          "custodianAbsent": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ML-DSA-65"
+            ],
+            "status": 404
+          },
+          "custodianResult": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ML-DSA-65"
+            ],
+            "status": 200
+          }
+        },
+        "result": "SETTLED",
+        "financialEffects": 2,
+        "inbox": 1,
+        "operations": 1
+      }
+    },
+    "C3-REST": {
+      "protocol": "REST",
+      "cell": "C3",
+      "runId": "s305-v2-classic-d2be6e58",
+      "tlsGroup": "X25519",
+      "restProfile": "jws-dual",
+      "soapProfile": null,
+      "result": "PASSED",
+      "financial": "SETTLED",
+      "operationId": "4aadecfe-6979-40fb-ae6b-005502d48b8c",
+      "mixedFlow": false,
+      "links": {
+        "manager->platform": {
+          "records": 30,
+          "observedGroups": [
+            "X25519"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "DUAL",
+              "tlsGroup": "X25519",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256",
+            "ML-DSA-65"
+          ]
+        },
+        "platform->custodian": {
+          "records": 29,
+          "observedGroups": [
+            "X25519"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "DUAL",
+              "tlsGroup": "X25519",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256",
+            "ML-DSA-65"
+          ]
+        }
+      },
+      "seconds": 85.9,
+      "measures": {
+        "valid": true,
+        "records": 59,
+        "pairs": 2,
+        "counts": {
+          "REST/listener/refusal-unsigned": 47,
+          "REST/listener/refusal-signed": 3,
+          "REST/listener/success": 7,
+          "REST/client/success": 2,
+          "client/unmeasured": 2
+        },
+        "tcpInfo": [
+          "unavailable"
+        ],
+        "problems": []
+      },
+      "witness": {
+        "group": "X25519",
+        "profile": "jws-dual",
+        "policyVersion": 1,
+        "links": {
+          "platform": {
+            "messageId": "76b1bc5a-593d-4bf7-8863-d5e77a045251",
+            "correlationId": "af451271-b3f9-41ce-b9b7-b7e552eb0a66",
+            "keyIds": [
+              "PLATFORM-0",
+              "PLATFORM-ml65"
+            ],
+            "requestBytes": 6058,
+            "responseBytes": 6288,
+            "group": "x25519"
+          },
+          "custodian": {
+            "messageId": "e76bfa4d-c107-4817-88ff-bea685945740",
+            "correlationId": "a19304f5-ffb6-4f9f-a258-eed1c334b23e",
+            "keyIds": [
+              "CUSTODIANTE-GAMA-0",
+              "CUSTODIANTE-GAMA-ml65"
+            ],
+            "requestBytes": 6165,
+            "responseBytes": 5657,
+            "group": "x25519"
+          }
+        },
+        "negatives": {
+          "creation": {
+            "rejected": [
+              "duplicate-json",
+              "wrong-key",
+              "invalid-GESTORA-ALFA-0",
+              "invalid-GESTORA-ALFA-ml65",
+              "missing-0",
+              "missing-1",
+              "reclassified-classic",
+              "repeated-signer",
+              "financial-number"
+            ]
+          },
+          "manager": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "status": 200
+          },
+          "custodianSubmit": {
+            "operationId": "9d5ba031-2d7d-486a-9036-6ac61110fa9d",
+            "rejected": [
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ]
+          },
+          "custodianAbsent": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "status": 404
+          },
+          "custodianResult": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "status": 200
+          }
+        },
+        "result": "SETTLED",
+        "financialEffects": 2,
+        "inbox": 1,
+        "operations": 1
+      }
+    },
+    "C4-REST": {
+      "protocol": "REST",
+      "cell": "C4",
+      "runId": "s305-v2-classic-7efd29e2",
+      "tlsGroup": "X25519MLKEM768",
+      "restProfile": "jws-es256",
+      "soapProfile": null,
+      "result": "PASSED",
+      "financial": "SETTLED",
+      "operationId": "721929e6-f422-4a6c-89fd-ee4faba7f782",
+      "mixedFlow": false,
+      "links": {
+        "manager->platform": {
+          "records": 21,
+          "observedGroups": [
+            "X25519MLKEM768"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ECDSA",
+              "tlsGroup": "X25519MLKEM768",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256"
+          ]
+        },
+        "platform->custodian": {
+          "records": 20,
+          "observedGroups": [
+            "X25519MLKEM768"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ECDSA",
+              "tlsGroup": "X25519MLKEM768",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256"
+          ]
+        }
+      },
+      "seconds": 86.2,
+      "measures": {
+        "valid": true,
+        "records": 41,
+        "pairs": 2,
+        "counts": {
+          "REST/listener/refusal-unsigned": 29,
+          "REST/listener/refusal-signed": 3,
+          "REST/listener/success": 7,
+          "REST/client/success": 2,
+          "client/unmeasured": 2
+        },
+        "tcpInfo": [
+          "unavailable"
+        ],
+        "problems": []
+      },
+      "witness": {
+        "group": "X25519MLKEM768",
+        "profile": "jws-es256",
+        "policyVersion": 1,
+        "links": {
+          "platform": {
+            "messageId": "d144adb1-38c3-405e-a0c5-b49304c9a19f",
+            "correlationId": "6ff73167-a108-4d8f-bbe1-73c698dd5711",
+            "keyIds": [
+              "PLATFORM-0"
+            ],
+            "requestBytes": 1456,
+            "responseBytes": 1697,
+            "group": "X25519MLKEM768"
+          },
+          "custodian": {
+            "messageId": "c1faaa25-6692-40e2-afb5-1553afd9c00b",
+            "correlationId": "64bdc0be-45d9-4817-b8d5-f5582ccce038",
+            "keyIds": [
+              "CUSTODIANTE-GAMA-0"
+            ],
+            "requestBytes": 1574,
+            "responseBytes": 1045,
+            "group": "X25519MLKEM768"
+          }
+        },
+        "negatives": {
+          "creation": {
+            "rejected": [
+              "duplicate-json",
+              "wrong-key",
+              "invalid-GESTORA-ALFA-0",
+              "classic-rejects-dual",
+              "financial-number",
+              "legacy-on-v2"
+            ]
+          },
+          "manager": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "status": 200
+          },
+          "custodianSubmit": {
+            "operationId": "01fa9f97-9463-472d-a220-772e36324aed",
+            "rejected": [
+              "invalid-ECDSA-P256-SHA256"
+            ]
+          },
+          "custodianAbsent": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "status": 404
+          },
+          "custodianResult": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256"
+            ],
+            "status": 200
+          }
+        },
+        "result": "SETTLED",
+        "financialEffects": 2,
+        "inbox": 1,
+        "operations": 1
+      }
+    },
+    "C5-REST": {
+      "protocol": "REST",
+      "cell": "C5",
+      "runId": "s305-v2-classic-032465b0",
+      "tlsGroup": "X25519MLKEM768",
+      "restProfile": "jws-ml65",
+      "soapProfile": null,
+      "result": "PASSED",
+      "financial": "SETTLED",
+      "operationId": "9667dd54-b561-46cc-a1d8-0fb1bbbb62e0",
+      "mixedFlow": false,
+      "links": {
+        "manager->platform": {
+          "records": 17,
+          "observedGroups": [
+            "X25519MLKEM768"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ML_DSA",
+              "tlsGroup": "X25519MLKEM768",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ML-DSA-65"
+          ]
+        },
+        "platform->custodian": {
+          "records": 20,
+          "observedGroups": [
+            "X25519MLKEM768"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ML_DSA",
+              "tlsGroup": "X25519MLKEM768",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ML-DSA-65"
+          ]
+        }
+      },
+      "seconds": 84.7,
+      "measures": {
+        "valid": true,
+        "records": 37,
+        "pairs": 2,
+        "counts": {
+          "REST/listener/refusal-unsigned": 25,
+          "REST/listener/refusal-signed": 3,
+          "REST/listener/success": 7,
+          "REST/client/success": 2,
+          "client/unmeasured": 2
+        },
+        "tcpInfo": [
+          "unavailable"
+        ],
+        "problems": []
+      },
+      "witness": {
+        "group": "X25519MLKEM768",
+        "profile": "jws-ml65",
+        "policyVersion": 1,
+        "links": {
+          "platform": {
+            "messageId": "422873fc-003e-41c6-af38-7c9306df3950",
+            "correlationId": "2548f3cc-8150-48ac-a6f6-b844ece62b65",
+            "keyIds": [
+              "PLATFORM-ml65"
+            ],
+            "requestBytes": 5786,
+            "responseBytes": 6027,
+            "group": "X25519MLKEM768"
+          },
+          "custodian": {
+            "messageId": "6145d98c-250d-47e6-9d11-3a064368c7e5",
+            "correlationId": "97b25c6c-68ee-43bc-aaac-9d3c85f9486e",
+            "keyIds": [
+              "CUSTODIANTE-GAMA-ml65"
+            ],
+            "requestBytes": 5905,
+            "responseBytes": 5375,
+            "group": "X25519MLKEM768"
+          }
+        },
+        "negatives": {
+          "creation": {
+            "rejected": [
+              "duplicate-json",
+              "wrong-key",
+              "invalid-GESTORA-ALFA-ml65",
+              "financial-number"
+            ]
+          },
+          "manager": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ML-DSA-65"
+            ],
+            "status": 200
+          },
+          "custodianSubmit": {
+            "operationId": "4dff9856-6aa4-4880-9093-d2b9a0114e85",
+            "rejected": [
+              "invalid-ML-DSA-65"
+            ]
+          },
+          "custodianAbsent": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ML-DSA-65"
+            ],
+            "status": 404
+          },
+          "custodianResult": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ML-DSA-65"
+            ],
+            "status": 200
+          }
+        },
+        "result": "SETTLED",
+        "financialEffects": 2,
+        "inbox": 1,
+        "operations": 1
+      }
+    },
+    "C6-REST": {
+      "protocol": "REST",
+      "cell": "C6",
+      "runId": "s305-v2-classic-92f6b5fa",
+      "tlsGroup": "X25519MLKEM768",
+      "restProfile": "jws-dual",
+      "soapProfile": null,
+      "result": "PASSED",
+      "financial": "SETTLED",
+      "operationId": "b35ee406-3916-4337-ae75-006e4a328529",
+      "mixedFlow": false,
+      "links": {
+        "manager->platform": {
+          "records": 30,
+          "observedGroups": [
+            "X25519MLKEM768"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "DUAL",
+              "tlsGroup": "X25519MLKEM768",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256",
+            "ML-DSA-65"
+          ]
+        },
+        "platform->custodian": {
+          "records": 29,
+          "observedGroups": [
+            "X25519MLKEM768"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "DUAL",
+              "tlsGroup": "X25519MLKEM768",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256",
+            "ML-DSA-65"
+          ]
+        }
+      },
+      "seconds": 81.5,
+      "measures": {
+        "valid": true,
+        "records": 59,
+        "pairs": 2,
+        "counts": {
+          "REST/listener/refusal-unsigned": 47,
+          "REST/listener/refusal-signed": 3,
+          "REST/listener/success": 7,
+          "REST/client/success": 2,
+          "client/unmeasured": 2
+        },
+        "tcpInfo": [
+          "unavailable"
+        ],
+        "problems": []
+      },
+      "witness": {
+        "group": "X25519MLKEM768",
+        "profile": "jws-dual",
+        "policyVersion": 1,
+        "links": {
+          "platform": {
+            "messageId": "db420fd7-2753-4a33-824b-35bfc5322614",
+            "correlationId": "f7b62b1b-6385-40a1-9e0f-3bd0c472377b",
+            "keyIds": [
+              "PLATFORM-0",
+              "PLATFORM-ml65"
+            ],
+            "requestBytes": 6058,
+            "responseBytes": 6288,
+            "group": "X25519MLKEM768"
+          },
+          "custodian": {
+            "messageId": "e2145f8f-902c-4281-b12d-21bc8ae0322e",
+            "correlationId": "e07bffd6-8f62-4bdf-94ea-e5f38b335c75",
+            "keyIds": [
+              "CUSTODIANTE-GAMA-0",
+              "CUSTODIANTE-GAMA-ml65"
+            ],
+            "requestBytes": 6165,
+            "responseBytes": 5657,
+            "group": "X25519MLKEM768"
+          }
+        },
+        "negatives": {
+          "creation": {
+            "rejected": [
+              "duplicate-json",
+              "wrong-key",
+              "invalid-GESTORA-ALFA-0",
+              "invalid-GESTORA-ALFA-ml65",
+              "missing-0",
+              "missing-1",
+              "reclassified-classic",
+              "repeated-signer",
+              "financial-number"
+            ]
+          },
+          "manager": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "status": 200
+          },
+          "custodianSubmit": {
+            "operationId": "454bfaad-03a4-47d8-9b12-577273322b65",
+            "rejected": [
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ]
+          },
+          "custodianAbsent": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "status": 404
+          },
+          "custodianResult": {
+            "requests": [
+              "wrong-recipient",
+              "wrong-environment",
+              "duplicate-json",
+              "expired",
+              "wrong-key",
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "responses": [
+              "invalid-ECDSA-P256-SHA256",
+              "missing-ECDSA-P256-SHA256",
+              "invalid-ML-DSA-65",
+              "missing-ML-DSA-65"
+            ],
+            "status": 200
+          }
+        },
+        "result": "SETTLED",
+        "financialEffects": 2,
+        "inbox": 1,
+        "operations": 1
+      }
+    },
+    "C1-SOAP": {
+      "protocol": "SOAP",
+      "cell": "C1",
+      "runId": "s306-v2-classic-aa2ffb75",
+      "tlsGroup": "X25519",
+      "restProfile": "jws-es256",
+      "soapProfile": "wsse-es256",
+      "result": "PASSED",
+      "financial": "SETTLED/MATCHED",
+      "operationId": "7f333deb-539a-40cd-8d83-3169ce666c06",
+      "mixedFlow": false,
+      "links": {
+        "manager->platform": {
+          "records": 7,
+          "observedGroups": [
+            "X25519"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ECDSA",
+              "tlsGroup": "X25519",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256"
+          ]
+        },
+        "platform->custodian": {
+          "records": 4,
+          "observedGroups": [
+            "X25519"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ECDSA",
+              "tlsGroup": "X25519",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256"
+          ]
+        },
+        "platform->administrator": {
+          "records": 30,
+          "observedGroups": [
+            "X25519"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ECDSA",
+              "tlsGroup": "X25519",
+              "version": 1,
+              "wireFormat": "wsse"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256"
+          ]
+        }
+      },
+      "seconds": 123.8,
+      "measures": {
+        "valid": true,
+        "records": 41,
+        "pairs": 4,
+        "counts": {
+          "REST/listener/refusal-unsigned": 5,
+          "REST/listener/refusal-signed": 1,
+          "REST/listener/success": 3,
+          "SOAP/listener/refusal-unsigned": 19,
+          "SOAP/listener/refusal-signed": 4,
+          "SOAP/listener/success": 5,
+          "REST/client/success": 2,
+          "SOAP/client/success": 2,
+          "client/unmeasured": 3
+        },
+        "tcpInfo": [
+          "unavailable"
+        ],
+        "problems": []
+      },
+      "witness": {
+        "group": "X25519",
+        "profile": "wsse-es256",
+        "policyVersion": 1,
+        "financial": "SETTLED/MATCHED",
+        "negatives": {
+          "rejected": [
+            "modified-body",
+            "duplicate-body",
+            "substituted-content",
+            "wrong-reference",
+            "wrong-key",
+            "invalid-signature",
+            "doctype",
+            "entity",
+            "expired",
+            "wrong-recipient",
+            "wrong-environment",
+            "wrong-action"
+          ],
+          "operationId": "6fa39ba4-1592-4bf7-b4bb-fb7b232365f6"
+        },
+        "tlsNegatives": {
+          "rejected": [
+            "wrong-server-name",
+            "missing-client-certificate",
+            "disjoint-group"
+          ],
+          "expectedGroup": "X25519"
+        },
+        "signedFault": {
+          "operationId": "9f23fc03-60e5-4d22-a790-706248f0cbe3",
+          "requestId": "c7fc41c1-dc9b-465f-9361-4c2e71095eae",
+          "responseId": "dd125052-8bdf-4b3c-ba75-6b3b987fffb0",
+          "rejected": {
+            "fault-reason": "rejected",
+            "fault-code": "rejected",
+            "fault-detail": "rejected"
+          },
+          "status": 400,
+          "responseBytes": 2271
+        },
+        "sizeBoundary": {
+          "cases": [
+            {
+              "operationId": "916d16d5-e96a-43f2-9da7-fd8c75914f88",
+              "maxSuccessBytes": 262144,
+              "requestBytes": 262059,
+              "responseBytes": 262144,
+              "queryBytes": 262144,
+              "accepted": true,
+              "responseId": "0a8d587f-92ef-4b97-80a4-ec41af9b7923"
+            },
+            {
+              "operationId": "42fc047d-f328-4961-a731-85a4f4e472a7",
+              "maxSuccessBytes": 262145,
+              "requestBytes": 262060,
+              "responseBytes": 2296,
+              "queryBytes": 2271,
+              "accepted": false,
+              "responseId": "92cdab23-056f-41d8-a572-5e3d35591d16"
+            }
+          ]
+        },
+        "draft": {
+          "revision": 11,
+          "uri": "http://www.w3.org/2026/08/xmldsig-more#ml-dsa-65",
+          "signatureBytes": 3309,
+          "primitiveVerified": true,
+          "signxml": "URI not recognized",
+          "connector": "unsupported"
+        },
+        "register": {
+          "messageId": "01caf8c6-fd14-4b81-8b79-eaa54cbc95ca",
+          "correlationId": "91e52308-5efc-47de-969a-49b92d31fa1e",
+          "requestBytes": 2701,
+          "responseBytes": 2796,
+          "group": "x25519"
+        },
+        "administratorSnapshots": 2,
+        "administratorInbox": 2,
+        "financialEffects": 2
+      }
+    },
+    "C4-SOAP": {
+      "protocol": "SOAP",
+      "cell": "C4",
+      "runId": "s306-v2-classic-1b897c9f",
+      "tlsGroup": "X25519MLKEM768",
+      "restProfile": "jws-es256",
+      "soapProfile": "wsse-es256",
+      "result": "PASSED",
+      "financial": "SETTLED/MATCHED",
+      "operationId": "33772eac-a0e0-4045-98a9-1c4ef098fb7c",
+      "mixedFlow": false,
+      "links": {
+        "manager->platform": {
+          "records": 7,
+          "observedGroups": [
+            "X25519MLKEM768"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ECDSA",
+              "tlsGroup": "X25519MLKEM768",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256"
+          ]
+        },
+        "platform->custodian": {
+          "records": 4,
+          "observedGroups": [
+            "X25519MLKEM768"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ECDSA",
+              "tlsGroup": "X25519MLKEM768",
+              "version": 1,
+              "wireFormat": "jws"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256"
+          ]
+        },
+        "platform->administrator": {
+          "records": 30,
+          "observedGroups": [
+            "X25519MLKEM768"
+          ],
+          "policies": [
+            {
+              "signatureProfile": "ECDSA",
+              "tlsGroup": "X25519MLKEM768",
+              "version": 1,
+              "wireFormat": "wsse"
+            }
+          ],
+          "algorithms": [
+            "ECDSA-P256-SHA256"
+          ]
+        }
+      },
+      "seconds": 120.7,
+      "measures": {
+        "valid": true,
+        "records": 41,
+        "pairs": 4,
+        "counts": {
+          "REST/listener/refusal-unsigned": 5,
+          "REST/listener/refusal-signed": 1,
+          "REST/listener/success": 3,
+          "SOAP/listener/refusal-unsigned": 19,
+          "SOAP/listener/refusal-signed": 4,
+          "SOAP/listener/success": 5,
+          "REST/client/success": 2,
+          "SOAP/client/success": 2,
+          "client/unmeasured": 3
+        },
+        "tcpInfo": [
+          "unavailable"
+        ],
+        "problems": []
+      },
+      "witness": {
+        "group": "X25519MLKEM768",
+        "profile": "wsse-es256",
+        "policyVersion": 1,
+        "financial": "SETTLED/MATCHED",
+        "negatives": {
+          "rejected": [
+            "modified-body",
+            "duplicate-body",
+            "substituted-content",
+            "wrong-reference",
+            "wrong-key",
+            "invalid-signature",
+            "doctype",
+            "entity",
+            "expired",
+            "wrong-recipient",
+            "wrong-environment",
+            "wrong-action"
+          ],
+          "operationId": "517e4b7f-3e3f-4ed4-bdd7-7922025885ff"
+        },
+        "tlsNegatives": {
+          "rejected": [
+            "wrong-server-name",
+            "missing-client-certificate",
+            "disjoint-group"
+          ],
+          "expectedGroup": "X25519MLKEM768"
+        },
+        "signedFault": {
+          "operationId": "452806ea-ddd2-48c6-a91a-0cd29081eda7",
+          "requestId": "ca6791e6-d0da-4ba9-ab94-668b59b97ed6",
+          "responseId": "1ccd6580-1e46-4385-b3fe-74e13f20dc36",
+          "rejected": {
+            "fault-reason": "rejected",
+            "fault-code": "rejected",
+            "fault-detail": "rejected"
+          },
+          "status": 400,
+          "responseBytes": 2271
+        },
+        "sizeBoundary": {
+          "cases": [
+            {
+              "operationId": "28889fc2-62a3-452f-801a-1005b6795ee2",
+              "maxSuccessBytes": 262144,
+              "requestBytes": 262059,
+              "responseBytes": 262144,
+              "queryBytes": 262144,
+              "accepted": true,
+              "responseId": "5a5237cc-5184-4aa0-9c2e-db5b9ff4cf14"
+            },
+            {
+              "operationId": "00cc89f0-2aae-4c3f-a5c2-a8582c01be3f",
+              "maxSuccessBytes": 262145,
+              "requestBytes": 262060,
+              "responseBytes": 2296,
+              "queryBytes": 2271,
+              "accepted": false,
+              "responseId": "8e64a83f-b88f-4d1d-92cf-c49f92af7365"
+            }
+          ]
+        },
+        "draft": {
+          "revision": 11,
+          "uri": "http://www.w3.org/2026/08/xmldsig-more#ml-dsa-65",
+          "signatureBytes": 3309,
+          "primitiveVerified": true,
+          "signxml": "URI not recognized",
+          "connector": "unsupported"
+        },
+        "register": {
+          "messageId": "9f15582c-bf12-40bd-ba4e-7a35ad6502e1",
+          "correlationId": "877d4741-3798-440c-97e7-fa6ed4f11d45",
+          "requestBytes": 2701,
+          "responseBytes": 2796,
+          "group": "X25519MLKEM768"
+        },
+        "administratorSnapshots": 2,
+        "administratorInbox": 2,
+        "financialEffects": 2
+      }
+    }
+  },
+  "blocked": {
+    "C2-SOAP": {
+      "status": "compatibility-blocked",
+      "profile": "ML_DSA",
+      "measured": false,
+      "imputed": false,
+      "reason": "draft-eastlake-rfc9231bis-xmlsec-uris-11 ML-DSA URI: rejected by SignXML 5.3.1 and refused by the WS-Security connector",
+      "witnessObservedInC1C4": true
+    },
+    "C3-SOAP": {
+      "status": "compatibility-blocked",
+      "profile": "DUAL",
+      "measured": false,
+      "imputed": false,
+      "reason": "draft-eastlake-rfc9231bis-xmlsec-uris-11 ML-DSA URI: rejected by SignXML 5.3.1 and refused by the WS-Security connector",
+      "witnessObservedInC1C4": true
+    },
+    "C5-SOAP": {
+      "status": "compatibility-blocked",
+      "profile": "ML_DSA",
+      "measured": false,
+      "imputed": false,
+      "reason": "draft-eastlake-rfc9231bis-xmlsec-uris-11 ML-DSA URI: rejected by SignXML 5.3.1 and refused by the WS-Security connector",
+      "witnessObservedInC1C4": true
+    },
+    "C6-SOAP": {
+      "status": "compatibility-blocked",
+      "profile": "DUAL",
+      "measured": false,
+      "imputed": false,
+      "reason": "draft-eastlake-rfc9231bis-xmlsec-uris-11 ML-DSA URI: rejected by SignXML 5.3.1 and refused by the WS-Security connector",
+      "witnessObservedInC1C4": true
+    }
+  },
+  "regression": {
+    "command": "python3 -B scripts/verify-sprint2/verify.py --report <externo>",
+    "exit": 0,
+    "result": "PASSED",
+    "suites": {
+      "platform": {
+        "exit": 0,
+        "result": "PASSED"
+      },
+      "settlement": {
+        "exit": 0,
+        "result": "PASSED"
+      },
+      "custody": {
+        "exit": 0,
+        "result": "PASSED"
+      },
+      "recovery": {
+        "exit": 0,
+        "result": "PASSED"
+      },
+      "administrator": {
+        "exit": 0,
+        "result": "PASSED"
+      },
+      "reconciliation": {
+        "exit": 0,
+        "result": "PASSED"
+      },
+      "parser-and-identity": {
+        "exit": 0,
+        "result": "PASSED"
+      }
+    },
+    "seconds": 5402.9,
+    "reportSHA256": "65cb81b66a0597a5274dd7a15275053f72820ae9ebba6f4ec0fe046ad90faecf"
+  },
+  "counterproof": {
+    "command": "python3 -B scripts/verify-sprint3/verify.py --counterproof --report <externo>",
+    "expectedExit": 1,
+    "result": "FAILED",
+    "revision": "a224d424bb7df5ef6556322f8364e1a76339ca34",
+    "reportSHA256": "a43cc359f610c408ec152b5f70e5c55064f54ac88bc41bc558b0274d07f10188",
+    "problems": [
+      "C1-REST: ['platform:abb018d5-5103-401c-9ff3-e789d68da6f0: observed TLS TLSv1.3/None differs from required X25519', 'manager->platform: more than one effective regime']"
+    ],
+    "note": "testemunho do grupo TLS observado removido de um registro aceito do listener; relatório separado do nominal"
+  },
+  "limits": [
+    "functional synthetic verification: no warm-up, sampling, load or emulated network; no comparative statistics",
+    "SOAP ML_DSA/DUAL cells are compatibility-blocked, not measured nor imputed",
+    "TCP segment counters unavailable (TCP_INFO truncated by amd64 user-mode emulation); TLS bytes from OpenSSL BIOs measured and paired on both ends",
+    "amd64 images emulated on this host: absolute times are not reference timings"
+  ],
+  "notes": [
+    "Rodada integrada executada em checkout limpo (git worktree) do commit a224d42; é a mesma execução registrada como reprodução independente na S3-09.",
+    "Rodadas anteriores na árvore de trabalho: as oito células passaram, mas a regressão S2 falhou por prazos do harness sob emulação amd64 (corrida de inicialização dos listeners, timeouts de 2/3 s, prova de 6 s, limite de 1800 s por suíte); corrigido em 9d7b52b e 00216a4 sem mudar asserções; essas rodadas não contam como aprovadas.",
+    "O host suspendeu por ~27 min durante a suíte recovery (bateria); a suíte retomou e passou."
+  ]
+}

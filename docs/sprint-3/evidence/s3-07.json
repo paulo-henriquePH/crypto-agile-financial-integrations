@@ -1,6 +1,6 @@
 {
   "task": "S3-07",
-  "revision": "328ccac374132ea16a50d719ef567ecbe7c034a6 (árvore modificada pela task; 0823067 e 328ccac já commitados)",
+  "revision": "7d6534e72b0f9c25c782c588f403f3ba72022cac (árvore modificada pela task; ad410b1 e 7d6534e já commitados)",
   "command": "python3 -B scripts/verify-sprint3/measures.py --report \"${TMPDIR:-/tmp}/cafi-s3-07-measures.json\"",
   "result": "PASSED; exit 0; zero skips",
   "reportSHA256": "e121c74ae40cf66ad14cfbd960c44580b81e79400a5da7964c22612272cbfcca",
