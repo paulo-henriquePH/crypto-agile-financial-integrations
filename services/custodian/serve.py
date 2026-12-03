@@ -9,6 +9,7 @@ from uuid import UUID
 import h11
 import psycopg
 
+from c1 import metrics
 from c1.runtime import body, connect
 from c1.security import Absent, Forbidden, InvalidRoute, Request, Route
 from c1.transport import send_response
@@ -23,21 +24,25 @@ def transact(wire, route, session):
 
         def lookup(ref):
             nonlocal db
-            db = stack.enter_context(psycopg.connect(host='db', user='custodian', dbname='custodian',
-                password=Path('/credentials/custodian/password').read_text(), connect_timeout=3))
-            return store.owner(db, ref)
+            with metrics.segment('persistence'):
+                db = stack.enter_context(psycopg.connect(host='db', user='custodian', dbname='custodian',
+                    password=Path('/credentials/custodian/password').read_text(), connect_timeout=3))
+                return store.owner(db, ref)
 
         try:
             content, ctx = incoming.receive(wire, route, session, lookup=lookup)
-            if not db.execute("SELECT 1 FROM portfolio_access a JOIN portfolio p ON p.id=a.portfolio_id "
-                              "WHERE a.manager_id=%s AND p.id=%s AND p.custodian_id=%s",
-                              (*ctx.scope, ctx.recipient)).fetchone() or (
-                    ctx.action == 'SUBMIT_INSTRUCTION' and content['payload']['boleta']['custodianId'] != ctx.recipient):
-                raise Forbidden('catalog access', replace(ctx, scope=None, error_only='FORBIDDEN'))
-            result = store.apply(db, ctx, content['payload'], wire)
+            with metrics.segment('persistence'):
+                if not db.execute("SELECT 1 FROM portfolio_access a JOIN portfolio p ON p.id=a.portfolio_id "
+                                  "WHERE a.manager_id=%s AND p.id=%s AND p.custodian_id=%s",
+                                  (*ctx.scope, ctx.recipient)).fetchone() or (
+                        ctx.action == 'SUBMIT_INSTRUCTION' and
+                        content['payload']['boleta']['custodianId'] != ctx.recipient):
+                    raise Forbidden('catalog access', replace(ctx, scope=None, error_only='FORBIDDEN'))
+                result = store.apply(db, ctx, content['payload'], wire)
         except Absent as exc:
             ctx = exc.request
-            result = store.apply(db, ctx, None, wire)
+            with metrics.segment('persistence'):
+                result = store.apply(db, ctx, None, wire)
             ctx = replace(ctx, error_only=result[2]['code'])
         except Forbidden as exc:
             ctx = exc.request
@@ -69,12 +74,13 @@ def handle(session):
     except (ValueError, TypeError, KeyError, OverflowError) as exc:
         if str(exc) != 'envelope schema':
             empty(session, 401 if str(exc) in ('invalid signature', 'validity', 'direction',
-                                               'unauthorized key', 'inactive key') else 400)
+                                               'unauthorized key', 'inactive key') else 400,
+                  'custodian', exc)
             return
         try:
             ctx = error_context(wire, route, session, 'INVALID_SCHEMA')
-        except (ValueError, KeyError, TypeError, AttributeError):
-            empty(session, 400)
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            empty(session, 400, 'custodian', error)
             return
         outcome = store.error(ctx, 400, 'INVALID_SCHEMA')
     status, op, payload = outcome
@@ -89,7 +95,7 @@ def handle(session):
           policyVersion=1, keyId=outgoing.policy.signers[0][1],
           keyIds=[kid for _, kid in outgoing.policy.signers], requestBytes=len(wire),
           responseBytes=len(response_wire) if response_wire is not None else None,
-          status=status, code=payload.get('code'))), flush=True)
+          status=status, code=payload.get('code'), metrics=metrics.take())), flush=True)
 
 
 class Handler(socketserver.BaseRequestHandler):

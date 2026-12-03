@@ -96,6 +96,7 @@ def verify():
                     assert row == '400|INVALID_BUSINESS|SNAPSHOT_RESPONSE_TOO_LARGE'
 
         compose('restart', 'administrator')
+        compose('up', '-d', '--wait', 'administrator')  # restart returns before the listener binds
         client('restart', op, large_op)
         counts(9, 9, 33)
         rollback_op = str(uuid4())

@@ -17,6 +17,7 @@ from lxml import etree
 from referencing import Registry, Resource
 import rfc8785
 
+from . import metrics
 from .runtime import ROOT, ECDSA, ML_DSA, OpenSSL, body, private_sign, require
 
 JSON = 'application/json'
@@ -275,10 +276,11 @@ class Boundary:
         require(route == self.route(action, operation), 'route/action')
 
     def parse_wire(self, wire, route, *, validate=True):
-        if not validate and not route.soap:
-            parsed = body.parse_json(wire)
-            return parsed, parsed.content['protected'], parsed.content['payload']
-        return parse(wire, route.soap)
+        with metrics.segment('message.parse'):
+            if not validate and not route.soap:
+                parsed = body.parse_json(wire)
+                return parsed, parsed.content['protected'], parsed.content['payload']
+            return parse(wire, route.soap)
 
     def key(self, kid, tls_spki, now, signing, algorithm=ECDSA):
         d = self.policy
@@ -294,6 +296,7 @@ class Boundary:
 
     def receive(self, wire, route, session, *, request=None, lookup=None):
         """Return (signed content, correlation). Call for EVERY attempt before effects/cache."""
+        metrics.policy('inbound', self.policy)
         parsed, p, payload = self.parse_wire(wire, route)
         self.authenticate(parsed, p, session)
         ctx = self._context(p, payload, route, request, lookup, incoming=True)
@@ -314,7 +317,10 @@ class Boundary:
     def _verify(self, parsed, session, now):
         alg, kid, sig = parsed.signatures[0]
         key = self.key(kid, session.peer_spki, now, False)
-        require(self.crypto.verify(alg, key.spki, parsed.canonical, sig), 'invalid signature')
+        with metrics.segment('crypto.verify'):
+            valid = self.crypto.verify(alg, key.spki, parsed.canonical, sig)
+        require(valid, 'invalid signature')
+        metrics.mechanism('verified', alg, kid, len(sig), len(key.spki))
 
     def _direction_time(self, p, now):
         d = self.policy
@@ -396,7 +402,9 @@ class Boundary:
 
     def _sign(self, template, route, secret, local_spki, *, request=None, lookup=None):
         xml = route.soap
-        parsed, p, payload = parse(template, xml)
+        metrics.policy('outbound', self.policy)
+        with metrics.segment('message.template'):
+            parsed, p, payload = parse(template, xml)
         now = self.clock()
         self._direction_time(p, now)
         try:
@@ -409,14 +417,18 @@ class Boundary:
         return wire, ctx
 
     def _encode(self, parsed, xml, secret, local_spki, now):
-        key = self.key(parsed.signatures[0][1], local_spki, now, True)
-        sig = base64.b64encode(private_sign(self.crypto, secret, key.spki, parsed.canonical)).decode()
-        if xml:
-            node = parsed.content
-            node.getparent().find(body.C + 'Signatures/' + body.C + 'Signature').text = sig
-            wire = etree.tostring(node.getroottree(), encoding='utf-8')
-        else:
-            alg, kid, _ = parsed.signatures[0]
-            wire = json.dumps({**parsed.content, 'signatures': [dict(algorithm=alg, keyId=kid, value=sig)]},
-                              ensure_ascii=False, separators=(',', ':')).encode()
+        kid = parsed.signatures[0][1]
+        key = self.key(kid, local_spki, now, True)
+        raw = private_sign(self.crypto, secret, key.spki, parsed.canonical)
+        metrics.mechanism('signed', ECDSA, kid, len(raw), len(key.spki))
+        sig = base64.b64encode(raw).decode()
+        with metrics.segment('message.serialize'):
+            if xml:
+                node = parsed.content
+                node.getparent().find(body.C + 'Signatures/' + body.C + 'Signature').text = sig
+                wire = etree.tostring(node.getroottree(), encoding='utf-8')
+            else:
+                alg, kid, _ = parsed.signatures[0]
+                wire = json.dumps({**parsed.content, 'signatures': [dict(algorithm=alg, keyId=kid, value=sig)]},
+                                  ensure_ascii=False, separators=(',', ':')).encode()
         return wire

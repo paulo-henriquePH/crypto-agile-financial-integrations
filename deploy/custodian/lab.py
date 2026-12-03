@@ -37,6 +37,7 @@ def verify():
         client('receive', op)
         assert counts() == '1|1|7', counts()
         compose('restart', 'custodian')
+        compose('up', '-d', '--wait', 'custodian')  # restart returns before the listener binds
         client('snapshot', op)
         assert counts() == '1|1|8', counts()
         sql('REVOKE INSERT ON message_receipts FROM custodian', 'postgres')

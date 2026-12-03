@@ -11,6 +11,7 @@ from time import sleep
 import h11
 import psycopg
 
+from c1 import metrics
 from c1.runtime import http, require
 from c1.security import utc
 from . import custody_store as store
@@ -84,7 +85,7 @@ class Worker:
         status, content = response.status, response.content
         p, payload = content['protected'], content['payload']
         response_id = p['messageId']
-        with db.transaction():
+        with metrics.segment('persistence'), db.transaction():
             require(response_receipts.register(db, response), 'response message ID reused')
             if action == store.KIND and status == 202:
                 store.receive(db, operation, self.recipient, self.interval)
@@ -109,11 +110,12 @@ class Worker:
             if result != 'FAILED':
                 store.finish(db, attempt, result, response=response_id)
         log(operation, action, result, attemptId=attempt, request=p['requestMessageId'],
-            response=response_id, status=status, **fields)
+            response=response_id, status=status, metrics=metrics.take(), **fields)
         return result != 'FAILED'
 
     def run_job(self, db, operation):
         recipient = self.recipient
+        metrics.discard()  # one record per attempt, from preparation to the logged outcome
         if not store.reserve(db, operation, recipient):
             return True
         with db.transaction():
@@ -158,7 +160,7 @@ class Worker:
                     scope = (job.manager, job.boleta['portfolioId'])
                     route, wire, ctx = self.client.prepare(session, operation, None, lambda _: scope)
                     request = ctx.message
-                    with db.transaction():
+                    with metrics.segment('persistence'), db.transaction():
                         store.query_signed(db, attempt, request)
                     log(operation, action, 'QUERY', request=request, group=session.observation['group'],
                         protocol=session.observation['protocol'], ciphersuite=session.observation['ciphersuite'],
@@ -173,7 +175,7 @@ class Worker:
                 gap_through = exc.through if isinstance(exc, store.HistoryGap) else None
                 fields = (self.record_failure(db, operation, job, attempt, code, retry, gap_through=gap_through)
                           if pending and pending[0] == attempt else dict(code=code))
-            log(operation, action, 'FAILED', attemptId=attempt, request=request, **fields)
+            log(operation, action, 'FAILED', attemptId=attempt, request=request, metrics=metrics.take(), **fields)
             return False
 
     def cycle(self):
