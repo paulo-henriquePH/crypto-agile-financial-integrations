@@ -56,7 +56,7 @@ controles TLS de ambas as pontas e as ressalvas em
 [`deploy/platform/README.md`](../../deploy/platform/README.md). Uma falha, timeout
 (exit 124), ausência de testemunho, skip ou mecanismo TLS divergente bloqueia
 o aceite; em falha o relatório contém apenas diagnóstico sanitizado. Limite por
-suíte: 1800 s; parser/identidade: 300 s; Compose interno usa prazos próprios
+suíte: 3600 s (a recovery leva ~30 min sob emulação amd64); parser/identidade: 300 s; Compose interno usa prazos próprios
 (por exemplo 30 s de readiness, 3 s de conexão e 10 s de troca).
 Em recuperação, `wire` e `ledger` são reduzidos a ação, IDs de
 correlação/requisição/resposta, resultado, modo, mecanismo e ordem de tentativa;

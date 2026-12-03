@@ -203,7 +203,8 @@ def main():
             path, action, expected = CASES[label]
             argv = [sys.executable, "-B", path, *([action] if action else [])]
             started = monotonic()
-            rc, out, err = command(argv, timeout=1800, env=env)
+            # Finite per suite; recovery alone needs ~30 min under amd64 emulation.
+            rc, out, err = command(argv, timeout=3600, env=env)
             item = {"suite": label, "command": argv[1:], "exit": rc,
                     "elapsedSeconds": round(monotonic() - started, 3), "result": "FAILED"}
             report["scenarios"].append(item)
