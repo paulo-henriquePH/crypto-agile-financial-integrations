@@ -1,6 +1,8 @@
-# Resultados obtidos até aqui na Sprint 3 — Crypto-Agile Financial Integrations
+# Resultados da Sprint 3 — Crypto-Agile Financial Integrations
 
-Apresentação em português para banca técnica: 9 slides e aproximadamente 8 minutos com as notas. Os links no rodapé remetem às evidências e à metodologia do próprio repositório.
+Apresentação em português para banca acadêmica: 9 slides e aproximadamente 8 minutos com as notas.
+
+Os rodapés apontam para as fontes locais da [revisão `96bf4cc`](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/tree/96bf4cce1641d80581bfbb1f657e274d7fde9d7d/docs/sprint-3): [instrumentação funcional](../evidence/s3-07.json), [matriz integrada e contraprova](../evidence/s3-08.json) e [reprodução em cópia limpa](../evidence/s3-09.json). S3-08 e S3-09 documentam a mesma rodada integrada. O piloto sob carga, a mudança de política com operações em trânsito e o benchmark comparativo são etapas futuras.
 
 ## Abrir localmente
 
