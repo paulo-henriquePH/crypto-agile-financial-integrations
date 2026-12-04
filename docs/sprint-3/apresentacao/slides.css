@@ -24,7 +24,8 @@ body, body.reveal-viewport { background: var(--paper); }
 }
 
 .reveal .slides { text-align: left; }
-.reveal .slides > section { height: 100%; padding: 0; }
+.reveal .slides > section,
+.reveal-print .reveal .slides .pdf-page > section { height: 100%; padding: 0; }
 .reveal.overview { background: #e4dfd4; }
 .reveal .controls { bottom: 34px; right: 14px; color: var(--cobalt); }
 .reveal.has-dark-background .controls { color: var(--ice); }
