@@ -4,6 +4,8 @@
 
 Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
 
+Para a banca, veja a [apresentação Reveal.js dos resultados parciais](apresentacao/README.md), com instruções para abrir os slides e as notas localmente.
+
 ## Revisão preparatória — referência de migração
 
 A [ADR 0002](../adr/0002-formatos-migracao.md) e os [contratos v2](../../contracts/v2/) estabelecem JWS General JSON e XML Signature em WS-Security como referências ao migrar participantes que já usam esses formatos. O [roteiro](../../scripts/verify-migration/README.md) e o [corpus gerado em execução](../../contracts/vectors/v2/) registram como reproduzir o contraste de formatos e perfis sob X25519, sem atribuir essa evidência às Sprints 1 e 2.

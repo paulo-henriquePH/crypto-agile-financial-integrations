@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultados obtidos até aqui na Sprint 3 — Crypto-Agile Financial Integrations</title>
+  <link rel="stylesheet" href="node_modules/reveal.js/dist/reset.css">
+  <link rel="stylesheet" href="node_modules/reveal.js/dist/reveal.css">
+  <link rel="stylesheet" href="slides.css">
+</head>
+<body>
+  <div class="reveal">
+    <main class="slides" aria-label="Resultados obtidos até aqui na Sprint 3">
+      <section aria-labelledby="abertura">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Resultados obtidos até aqui na Sprint 3 — Crypto-Agile Financial Integrations</p>
+            <h1 id="abertura">A migração funciona em partes do fluxo — mas ainda não de ponta a ponta</h1>
+            <p class="subtitle">Participantes e dados sintéticos, em serviços de laboratório.</p>
+          </header>
+          <div class="body">
+            <figure class="topology" aria-label="Gestora com plataforma em REST; plataforma com custodiante em REST e com administrador em SOAP. Os três enlaces são bidirecionais.">
+              <div class="node manager" aria-hidden="true">Gestora</div>
+              <div class="edge west" aria-hidden="true">REST<span>⟷</span></div>
+              <div class="node platform" aria-hidden="true">Plataforma</div>
+              <div class="edge east" aria-hidden="true">REST<span>⟷</span></div>
+              <div class="node custodian" aria-hidden="true">Custodiante</div>
+              <div class="edge south" aria-hidden="true"><span>↕</span> SOAP</div>
+              <div class="node admin" aria-hidden="true">Administrador</div>
+            </figure>
+            <ul class="legend" aria-label="Legenda dos estados">
+              <li><span class="status verified">Verificado</span></li>
+              <li><span class="status blocked">Bloqueado</span></li>
+              <li><span class="status pending">Pendente</span></li>
+            </ul>
+          </div>
+          <footer class="sources">
+            <a href="../README.md#tasks-da-sprint-3" target="_blank" rel="noopener">Índice da Sprint 3</a>
+            <a href="../scope.md#matriz-de-aceite-operacional" target="_blank" rel="noopener">Topologia e escopo</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:50 · 0:00–0:50</strong></p>
+          <p>Comece pelo resultado: conseguimos executar novos perfis em partes do fluxo, sob políticas pré-configuradas. Isso ainda não é uma demonstração de migração operacional nem de proteção pós-quântica ponta a ponta.</p>
+          <p>Aponte os três enlaces. A gestora registra e consulta na plataforma; a plataforma envia e consulta no custodiante por REST, e publica e lê registros no administrador por SOAP. Os serviços executam de fato, mas os participantes, a boleta e a liquidação são sintéticos. Na apresentação, “verificado” vale apenas para o recorte executado; “bloqueado” indica incompatibilidade e “pendente” indica trabalho ou coleta não realizados.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="rest">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Verificação funcional · S3-05</p>
+            <h2 id="rest">Seis configurações REST passaram em serviços reais</h2>
+          </header>
+          <div class="body">
+            <table class="matrix">
+              <caption>REST v2 · assinatura de mensagem em JWS</caption>
+              <thead>
+                <tr><th scope="col">Grupo TLS</th><th scope="col">JWS ES256</th><th scope="col">JWS ML-DSA-65</th><th scope="col">JWS DUAL</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">X25519</th>
+                  <td><strong>C1</strong> <span class="status verified">Verificado</span></td>
+                  <td><strong>C2</strong> <span class="status verified">Verificado</span></td>
+                  <td><strong>C3</strong> <span class="status verified">Verificado</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">X25519MLKEM768</th>
+                  <td><strong>C4</strong> <span class="status verified">Verificado</span></td>
+                  <td><strong>C5</strong> <span class="status verified">Verificado</span></td>
+                  <td><strong>C6</strong> <span class="status verified">Verificado</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="callout"><strong>Gestora ↔ Plataforma · Plataforma ↔ Custodiante</strong><br>Pedidos, resultados e erros assinados nos dois enlaces.</p>
+            <p class="qualifier">O grupo híbrido muda o estabelecimento de chaves, não a autenticação TLS.</p>
+          </div>
+          <footer class="sources"><a href="../evidence/s3-05.json" target="_blank" rel="noopener">Evidência S3-05</a></footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:55 · 0:50–1:45</strong></p>
+          <p>Leia as linhas como grupos de estabelecimento de chaves TLS e as colunas como perfis de assinatura de mensagem. O DUAL exige ES256 e ML-DSA-65 válidas, não uma ou outra. Cada célula usou política estática, cobriu criação/consulta na plataforma e submissão/consulta no custodiante, com erros como NOT_FOUND autenticados.</p>
+          <p>O cenário chegou a SETTLED. O grupo foi conferido nos POSTs de criação e submissão, no cliente e no listener. No TLS, o certificado continuou EC/ECDSA mesmo no grupo híbrido. A evidência dessa execução é de árvore modificada; S3-05 não comprova SOAP, MATCHED ou migração em trânsito.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="soap">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Verificação funcional · S3-06</p>
+            <h2 id="soap">O SOAP funcionou nas duas configurações elegíveis</h2>
+            <p class="subtitle">Plataforma ↔ Administrador · assinatura WS-Security ECDSA.</p>
+          </header>
+          <div class="body">
+            <div class="grid two">
+              <div class="card cell"><span class="status verified">Verificado</span><p><strong>C1</strong> <span>X25519</span></p></div>
+              <div class="card cell"><span class="status verified">Verificado</span><p><strong>C4</strong> <span>X25519MLKEM768</span></p></div>
+            </div>
+            <div class="outcome">
+              <strong>SETTLED / MATCHED</strong>
+              <span>1 débito de caixa + 1 crédito de ativos por operação sintética</span>
+            </div>
+            <p class="qualifier">Verificação focada em C1/C4; não é a matriz integrada.</p>
+          </div>
+          <footer class="sources"><a href="../evidence/s3-06.json" target="_blank" rel="noopener">Evidência S3-06</a></footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:50 · 1:45–2:35</strong></p>
+          <p>No SOAP v2 houve registro, confirmação, consulta e Fault de ausência assinados, com verificação cruzada da assinatura sobre o Body. Nos dois casos, a liquidação simulada e a leitura independente do administrador permitiram observar, respectivamente, SETTLED e MATCHED. Os dois lançamentos por operação foram conferidos na custódia, não no administrador.</p>
+          <p>As duas células usaram REST ES256 e SOAP ECDSA; diferem no grupo TLS, não na assinatura. São execuções com política estática sobre árvore modificada, não seis fluxos integrados. A matriz integrada da sprint e sua repetição independente em commit limpo seguem pendentes.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="recusas">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Verificações negativas · S3-04, S3-05 e S3-06</p>
+            <h2 id="recusas">A proteção recusou alterações e perfis incompletos</h2>
+          </header>
+          <div class="body">
+            <div class="grid two">
+              <div class="card">
+                <h3>Nos serviços</h3>
+                <ul class="clean-list">
+                  <li>Body SOAP adulterado; contexto ou chave incorretos</li>
+                  <li>Pedido DUAL com assinatura ausente ou inválida</li>
+                  <li>Grupos TLS disjuntos, sem entrega útil</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Na fronteira receptora local</h3>
+                <ul class="clean-list">
+                  <li>Resultados e erros REST capturados com assinatura DUAL removida ou invalidada</li>
+                  <li>Fault SOAP capturado com campos alterados</li>
+                </ul>
+              </div>
+            </div>
+            <p class="callout"><strong>DUAL:</strong> ES256 <strong>e</strong> ML-DSA-65 precisam ser válidas.</p>
+          </div>
+          <footer class="sources">
+            <a href="../evidence/s3-04.json" target="_blank" rel="noopener">S3-04 · transporte</a>
+            <a href="../evidence/s3-05.json" target="_blank" rel="noopener">S3-05 · REST</a>
+            <a href="../evidence/s3-06.json" target="_blank" rel="noopener">S3-06 · SOAP</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>1:05 · 2:35–3:40</strong></p>
+          <p>Separe três níveis de testemunho. Primeiro, mensagens inválidas foram de fato enviadas a serviços: por exemplo, um Body SOAP alterado não criou snapshot; na submissão REST, pedidos com assinatura indevida não criaram entrada no inbox. Nas células DUAL C3 e C6, cada assinatura foi removida ou invalidada separadamente.</p>
+          <p>Segundo, na prova de transporte S3-04, grupos disjuntos, CA não confiável e SAN incompatível impediram a entrega dos POSTs sintéticos nos três enlaces, sem handler financeiro. S3-06 também exercitou recusas TLS no serviço SOAP.</p>
+          <p>Terceiro, os retornos vieram dos serviços reais, mas seus bytes foram alterados e testados na fronteira receptora local. Isso verifica a recusa de resultados e erros REST, e de Fault SOAP alterado, não o comportamento de um worker consumindo dados de um servidor malicioso.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="bytes">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Rodada preparatória · não é benchmark</p>
+            <h2 id="bytes">Primeiro custo observado: mensagens REST maiores</h2>
+          </header>
+          <div class="body">
+            <figure class="chart">
+              <figcaption><strong>Bytes de corpo HTTP por pedido</strong> · REST da plataforma, sob X25519</figcaption>
+              <ul class="bar-rows">
+                <li style="--bytes: 1456">
+                  <span>JWS ES256</span><span class="track" aria-hidden="true"><span class="bar baseline"></span></span>
+                  <strong>1.456 bytes</strong>
+                </li>
+                <li style="--bytes: 5786">
+                  <span>JWS ML-DSA-65</span><span class="track" aria-hidden="true"><span class="bar"></span></span>
+                  <strong>5.786 bytes <small>(~4,0×)</small></strong>
+                </li>
+                <li style="--bytes: 6058">
+                  <span>JWS DUAL</span><span class="track" aria-hidden="true"><span class="bar"></span></span>
+                  <strong>6.058 bytes <small>(~4,2×)</small></strong>
+                </li>
+              </ul>
+              <div class="scale" aria-hidden="true"><span>0</span><span>2.000</span><span>4.000</span><span>6.000</span><span>8.000</span></div>
+            </figure>
+            <p class="qualifier">Razões vs. JWS ES256. Exclui cabeçalhos; não mede tráfego TLS, latência ou vazão.</p>
+          </div>
+          <footer class="sources"><a href="../README.md#revisão-preparatória--referência-de-migração" target="_blank" rel="noopener">Índice da Sprint 3 · revisão preparatória</a></footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:55 · 3:40–4:35</strong></p>
+          <p>Estes são os três valores de pedido da coluna “Plataforma REST” na rodada preparatória, não números das verificações S3-05 ou S3-06. A boleta, o enlace, o JWS v2 e o grupo X25519 foram mantidos; o que mudou foi o regime de assinatura. Não estamos comparando com o envelope v1.</p>
+          <p>As razões arredondadas a uma casa são 5.786 sobre 1.456 e 6.058 sobre 1.456. O denominador é o corpo do pedido ES256, não o fluxo inteiro. O tamanho do corpo não inclui cabeçalhos HTTP, handshake nem outros bytes de TLS. Trata-se de tamanho observado num recorte, não de uma distribuição de desempenho.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="compatibilidade">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Compatibilidade · S3-06</p>
+            <h2 id="compatibilidade">O bloqueio SOAP pós-quântico é um resultado de compatibilidade</h2>
+          </header>
+          <div class="body">
+            <div class="grid two">
+              <div class="card">
+                <span class="status verified">Verificado</span>
+                <h3>Primitiva criptográfica</h3>
+                <p>A assinatura ML-DSA-65 foi verificada.</p>
+              </div>
+              <div class="card">
+                <span class="status blocked">Bloqueado</span>
+                <h3>ML-DSA em XML</h3>
+                <p>O SignXML testado rejeitou a URI do algoritmo.</p>
+              </div>
+            </div>
+            <p class="callout"><strong>C2 / C3 / C5 / C6 em SOAP</strong><br>O bloqueio não é custo zero, falha financeira nem aprovação.</p>
+          </div>
+          <footer class="sources">
+            <a href="../evidence/s3-06.json" target="_blank" rel="noopener">Evidência S3-06</a>
+            <a href="../../adr/0002-formatos-migracao.md#limites-da-adoção--fontes-consultadas-em-2026-11-30" target="_blank" rel="noopener">ADR 0002 · limites de adoção</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:50 · 4:35–5:25</strong></p>
+          <p>O testemunho separa duas camadas. Foi possível assinar SignedInfo e verificar a primitiva ML-DSA-65 pura. Porém, o SignXML 5.3.1 não reconheceu a URI proposta no draft -11, e o conector, configurado para ECDSA, recusou o pedido. DUAL no SOAP também dependeria do suporte a ML-DSA no binding XML.</p>
+          <p>O resultado vale para esse par, essas versões e essa URI, não para todo o ecossistema XML. As quatro células ficaram sem observação funcional ou medida de desempenho; não são zeros, não houve fallback para v1 e não se trata de falha na liquidação.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="medidas">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Limites da evidência</p>
+            <h2 id="medidas">O que medimos — e o que ainda não medimos</h2>
+          </header>
+          <div class="body">
+            <div class="grid two">
+              <div class="card">
+                <span class="status verified">Verificado</span>
+                <h3>Observado</h3>
+                <ul class="clean-list">
+                  <li>Bytes de corpo HTTP</li>
+                  <li>Mecanismos negociados</li>
+                  <li>Aceites, recusas e resultados funcionais no recorte executado</li>
+                </ul>
+              </div>
+              <div class="card">
+                <span class="status pending">Pendente</span>
+                <h3>A medir</h3>
+                <ul class="clean-list">
+                  <li>Latência e vazão</li>
+                  <li>CPU e memória</li>
+                  <li>Custo do handshake e continuidade sob carga</li>
+                </ul>
+              </div>
+            </div>
+            <p class="callout"><strong>Mais bytes não demonstram, por si só, maior latência.</strong></p>
+          </div>
+          <footer class="sources">
+            <a href="../README.md" target="_blank" rel="noopener">Índice da Sprint 3</a>
+            <a href="../../../README.md#metodologia-de-avaliação" target="_blank" rel="noopener">Metodologia de avaliação</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:50 · 5:25–6:15</strong></p>
+          <p>Na esquerda, junte evidências, não séries: bytes da rodada preparatória, grupo e suíte observados no transporte e nos serviços, e decisões e estados dos cenários funcionais. Comprimento de corpo não mede tempo para assinar ou verificar, comportamento de fila, nem custos em conexões novas ou persistentes.</p>
+          <p>A metodologia separa custo da primitiva, do handshake e do fluxo. Na comparação de assinatura, mantemos grupo TLS e binding fixos; na comparação de transporte, mantemos o perfil de assinatura e o binding fixos. Piloto e carga controlada são necessários antes de inferir latência, vazão, uso de recursos ou continuidade.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="experimento">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Plano de avaliação · T10 e T11</p>
+            <h2 id="experimento">Próximo experimento: mudar a política sem interromper a operação</h2>
+          </header>
+          <div class="body">
+            <ol class="timeline grid three" aria-label="Sequência de trabalho planejada">
+              <li class="card"><span class="status pending">Pendente</span><h3>S3-07</h3><p>Instrumentação por camada</p></li>
+              <li class="card"><span class="status pending">Pendente</span><h3>Sprint 4</h3><p>Piloto, transições e rotação</p></li>
+              <li class="card"><span class="status pending">Pendente</span><h3>Sprint 5</h3><p>Coleta comparativa definitiva</p></li>
+            </ol>
+            <p class="qualifier">S3-08 (matriz integrada) e S3-09 (reprodução independente) também pendentes.</p>
+            <p class="callout"><strong>SOAP C1 → C4:</strong> muda o grupo TLS, mantém ECDSA.<br><strong>A testar:</strong> zero perdas, zero duplicidades e tempo de convergência.</p>
+          </div>
+          <footer class="sources">
+            <a href="../README.md#tasks-da-sprint-3" target="_blank" rel="noopener">Estado da Sprint 3</a>
+            <a href="../../../SPEC.md#8-verificação-e-critérios-de-entrega" target="_blank" rel="noopener">SPEC · T10 e T11</a>
+            <a href="../../../README.md#execução-e-controles" target="_blank" rel="noopener">Metodologia · transição</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>1:05 · 6:15–7:20</strong></p>
+          <p>A próxima entrega, S3-07, instrumenta e valida amostras funcionais, ainda sem benchmark. S3-08/09 integram a matriz e fazem a reprodução independente. Na Sprint 4, o piloto exercita a troca com carga e operações em trânsito e fixa o protocolo de coleta. A Sprint 5 faz a comparação definitiva.</p>
+          <p>Em SOAP, C1→C4 passa de X25519 para X25519MLKEM768, mantendo WS-Security ECDSA. Já observar esses extremos estáticos não valida a transição. T10 pede medir o tempo até a convergência, conferir os IDs enviados, persistidos e concluídos para demonstrar ausência de perda ou duplicidade, e recusar a política anterior após a janela. T11 pede rejeitar novas requisições em conexões antigas e chaves revogadas durante a janela. São critérios a testar, não resultados.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="conclusao">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Conclusão parcial · Sprint 3 em andamento</p>
+            <h2 id="conclusao">Conclusão: compatibilidade é parte do custo da migração</h2>
+          </header>
+          <div class="body">
+            <figure class="topology" aria-label="Em REST, a assinatura pós-quântica foi exercitada da gestora à plataforma e da plataforma ao custodiante. Entre plataforma e administrador, SOAP clássico foi exercitado e SOAP pós-quântico ficou bloqueado.">
+              <div class="node manager" aria-hidden="true">Gestora</div>
+              <div class="edge west" aria-hidden="true">REST PQ<span>⟷</span></div>
+              <div class="node platform" aria-hidden="true">Plataforma</div>
+              <div class="edge east" aria-hidden="true">REST PQ<span>⟷</span></div>
+              <div class="node custodian" aria-hidden="true">Custodiante</div>
+              <div class="edge south" aria-hidden="true"><span>↕</span> SOAP</div>
+              <div class="node admin" aria-hidden="true">Administrador</div>
+            </figure>
+            <ul class="summary" aria-label="Estado por enlace e perfil de assinatura">
+              <li><span class="status verified">Verificado</span> REST com assinatura PQ</li>
+              <li><span class="status verified">Verificado</span> SOAP clássico</li>
+              <li><span class="status blocked">Bloqueado</span> SOAP PQ</li>
+            </ul>
+            <p class="callout question">Quanto custa migrar sem perder a continuidade da operação?</p>
+          </div>
+          <footer class="sources">
+            <a href="../evidence/s3-05.json" target="_blank" rel="noopener">S3-05 · REST</a>
+            <a href="../evidence/s3-06.json" target="_blank" rel="noopener">S3-06 · SOAP</a>
+            <a href="../../../README.md#visão-geral" target="_blank" rel="noopener">Questão de pesquisa</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:40 · 7:20–8:00</strong></p>
+          <p>Volte aos mesmos três enlaces. Nos dois REST, exercitamos assinaturas pós-quânticas; no SOAP, a assinatura clássica funcionou e a pós-quântica ficou bloqueada no binding testado. Nem o TLS híbrido, que mantém autenticação clássica, nem JWS pós-quântico em parte do caminho tornam o fluxo inteiro pós-quântico.</p>
+          <p>O tamanho do pedido e a incompatibilidade do binding XML são custos de naturezas diferentes. O custo operacional da mudança em trânsito ainda não foi medido. Feche deixando a pergunta no projetor: quanto custa migrar sem perder a continuidade da operação?</p>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <script src="node_modules/reveal.js/dist/reveal.js"></script>
+  <script src="node_modules/reveal.js/plugin/notes/notes.js"></script>
+  <script src="slides.js"></script>
+</body>
+</html>
