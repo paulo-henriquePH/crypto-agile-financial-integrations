@@ -1,6 +1,6 @@
 # Sprint 3 — índice
 
-**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json); S3-04 tem [prova de transporte](evidence/s3-04.json); S3-05 tem [verificação REST C1–C6](evidence/s3-05.json) sobre árvore modificada; S3-06 tem [verificação SOAP C1/C4](evidence/s3-06.json) sobre árvore modificada. S3-07–09 permanecem pendentes. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
+**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json); S3-04 tem [prova de transporte](evidence/s3-04.json); S3-05 tem [verificação REST C1–C6](evidence/s3-05.json) sobre árvore modificada; S3-06 tem [verificação SOAP C1/C4](evidence/s3-06.json) sobre árvore modificada; S3-07 tem [instrumentação e amostra funcional](evidence/s3-07.json) sobre árvore modificada; S3-08 tem [matriz integrada, regressão e contraprova](evidence/s3-08.json) e S3-09 a [reprodução independente](evidence/s3-09.json), ambas em checkout limpo do commit `a224d42`. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
 
 Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
 
@@ -35,9 +35,9 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 | S3-04 — transporte | [POSTs sintéticos e negativos T08](evidence/s3-04.json): ambos os grupos observados em cliente e servidor nos três enlaces; sem afirmar processamento financeiro híbrido |
 | S3-05 — integrações REST | [Matriz C1–C6](evidence/s3-05.json): dois enlaces v2 com política estática, pedidos/resultados/erros assinados, negativos DUAL e lançamentos; não demonstra SOAP nem MATCHED |
 | S3-06 — integração SOAP | [C1/C4 WS-Security](evidence/s3-06.json): registro, consulta, Fault assinado, negativos T05/T07/T08 e limite de resposta; C2/C3/C5/C6 SOAP bloqueadas; não é repetição em commit limpo |
-| S3-07 — instrumentação | Pendente: dicionário e amostras funcionais, sem benchmark |
-| S3-08 — integração | Pendente: regressão C1, matriz integrada e contraprova |
-| S3-09 — encerramento | Pendente: reprodução independente e revisão final |
+| S3-07 — instrumentação | [Dicionário](medidas.md) e [amostra C6-REST/C4-SOAP](evidence/s3-07.json): segmentos por camada, bytes TLS pareados nas duas pontas, mecanismos e política por registro, sucesso e recusa por protocolo, discrepância induzida marcada inválida; segmentos TCP indisponíveis sob emulação amd64; sem benchmark |
+| S3-08 — integração | [C1–C6 REST, C1/C4 SOAP e regressão S2-15](evidence/s3-08.json): `PASSED`, saída 0, zero skips; quatro bloqueios SOAP PQ classificados; contraprova com saída 1 em relatório separado |
+| S3-09 — encerramento | [Reprodução em checkout limpo](evidence/s3-09.json) de `a224d42`: hashes dos relatórios, revisões, comandos e limites; não é coleta experimental |
 
 ### Política estática S3-02
 
@@ -58,3 +58,14 @@ py -B scripts/verify-sprint3-soap/verify.py --report "$env:LOCALAPPDATA\Temp\ope
 ```
 
 O verificador cria projetos e volumes novos por célula, provisiona os três enlaces antes de iniciar os processos, executa C1/C4 SOAP, confere PostgreSQL e os mecanismos observados e classifica separadamente os bloqueios SOAP PQ. O relatório detalhado fica fora do checkout. Exigir saída 0, ambas as células e zero skips; a execução parcial (`C1` ou `C4`) serve apenas a diagnóstico. Não rode verificadores Compose simultaneamente: eles compartilham tags de imagens. As regressões S2 e REST estão identificadas na [evidência S3-06](evidence/s3-06.json); a matriz integrada e a reprodução em commit limpo pertencem a S3-08/09.
+
+### Reprodução S3-08/S3-09
+
+Em checkout limpo, com os pré-requisitos do [roteiro](../../scripts/verify-sprint3/README.md) e o texto oficial da RFC 9964 fora do checkout:
+
+```sh
+python3 -B scripts/verify-sprint3/verify.py --rfc9964 "${TMPDIR:-/tmp}/rfc9964.txt" --report "${TMPDIR:-/tmp}/cafi-s3-08.json"
+python3 -B scripts/verify-sprint3/verify.py --counterproof --report "${TMPDIR:-/tmp}/cafi-s3-08-counterproof.json"
+```
+
+Exigir saída 0 com zero skips na primeira e saída 1 na segunda. Em `a224d42` (worktree limpo, macOS arm64 com imagens `linux/amd64` emuladas), a rodada nominal levou ~1 h 52 min, com semente `412292884`. SHA-256 do relatório nominal: `4d9391cd1f069a029bff01883c437faa70d4d2080f7ceac00d97a225bcc23552`; da contraprova: `a43cc359f610c408ec152b5f70e5c55064f54ac88bc41bc558b0274d07f10188`. Sob emulação, os tempos não são de referência e os segmentos TCP ficam indisponíveis.

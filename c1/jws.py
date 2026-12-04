@@ -5,6 +5,7 @@ import re
 
 import rfc8785
 
+from . import metrics
 from .runtime import ECDSA, ML_DSA, StandardMessage, body, require
 
 TYP = 'cafi-v2+jws'
@@ -43,14 +44,17 @@ def encode(content, profile, signers, sign):
     require(profile in PROFILES and tuple(alg for alg, _ in signers) == PROFILES[profile]
             and len({kid for _, kid in signers}) == len(signers), 'emission profile')
     protected = dict(content['protected'], signatureProfile=profile, signers=signer_list(signers))
-    payload = b64u(rfc8785.dumps(dict(protected=protected, payload=content['payload'])))
+    with metrics.segment('message.canonicalize'):
+        payload = b64u(rfc8785.dumps(dict(protected=protected, payload=content['payload'])))
     signatures = []
     for alg, kid in signers:
-        hdr = b64u(rfc8785.dumps(header_for(alg, kid)))
+        with metrics.segment('message.canonicalize'):
+            hdr = b64u(rfc8785.dumps(header_for(alg, kid)))
         raw = sign(alg, kid, signing_input(hdr, payload))
         require(len(raw) == LENGTHS[alg], 'emission signature length')
         signatures.append(dict(protected=hdr, signature=b64u(raw)))
-    return rfc8785.dumps(dict(payload=payload, signatures=signatures))
+    with metrics.segment('message.serialize'):
+        return rfc8785.dumps(dict(payload=payload, signatures=signatures))
 
 
 def decode(wire, profile, signers):

@@ -34,6 +34,7 @@ def verify(scenario, compose, db):
         'previousState','VALIDATED','state','SENT') FROM operation_events
         WHERE operation_id='{op}' AND sequence=2""", 'postgres')
     compose(scenario, 'restart', 'platform')
+    compose(scenario, 'up', '-d', '--wait', 'platform')  # restart returns before the listener binds
     client('advanced', op)
     # Force the last write to fail; neither preceding events nor intent may survive.
     sql('REVOKE INSERT ON message_receipts FROM platform', 'postgres')

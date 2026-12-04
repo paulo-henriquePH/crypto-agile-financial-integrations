@@ -7,6 +7,7 @@ from threading import Lock
 
 from lxml import etree
 
+from . import metrics
 from .runtime import ROOT, ECDSA, StandardMessage, body, require
 from .security import fields
 from .soap import child
@@ -33,13 +34,19 @@ def _read(wire):
 
 def _canonical(node):
     try:
-        return body.c14n(node)
+        with metrics.segment('message.canonicalize'):
+            return body.c14n(node)
     except etree.C14NError as exc:
         raise ValueError('XML canonicalization') from exc
 
 
 def encode(content, sign):
     """Replace the historical wire wrapper; never put a legacy signature on v2."""
+    with metrics.segment('message.serialize'):
+        return _encode(content, sign)
+
+
+def _encode(content, sign):
     old = content.getroottree().getroot()
     root = etree.Element(S + 'Envelope', nsmap={'s': strip_namespace(S), 'c': strip_namespace(C),
                         'wsse': strip_namespace(WSSE), 'wsu': strip_namespace(WSU), 'ds': strip_namespace(DS)})
@@ -69,7 +76,7 @@ def measure(template):
     # Generated locally from the typed snapshot, not untrusted input. Its
     # length is measured (not rejected during input preflight).
     root = etree.fromstring(template, etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
-    return len(encode(root.find(S + 'Body/' + C + 'Message/' + C + 'SignedContent'), lambda _: bytes(64)))
+    return len(_encode(root.find(S + 'Body/' + C + 'Message/' + C + 'SignedContent'), lambda _: bytes(64)))
 
 
 def shape(node, tag, children=(), *, attrs=None, leaf=False):

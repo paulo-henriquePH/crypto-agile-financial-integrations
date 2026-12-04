@@ -117,7 +117,7 @@ class Scenario:
             self.runner('init', self.name if self.name == 'rejection' else 'acceptance')
             self.compose('run', '--rm', '-T', 'manager-identity-init')
             self.compose('run', '--rm', '-T', 'identity')
-            self.compose('up', '-d', 'platform', 'custodian')
+            self.compose('up', '-d', '--wait', '--wait-timeout', '60', 'platform', 'custodian')
             self.operation = str(UUID(self.manager('create', 'FLOW-' + self.name.upper())))
             exercise(self)
         finally:
@@ -282,7 +282,7 @@ def receipt_race(s):
     second = str(UUID(s.manager('create', 'FLOW-SECOND')))
     collision = str(uuid4())
     s.env['S2_09_COLLISION_ID'] = collision
-    s.compose('up', '-d', 'custodian')
+    s.compose('up', '-d', '--wait', '--wait-timeout', '60', 'custodian')
     with ThreadPoolExecutor(2) as pool:
         a, b = pool.map(lambda _: s.worker(interval=10, race=True), range(2))
     received, = [e for e in a+b if e['result'] == 'RECEIVED']

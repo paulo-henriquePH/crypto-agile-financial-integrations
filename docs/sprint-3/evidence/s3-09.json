@@ -1,0 +1,78 @@
+{
+  "task": "S3-09",
+  "revision": "a224d424bb7df5ef6556322f8364e1a76339ca34",
+  "checkout": "git worktree --detach limpo do commit aprovado da S3-08, fora do checkout de trabalho; git status vazio antes e depois (statusSHA256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)",
+  "commands": {
+    "nominal": "python3 -B scripts/verify-sprint3/verify.py --rfc9964 <RFC 9964 oficial, SHA-256 8c42035b…34cf> --report <externo>/s3-09-nominal.json",
+    "counterproof": "python3 -B scripts/verify-sprint3/verify.py --counterproof --report <externo>/s3-09-counterproof.json"
+  },
+  "result": {
+    "nominal": "PASSED; exit 0; zero skips; 8 células; 4 bloqueios SOAP classificados; regressão S2-15 com 7 suítes PASSED",
+    "counterproof": "FAILED como exigido; exit 1; só o testemunho removido"
+  },
+  "reports": {
+    "nominalSHA256": "4d9391cd1f069a029bff01883c437faa70d4d2080f7ceac00d97a225bcc23552",
+    "counterproofSHA256": "a43cc359f610c408ec152b5f70e5c55064f54ac88bc41bc558b0274d07f10188",
+    "regressionSHA256": "65cb81b66a0597a5274dd7a15275053f72820ae9ebba6f4ec0fe046ad90faecf",
+    "inputsSHA256": "de03d04b3064d80f901e5d0eb07b68790149763c8228a6ce36e2af0f83b04473"
+  },
+  "seed": 412292884,
+  "order": [
+    "C1-SOAP",
+    "C4-SOAP",
+    "C2-REST",
+    "C1-REST",
+    "C5-REST",
+    "C3-REST",
+    "C4-REST",
+    "C6-REST"
+  ],
+  "seconds": 6710.4,
+  "environment": {
+    "host": "Darwin arm64",
+    "hostPython": "3.14.5",
+    "dockerEngine": "linux/arm64 29.2.0",
+    "imagePlatform": "linux/amd64",
+    "images": {
+      "cafi-transport:s2-03": "sha256:dd1ad4ea82dc1291329000866e4c9cce300cd980594fbc8d1a2f8ad748dfd019",
+      "cafi-platform:migration": "sha256:f18d1408bd8ea817c77b641579016f270f134aa411b67761d8fc2f712e134c9f",
+      "cafi-custodian:migration": "sha256:26f99786d624b3847183e079c8e5381937aa350a51bb281f0e1e67ae0c45ccac",
+      "cafi-administrator:migration": "sha256:2f72fea382def5435a281797ba8953998bf13517c420de2f3d648cbd36d26fcb",
+      "cafi-migration-peer:v2": "sha256:83543bd1f3ac12d0357a89062732c38eb754ce864182beb76979fb3396d6a601"
+    }
+  },
+  "revisions": {
+    "ad410b1": "fix(compose): security_opt sem duplicata no Compose v5",
+    "7d6534e": "test(c1): verificação isolada do C1 em Python",
+    "e85c567": "feat(metrics): S3-07",
+    "9d7b52b": "fix(harness): espera de listeners e prazos sob emulação",
+    "00216a4": "fix(harness): prazo finito por suíte da regressão S2",
+    "a224d42": "test(sprint3): S3-08 (revisão verificada)"
+  },
+  "evidence": {
+    "S3-07": "docs/sprint-3/evidence/s3-07.json",
+    "S3-08": "docs/sprint-3/evidence/s3-08.json"
+  },
+  "verified": [
+    "C1–C6 REST e C1/C4 SOAP em serviços reais com política estática, TLS observado e medidas válidas por registro e enlace",
+    "negativos DUAL nos dois enlaces REST e negativos T05/T07/T08 SOAP",
+    "C2/C3/C5/C6 SOAP compatibility-blocked com testemunho observado em C1/C4, sem medir nem imputar",
+    "regressão C1 da S2-15 (platform, settlement, custody, recovery, administrator, reconciliation, parser-and-identity)",
+    "testes unitários focados (24 + 5) e vetores, incluindo a RFC 9964 oficial"
+  ],
+  "limits": [
+    "functional synthetic verification: no warm-up, sampling, load or emulated network; no comparative statistics",
+    "SOAP ML_DSA/DUAL cells are compatibility-blocked, not measured nor imputed",
+    "TCP segment counters unavailable (TCP_INFO truncated by amd64 user-mode emulation); TLS bytes from OpenSSL BIOs measured and paired on both ends",
+    "amd64 images emulated on this host: absolute times are not reference timings",
+    "uma única execução integrada serve de evidência da S3-08 e de reprodução independente da S3-09; as rodadas anteriores na árvore de trabalho falharam por prazos do harness e não contam como aprovadas",
+    "o host suspendeu ~27 min durante a suíte recovery; ela retomou e passou",
+    "mensagens de commit reescritas após a execução; os hashes citados foram trocados pelos equivalentes de árvore idêntica. Os relatórios locais registram as revisões originais (S3-07 em 328ccac, S3-08/S3-09 em 5404023, árvore igual a a224d42 (tree 03128a50832492f1d63eccba6c976d252d94b070); os SHA-256 dos relatórios não mudam"
+  ],
+  "pending": [
+    "coleta experimental, piloto e estatísticas (Sprints 4/5)",
+    "migração de política em trânsito e rotação de chaves",
+    "SOAP PQ até haver URI estável aceita pelo conector",
+    "segmentos TCP por conexão em host amd64 nativo"
+  ]
+}

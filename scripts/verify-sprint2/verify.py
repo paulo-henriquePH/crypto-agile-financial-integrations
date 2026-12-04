@@ -81,6 +81,7 @@ def git_state():
     import hashlib
     sources = ["scripts/verify-sprint2/verify.py", "scripts/verify-sprint2/links.py",
                "scripts/verify-sprint2/test_verify.py", "deploy/persistence/compose.yaml",
+               "scripts/verify-c1/verify.py",
                *(data[0] for data in CASES.values())]
     return {"revision": head.strip(), "treeDirty": bool(status),
             "statusSha256": hashlib.sha256(status.encode()).hexdigest(),
@@ -202,7 +203,8 @@ def main():
             path, action, expected = CASES[label]
             argv = [sys.executable, "-B", path, *([action] if action else [])]
             started = monotonic()
-            rc, out, err = command(argv, timeout=1800, env=env)
+            # Finite per suite; recovery alone needs ~30 min under amd64 emulation.
+            rc, out, err = command(argv, timeout=3600, env=env)
             item = {"suite": label, "command": argv[1:], "exit": rc,
                     "elapsedSeconds": round(monotonic() - started, 3), "result": "FAILED"}
             report["scenarios"].append(item)
@@ -280,8 +282,9 @@ def main():
         if not args.demo_only:
             # This is a separate adapter-boundary test, not a replacement for the live links.
             started = monotonic()
-            rc, out, err = command(["powershell", "-NoProfile", "-File",
-                                    "scripts/verify-c1/verify.ps1"], timeout=300, env=env)
+            # Same hardened container as verify.ps1, without requiring PowerShell.
+            rc, out, err = command([sys.executable, "-B", "scripts/verify-c1/verify.py"],
+                                   timeout=300, env=env)
             item = {"suite": "parser-and-identity", "exit": rc,
                     "elapsedSeconds": round(monotonic() - started, 3), "result": "FAILED"}
             report["scenarios"].append(item)

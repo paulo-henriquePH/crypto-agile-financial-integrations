@@ -30,7 +30,8 @@ class Recovery(Scenario):
         self.compose('exec', '-T', 'custodian', 'sh', '-c', f'echo {mode} > /tmp/s2-10-mode')
 
     def work(self, error=None):
-        logs = self.once('--exchange-timeout', '2', expected=(int(error is not None),))
+        # Below the peer's 12 s lost-response sleep; 2 s was exceeded by honest replies under amd64 emulation.
+        logs = self.once('--exchange-timeout', '8', expected=(int(error is not None),))
         if error:
             assert logs[-1]['result'] == 'FAILED' and logs[-1]['code'] in (
                 error if isinstance(error, tuple) else (error,)), logs
@@ -242,7 +243,7 @@ def unavailable(s):
     s.compose('stop', 'custodian')
     s.work('NETWORK_UNAVAILABLE')
     assert s.state() == '1|UNKNOWN|1' and s.ledger()[0]['delay'] == 1 and not s.response_receipts()
-    s.compose('up', '-d', 'custodian')
+    s.compose('up', '-d', '--wait', '--wait-timeout', '60', 'custodian')
     for n, mode, code in ((2, 'unavailable', 'UNAVAILABLE'), (3, 'rate-limit', 'RATE_LIMITED'),
                           (4, 'unavailable', 'UNAVAILABLE'), (5, 'lose-query', 'TIMEOUT')):
         s.mode(mode)
@@ -279,7 +280,7 @@ def disallowed(s):
         s.compose('stop', 'custodian')
         s.work('NETWORK_UNAVAILABLE')
         s.history(*LOCAL[:3], delivery='UNKNOWN')
-        s.compose('up', '-d', 'custodian')
+        s.compose('up', '-d', '--wait', '--wait-timeout', '60', 'custodian')
         s.mode(mode)
         s.retry(code)
         assert s.state() == '1|BLOCKED|1'
@@ -314,12 +315,13 @@ def known_receipt(s):
 def write_expiry(s):
     s.compose('stop', 'custodian')
     s.work('NETWORK_UNAVAILABLE')
-    s.compose('up', '-d', 'custodian')
+    s.compose('up', '-d', '--wait', '--wait-timeout', '60', 'custodian')
     s.mode('write-absence')
     proof = s.retry()[-1]
     assert proof['result'] == 'NOT_FOUND'
     s.env['S2_10_PROOF_EXPIRES'] = s.sql('SELECT absence_expires_at FROM outbox')
-    logs = s.once(expected=(1,), service='paused-writer')
+    # The exchange deadline must outlast the 20 s proof so expiry, not the timeout, decides.
+    logs = s.once('--exchange-timeout', '30', expected=(1,), service='paused-writer')
     pause, = [e for e in logs if e.get('event') == 'before-first-tls-write']
     assert datetime.fromisoformat(pause['entered']) < datetime.fromisoformat(pause['expires'])
     assert datetime.fromisoformat(pause['resumed']) >= datetime.fromisoformat(pause['expires']) + timedelta(milliseconds=75)
