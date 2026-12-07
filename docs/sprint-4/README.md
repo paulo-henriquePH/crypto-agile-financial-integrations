@@ -4,7 +4,7 @@
 
 | Tasks | Artefatos esperados para o encerramento | Estado |
 |---|---|---|
-| S4-01 | Baseline fixada, interfaces acordadas e decisões registradas | Pendente |
+| S4-01 | [Baseline, interfaces, donos, bordas e matriz](scope.md#ponto-de-partida-verificável--s4-01); [decisão de segurança](../adr/0002-formatos-migracao.md#ativação-operacional-e-resposta-em-troca-antiga--s4-01) e [SPEC §5](../../SPEC.md#migração-e-rotação) | Documentado nesta árvore, revisão funcional pendente |
 | S4-02–04, S4-07 | Política, conexões e recuperação integradas; verificações focadas com trilha sanitizada | Pendente |
 | S4-05, S4-08 | Runner nominal e contraprova; resultados T10/T11, matriz regressiva e conciliação de IDs/efeitos | Pendente |
 | S4-06, S4-09 | Scripts, manifesto versionado, parâmetros congelados e resumo do piloto com justificativas | Pendente |
@@ -15,3 +15,7 @@
 Versionar apenas resumos sanitizados. Para cada rodada, vincular revisão e estado da árvore, comando, `runId`, ambiente e digests, semente e parâmetros, casos, resultado, códigos de saída, skips, limitações e SHA-256 dos relatórios locais. Manter dados brutos, relatórios não sanitizados e segredos fora do Git; preservar diagnóstico e proveniência das falhas. Identificar nominal, negativos/contraprova e piloto separadamente.
 
 O [runner da Sprint 3](../../scripts/verify-sprint3/README.md#sprint-3--matriz-integrada-e-regressão-s3-08) é a referência de regressão, não o runner da Sprint 4. Acrescentar os comandos novos apenas depois de implementados e verificados. O roteiro final deve cobrir preparo isolado do ambiente, nominal (saída 0, zero skips obrigatórios), contraprova (saída não zero pela causa esperada), piloto e execução curta da coleta com os parâmetros fixados. Indicar pré-requisitos, configuração, saídas, critérios de validade e limpeza do ambiente de teste.
+
+### Evidência documental S4-01
+
+Partida: `develop` / HEAD `1d86a1b818efdebd2aad39092474f49504e76c6d`, branch `feature/sprint-4-migracao`, árvore limpa antes da edição; ambiente Windows/PowerShell no checkout local, 2026-12-07. Escopo: somente documentação em `docs/sprint-4/`, `SPEC.md` e complemento à ADR 0002. `git diff --check` terminou com saída 0 (avisos locais de normalização LF→CRLF); script documental `py -B -` conferiu existência e fragmentos de 89 referências locais nos quatro arquivos editados: 0 erros, saída 0. Não validou URLs externas. **Não** houve execução de serviços, testes T10/T11, piloto ou repetição da matriz da Sprint 3 nesta task. Resultados históricos permanecem vinculados à [evidência S3-08/09](../sprint-3/README.md#encerramento-da-sprint-3); não são resultados da presente revisão.
