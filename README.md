@@ -14,7 +14,11 @@ A Sprint 2 integrou criação e custódia REST, liquidação simulada persistida
 
 ## Revisão antes da Sprint 3
 
-A [ADR 0002](docs/adr/0002-formatos-migracao.md) torna **JWS no REST e XML Signature em WS-Security no SOAP** a referência da migração. O envelope próprio continua disponível para reprodução. Comparar primeiro os caminhos clássicos separa o custo de mudar o formato do custo de mudar a assinatura; manter JWS fixo permite observar ML-DSA e o perfil duplo sem mudar o transporte. SOAP pós-quântico fica explicitamente bloqueado, não substituído por um formato local. Consulte o [índice pré-Sprint 3](docs/sprint-3/README.md) para o recorte executado e seus limites.
+A [ADR 0002](docs/adr/0002-formatos-migracao.md) torna **JWS no REST e XML Signature em WS-Security no SOAP** a referência da migração. O envelope próprio continua disponível para reprodução. Comparar primeiro os caminhos clássicos separa o custo de mudar o formato do custo de mudar a assinatura; manter JWS fixo permite observar ML-DSA e o perfil duplo sem mudar o transporte. A [revisão preparatória](docs/sprint-3/README.md#revisão-preparatória--referência-de-migração) documenta esse recorte sob X25519, não o aceite funcional da sprint.
+
+## Encerramento da Sprint 3
+
+A rodada integrada em checkout limpo aprovou as células elegíveis em REST e SOAP clássico. SOAP pós-quântico continua bloqueado por compatibilidade; a verificação funcional não é um benchmark. O [resultado de encerramento](docs/sprint-3/README.md#encerramento-da-sprint-3) reúne os limites, as evidências e o [roteiro de reprodução](scripts/verify-sprint3/README.md#sprint-3--matriz-integrada-e-regressão-s3-08). A [apresentação para a banca](docs/sprint-3/apresentacao/README.md) inclui o PDF dos slides.
 
 ## Visão geral
 

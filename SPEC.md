@@ -292,7 +292,9 @@ A [verificação integrada da Sprint 1](docs/sprint-1/README.md#reprodução-e-e
 
 A [evidência S2-15](docs/sprint-2/evidence/s2-15.json) registra a repetição independente em checkout limpo do commit `db10dec4a395de2b9d82cc1b3c1ae8db8dcd5730`: o verificador integrado terminou com saída 0, sete suítes aprovadas e zero skips. Essa execução cobre somente o recorte C1 da matriz, não o aceite integral T01–T14 do MVP. Não houve CI configurada ou executada em runner fixado; a reprodução foi local em laboratório.
 
-Separar testes unitários de domínio, contratos, integração com banco e TLS reais, cenários de segurança e demonstrações ponta a ponta. A suíte de CI do MVP deve executar o fluxo C1 e verificações criptográficas disponíveis no ambiente fixado; a liberação exige os casos e células elegíveis, sem considerar testes pulados como aprovados. A [verificação pré-Sprint 3](docs/sprint-3/README.md) cobre apenas o recorte documentado. Benchmarks completos são executados fora da CI compartilhada.
+A [revisão preparatória da Sprint 3](docs/sprint-3/README.md#revisão-preparatória--referência-de-migração) verifica formatos e perfis sob X25519, em recorte distinto da rodada integrada. O [encerramento da Sprint 3](docs/sprint-3/README.md#encerramento-da-sprint-3) reúne o resultado funcional, o roteiro de reprodução e as evidências: células elegíveis, regressão C1, contraprova e bloqueios SOAP PQ. A rodada não é benchmark nem aceite integral do MVP.
+
+Separar testes unitários de domínio, contratos, integração com banco e TLS reais, cenários de segurança e demonstrações ponta a ponta. A suíte de CI do MVP deve executar o fluxo C1 e verificações criptográficas disponíveis no ambiente fixado; a liberação exige os casos e células elegíveis, sem considerar testes pulados como aprovados. Benchmarks completos são executados fora da CI compartilhada.
 
 ## 9. Organização e sequência de implementação
 
@@ -315,7 +317,7 @@ docs/adr/            # decisões técnicas e evidências de viabilidade
 |---|---|
 | 1 — Viabilidade e contratos | Entregue na Sprint 1: referência de laboratório na ADR 0001, provas isoladas de assinatura e TLS, contratos congelados, vetores canônicos e assinados e fixtures. |
 | 2 — Fluxo C1 | Entregue em laboratório no perfil C1 na Sprint 2, após o gate de stack dos serviços (§2): banco, outbox/inbox, API, simuladores, mTLS, ECDSA e cenário integrado com recuperação e conciliação ([S2-15](docs/sprint-2/evidence/s2-15.json)). |
-| 3 — Configurações elegíveis | A revisão preparatória introduz os bindings v2; permanecem pendentes os testes integrais das células elegíveis, TLS híbrido no negócio, políticas e instrumentação por camada. |
+| 3 — Configurações elegíveis | Verificadas em laboratório na [Sprint 3](docs/sprint-3/README.md#encerramento-da-sprint-3) com bindings v2, TLS tradicional e híbrido, políticas estáticas e instrumentação por camada. SOAP PQ permanece bloqueado; segmentos TCP indisponíveis sob emulação. |
 | 4 — Continuidade | Pendente: migração, rotação, falhas em trânsito, testes negativos e piloto de medição. |
 | 5 — Avaliação | Pendente: coleta, análise, instruções reproduzíveis e demonstração final. |
 

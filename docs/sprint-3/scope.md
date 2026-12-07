@@ -1,6 +1,8 @@
 # Sprint 3 — revisão de partida e matriz de aceite
 
-**Estado: matriz de aceite documental; execução integral pendente.** A base do planejamento da Sprint 3 foi `develop` em `34fabca`; a revisão preparatória posterior de formatos partiu de `531e61546da5b7b9e992c336b2a01a0fbc48a854` e está na branch `feature/referencia-migracao-assinaturas` em `2e005a9270304e66fb85578cb3f65cabdaf0573b`. Há referências com alcances diferentes:
+**Estado inicial: matriz de aceite documental; execução integral pendente.** Este documento preserva os critérios de partida; o [encerramento da Sprint 3](README.md#encerramento-da-sprint-3) registra o que passou e o que ficou bloqueado.
+
+A base do planejamento da Sprint 3 foi `develop` em `34fabca`; a revisão preparatória posterior de formatos partiu de `531e61546da5b7b9e992c336b2a01a0fbc48a854` e está na branch `feature/referencia-migracao-assinaturas` em `2e005a9270304e66fb85578cb3f65cabdaf0573b`. Há referências com alcances diferentes:
 
 | Referência | O que pode ser usado como baseline |
 |---|---|

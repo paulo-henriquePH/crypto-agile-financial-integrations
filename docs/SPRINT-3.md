@@ -1,6 +1,6 @@
 # Plano de desenvolvimento da Sprint 3 — formatos e perfis nos serviços
 
-**PLANO, não registro de implementação.** A [revisão pré-Sprint 3](adr/0002-formatos-migracao.md) altera o objeto da comparação. O [escopo](sprint-3/scope.md) separa células elegíveis de bloqueios; o [índice](sprint-3/README.md) distingue a revisão preparatória da execução das tasks. A base normativa é a [SPEC](../SPEC.md) e a metodologia é a do [README](../README.md#metodologia-de-avaliação).
+**Plano histórico, não registro de implementação.** A [revisão pré-Sprint 3](adr/0002-formatos-migracao.md) altera o objeto da comparação. O [escopo](sprint-3/scope.md) separa células elegíveis de bloqueios. A base normativa é a [SPEC](../SPEC.md) e a metodologia é a do [README](../README.md#metodologia-de-avaliação).
 
 ## Objetivo, escopo e invariantes
 
@@ -85,7 +85,9 @@ Seguir o [ciclo da Sprint 2](SPRINT-2.md#arquitetura-multiagente-sequencial). Em
 
 Falha, timeout, skip obrigatório, mecanismo não observado, falta de recurso ou efeito duplicado bloqueiam a task e suas dependentes. Registrar diagnóstico reproduzível e requisito afetado. Não substituir execução por mock ou resultado histórico. Mudança com impacto exige decisão conforme o escopo; correção pós-commit tem task própria, sem reescrever histórico. Relatórios brutos ficam fora da árvore.
 
-## Matriz de encerramento — evidências esperadas, todas pendentes
+## Matriz de encerramento — evidências esperadas
+
+No início da sprint, todas as evidências abaixo estavam pendentes. A tabela preserva os testemunhos exigidos no plano original; os resultados observados estão no [encerramento da Sprint 3](sprint-3/README.md#encerramento-da-sprint-3).
 
 | Entrega | Tasks | SPEC | Testemunho exigido |
 |---|---|---|---|

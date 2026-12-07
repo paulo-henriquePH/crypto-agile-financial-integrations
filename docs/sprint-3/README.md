@@ -1,14 +1,20 @@
 # Sprint 3 — índice
 
-**Status:** S3-01 é a revisão documental de partida; S3-02 tem [verificação estática da política](evidence/s3-02.json); S3-03 tem [prova isolada de assinaturas](evidence/s3-03.json); S3-04 tem [prova de transporte](evidence/s3-04.json); S3-05 tem [verificação REST C1–C6](evidence/s3-05.json) sobre árvore modificada; S3-06 tem [verificação SOAP C1/C4](evidence/s3-06.json) sobre árvore modificada; S3-07 tem [instrumentação e amostra funcional](evidence/s3-07.json) sobre árvore modificada; S3-08 tem [matriz integrada, regressão e contraprova](evidence/s3-08.json) e S3-09 a [reprodução independente](evidence/s3-09.json), ambas em checkout limpo do commit `a224d42`. A revisão preparatória de formatos não encerra nenhuma task funcional da sprint.
+## Encerramento da Sprint 3
 
-Comece pelo [plano de desenvolvimento](../SPRINT-3.md) para consultar dependências, papéis, testes e commits previstos. Use a [revisão de partida e matriz C1–C6](scope.md) para identificar o caso REST ou SOAP a verificar. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
+- **Passou:** as oito células elegíveis (C1–C6 REST e C1/C4 SOAP) e as sete suítes de regressão C1 da S2-15. A execução nominal terminou com `PASSED`, saída 0 e zero skips. Em relatório separado, a contraprova detectou a ausência induzida do testemunho do grupo TLS e terminou com `FAILED` e saída 1, como esperado.
+- **Ficou bloqueado:** SOAP pós-quântico e duplo (C2/C3/C5/C6 SOAP). A URI de ML-DSA do draft não foi aceita pelo SignXML nem pelo conector WS-Security. Os quatro casos são bloqueios de compatibilidade, não skips: não foram medidos, imputados nem substituídos pelo envelope v1.
+- **Onde conferir:** [S3-08: resultados por célula, regressão e contraprova](evidence/s3-08.json), [S3-09: proveniência e limites](evidence/s3-09.json), [roteiro de reprodução](../../scripts/verify-sprint3/README.md#sprint-3--matriz-integrada-e-regressão-s3-08) e [apresentação Reveal.js](apresentacao/README.md) com [PDF dos slides](apresentacao/resultados-sprint-3.pdf).
 
-Para a banca, veja a [apresentação Reveal.js dos resultados parciais](apresentacao/README.md), com instruções para abrir os slides e as notas localmente.
+S3-08 e S3-09 documentam **a mesma rodada integrada**, feita em checkout limpo de `5404023`, com a árvore limpa antes e depois. Após a reescrita das mensagens de commit, os JSONs citam a revisão equivalente `a224d424bb7df5ef6556322f8364e1a76339ca34`, de árvore idêntica (`03128a50832492f1d63eccba6c976d252d94b070`). Os relatórios locais mantêm a revisão original e seus SHA-256 não mudaram.
+
+A execução funcional com dados sintéticos **não é benchmark nem aceite integral do MVP**. Sob emulação `linux/amd64`, os segmentos TCP ficaram indisponíveis e os tempos absolutos não são de referência. Piloto, migração de política com operações em trânsito e rotação de chaves ficam para a Sprint 4; coleta e análise comparativas, para a Sprint 5.
+
+O [plano de desenvolvimento](../SPRINT-3.md) e a [revisão de partida e matriz C1–C6](scope.md) preservam os critérios originais. A [baseline S2-15](../sprint-2/evidence/s2-15.json) é evidência histórica apenas de C1.
 
 ## Revisão preparatória — referência de migração
 
-A [ADR 0002](../adr/0002-formatos-migracao.md) e os [contratos v2](../../contracts/v2/) estabelecem JWS General JSON e XML Signature em WS-Security como referências ao migrar participantes que já usam esses formatos. O [roteiro](../../scripts/verify-migration/README.md) e o [corpus gerado em execução](../../contracts/vectors/v2/) registram como reproduzir o contraste de formatos e perfis sob X25519, sem atribuir essa evidência às Sprints 1 e 2.
+A [ADR 0002](../adr/0002-formatos-migracao.md) e os [contratos v2](../../contracts/v2/) estabelecem JWS General JSON e XML Signature em WS-Security como referências ao migrar participantes que já usam esses formatos. O [roteiro](../../scripts/verify-migration/README.md) e o [corpus gerado em execução](../../contracts/vectors/v2/) registram como reproduzir o contraste de formatos e perfis sob X25519. Esse recorte preparatório não é evidência de aceite funcional da Sprint 3.
 
 **Rodada da matriz:** `py -B scripts/verify-migration/verify.py --rfc9964 "$env:LOCALAPPDATA\Temp\opencode\cafi-rfc9964.txt" --report "$env:LOCALAPPDATA\Temp\opencode\cafi-migration-v2-final.json"`; `PASSED`, saída 0, zero skips. Revisão `531e61546da5b7b9e992c336b2a01a0fbc48a854`, árvore modificada, digest dos arquivos de entrada `74fcf014dadc524a2e0b6f34eea4730527f4dbeb205429affb784be11739c88a`; SHA-256 do relatório local não versionado: `2ab6520f445d1d0e9aa253ea0f2db54f382d55cd4fb8a5f7249e5a1fa565c8a4`. As quatro células chegaram a `SETTLED/MATCHED`, com a mesma boleta (SHA-256 `f6902e8f8529afe2fee1c01b6f2d489ef650dafd42f0d4b05ae6695666481644`) e TLS observado `TLSv1.3 / X25519 / TLS_AES_256_GCM_SHA384`.
 
@@ -27,6 +33,8 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 
 ## Tasks da Sprint 3
 
+As verificações focadas de S3-05 a S3-07 foram feitas em árvore modificada, antes da rodada integrada em checkout limpo.
+
 | Onde procurar por task | Estado / conteúdo esperado |
 |---|---|
 | S3-01 — [plano](../SPRINT-3.md#s3-01--fixar-o-ponto-de-partida) e [matriz](scope.md#matriz-de-aceite-operacional) | Revisão documental de referências, tarefas e testemunhos previstos; não é evidência funcional nem valida as células |
@@ -36,8 +44,8 @@ SOAP PQ e duplo estão bloqueados; os casos REST PQ usam SOAP clássico, sem ale
 | S3-05 — integrações REST | [Matriz C1–C6](evidence/s3-05.json): dois enlaces v2 com política estática, pedidos/resultados/erros assinados, negativos DUAL e lançamentos; não demonstra SOAP nem MATCHED |
 | S3-06 — integração SOAP | [C1/C4 WS-Security](evidence/s3-06.json): registro, consulta, Fault assinado, negativos T05/T07/T08 e limite de resposta; C2/C3/C5/C6 SOAP bloqueadas; não é repetição em commit limpo |
 | S3-07 — instrumentação | [Dicionário](medidas.md) e [amostra C6-REST/C4-SOAP](evidence/s3-07.json): segmentos por camada, bytes TLS pareados nas duas pontas, mecanismos e política por registro, sucesso e recusa por protocolo, discrepância induzida marcada inválida; segmentos TCP indisponíveis sob emulação amd64; sem benchmark |
-| S3-08 — integração | [C1–C6 REST, C1/C4 SOAP e regressão S2-15](evidence/s3-08.json): `PASSED`, saída 0, zero skips; quatro bloqueios SOAP PQ classificados; contraprova com saída 1 em relatório separado |
-| S3-09 — encerramento | [Reprodução em checkout limpo](evidence/s3-09.json) de `a224d42`: hashes dos relatórios, revisões, comandos e limites; não é coleta experimental |
+| S3-08 — integração | [Matriz integrada, regressão S2-15 e contraprova](evidence/s3-08.json): casos por célula e enlace |
+| S3-09 — encerramento | [Registro da mesma rodada, em checkout limpo](evidence/s3-09.json): hashes dos relatórios, equivalência de árvores, comandos e limites |
 
 ### Política estática S3-02
 
@@ -45,7 +53,7 @@ O provisionador offline `deploy.platform.identity.provision_link` admite `CAFI_R
 
 ### Transporte estático S3-04
 
-`CAFI_TLS_GROUP=X25519MLKEM768` no provisionamento offline de **cada** enlace cria volumes novos para seus dois pares; omitir conserva X25519. Execute o provisionador dos três enlaces com o mesmo valor nas duas pontas de cada enlace (por exemplo, `docker compose run --rm -e CAFI_TLS_GROUP=X25519MLKEM768 identity` no projeto correspondente); a configuração fica no `public.json` montado, não no POST. Não editar volumes existentes nem configurar um grupo diferente por direção. A [prova isolada](evidence/s3-04.json) usou POST sintético sem handler financeiro; as células integradas permanecem para S3-05/06/08.
+`CAFI_TLS_GROUP=X25519MLKEM768` no provisionamento offline de **cada** enlace cria volumes novos para seus dois pares; omitir conserva X25519. Execute o provisionador dos três enlaces com o mesmo valor nas duas pontas de cada enlace (por exemplo, `docker compose run --rm -e CAFI_TLS_GROUP=X25519MLKEM768 identity` no projeto correspondente); a configuração fica no `public.json` montado, não no POST. Não editar volumes existentes nem configurar um grupo diferente por direção. A [prova isolada](evidence/s3-04.json) usou POST sintético sem handler financeiro; as células nos serviços são verificadas separadamente na [matriz integrada S3-08](evidence/s3-08.json).
 
 Ao executar cada task, acrescentar aqui o link para a evidência sanitizada **depois de gerada**, indicando commit/estado da árvore, comando, ambiente, casos/células, resultado, exits, skips e limites. Para cada célula preservar a relação com os registros de pedido, resposta, erro, negativos e TLS nas duas pontas. Identificar falhas e bloqueios pelo mesmo ID de caso. Manter relatórios locais detalhados, credenciais e privadas fora do Git.
 
@@ -68,4 +76,4 @@ python3 -B scripts/verify-sprint3/verify.py --rfc9964 "${TMPDIR:-/tmp}/rfc9964.t
 python3 -B scripts/verify-sprint3/verify.py --counterproof --report "${TMPDIR:-/tmp}/cafi-s3-08-counterproof.json"
 ```
 
-Exigir saída 0 com zero skips na primeira e saída 1 na segunda. Em `a224d42` (worktree limpo, macOS arm64 com imagens `linux/amd64` emuladas), a rodada nominal levou ~1 h 52 min, com semente `412292884`. SHA-256 do relatório nominal: `4d9391cd1f069a029bff01883c437faa70d4d2080f7ceac00d97a225bcc23552`; da contraprova: `a43cc359f610c408ec152b5f70e5c55064f54ac88bc41bc558b0274d07f10188`. Sob emulação, os tempos não são de referência e os segmentos TCP ficam indisponíveis.
+Exigir saída 0 com zero skips na primeira e saída 1 na segunda. Para reproduzir a ordem da rodada registrada em S3-08/S3-09, use `--seed 412292884` no comando nominal. SHA-256 do relatório nominal: `4d9391cd1f069a029bff01883c437faa70d4d2080f7ceac00d97a225bcc23552`; da contraprova: `a43cc359f610c408ec152b5f70e5c55064f54ac88bc41bc558b0274d07f10188`.
