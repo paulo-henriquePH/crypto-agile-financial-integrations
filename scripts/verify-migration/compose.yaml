@@ -1,0 +1,15 @@
+# Apply after deploy/platform/reconciliation.compose.yaml.
+services:
+  manager-identity-init:
+    environment: {CAFI_WIRE_PROFILE: "${CAFI_REST_PROFILE:?configure REST profile}"}
+  identity:
+    environment: {CAFI_WIRE_PROFILE: "${CAFI_REST_PROFILE:?configure REST profile}"}
+  administrator-identity-init:
+    image: cafi-administrator:migration
+    environment: {CAFI_WIRE_PROFILE: "${CAFI_SOAP_PROFILE:?configure SOAP profile}"}
+  administrator-client:
+    image: cafi-migration-peer:v2
+  manager:
+    image: cafi-migration-peer:v2
+  client:
+    image: cafi-migration-peer:v2

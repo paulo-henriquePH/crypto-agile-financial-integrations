@@ -6,8 +6,9 @@ from pathlib import Path
 import socket
 from time import monotonic
 
+from c1 import metrics
 from c1.runtime import body, connect, http, require
-from c1.security import Route, fields
+from c1.security import fields
 from c1.soap import envelope
 from c1.transport import receive_response_wire, request_headers
 from . import administrator_store as store, response_receipts
@@ -44,12 +45,13 @@ class Client:
                     and (payload['managerId'], payload['boleta']['portfolioId']) == scope, 'administrator outbox intent')
         if proof_expires is not None and self.out.clock() >= proof_expires:
             raise PreparationExpired()
-        route = Route.expected(action, operation)
+        route = self.out.route(action, operation)
         deadline = monotonic() + self.exchange_timeout
-        with socket.create_connection((policy.recipient_dns, 8443),
-                                      timeout=min(self.connect_timeout, self.exchange_timeout)) as sock, connect(
-                self.directory, 'platform', sock, server=False,
-                peer_dns=policy.recipient_dns, timeout=deadline - monotonic()) as session:
+        with metrics.segment('tcp.connect'):
+            sock = socket.create_connection((policy.recipient_dns, 8443),
+                                            timeout=min(self.connect_timeout, self.exchange_timeout))
+        with sock, connect(self.directory, 'platform', sock, server=False,
+                           peer_dns=policy.recipient_dns, timeout=deadline - monotonic()) as session:
             issued = self.out.clock()
             template = envelope(policy, action, operation, payload or {}, issued=issued)
             wire, request = self.out.sign(template, route, self.secret, session, lookup=lambda _: scope)

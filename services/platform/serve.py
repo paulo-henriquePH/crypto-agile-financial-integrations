@@ -9,6 +9,7 @@ from uuid import UUID
 import h11
 import psycopg
 
+from c1 import metrics
 from c1.runtime import connect, body
 from c1.security import Absent, Forbidden, InvalidRoute, Request, Route
 from c1.transport import send_response
@@ -16,17 +17,20 @@ from .messages import CREDENTIAL, SECRET, boundary, envelope
 from . import store
 
 
-def empty(session, status):
+def empty(session, status, service='platform', error=None):
     session.link.send(h11.Response(status_code=status, headers=[('Content-Length', '0')]), b'')
+    # Unsigned refusal: no trusted context, so no operation/status keys of a signed result.
+    print(json.dumps(dict(service=service, event='exchange_refused', httpStatus=status,
+                          refusal='AUTHENTICATION' if status == 401 else 'REQUEST',
+                          error=type(error).__name__ if error else None, metrics=metrics.take())), flush=True)
 
 
 def error_context(wire, route, session, code):
     """Recover only error correlation, never a grant or business content."""
-    parsed = body.parse_json(wire)
-    p = parsed.content['protected']
+    parsed, p, _ = incoming.parse_wire(wire, route, validate=False)
     action, op = p['messageType'], p.get('operationId')
-    route.check(action, op)
-    body.require(action in incoming.policy.actions and parsed.profile == 'ECDSA'
+    incoming.check_route(route, action, op)
+    body.require(action in incoming.policy.actions and parsed.profile == incoming.policy.profile
                  and str(UUID(p['messageId'])) == p['messageId']
                  and ((action == 'CREATE_OPERATION' and op is None) or
                       (action == 'QUERY_OPERATION' and str(UUID(op)) == op)), 'invalid context')
@@ -53,24 +57,27 @@ def handle(session):
         if str(exc) == 'envelope schema':
             try:
                 ctx = error_context(wire, route, session, 'INVALID_SCHEMA')
-            except (ValueError, KeyError, TypeError, AttributeError):
-                empty(session, 400)
+            except (ValueError, KeyError, TypeError, AttributeError) as error:
+                empty(session, 400, error=error)
                 return
             outcome = store.error(ctx, 400, 'INVALID_SCHEMA')
         else:
             auth = str(exc) in ('invalid signature', 'validity', 'direction', 'unauthorized key', 'inactive key')
-            empty(session, 401 if auth else 400)
+            empty(session, 401 if auth else 400, error=exc)
             return
     status, op, payload = outcome
     typ = 'ERROR' if status >= 400 else ctx.action + '_RESULT'
     template = envelope(outgoing.policy, typ, payload, op, ctx.message)
-    send_response(session, outgoing, route, ctx, template, SECRET, status)
+    response_wire = send_response(session, outgoing, route, ctx, template, SECRET, status)
     protected = json.loads(template)['protected']
     print(json.dumps(dict(service='platform', at=store.stamp(), correlationId=ctx.message,
         messageId=protected['messageId'], operationId=op, instructionVersion=1, sender=ctx.sender,
-        action=ctx.action, policyVersion=1, keyId=outgoing.policy.signing_key_id,
-        group=session.observation['group'], signatureProfile='ECDSA', status=status, code=payload.get('code'))),
-        flush=True)
+         action=ctx.action, policyVersion=1, keyId=outgoing.policy.signers[0][1],
+         keyIds=[kid for _, kid in outgoing.policy.signers], requestBytes=len(wire), responseBytes=len(response_wire),
+         group=session.observation['group'], protocol=session.observation['protocol'],
+         ciphersuite=session.observation['ciphersuite'], wireFormat=outgoing.policy.wire,
+         signatureProfile=outgoing.policy.profile, status=status, code=payload.get('code'),
+         metrics=metrics.take())), flush=True)
 
 
 def transact(wire, route, session):
@@ -78,22 +85,25 @@ def transact(wire, route, session):
         db = None
         def lookup(ref):
             nonlocal db
-            db = stack.enter_context(psycopg.connect(host='db', user='platform', dbname='platform',
-                password=Path('/credentials/platform/password').read_text(), connect_timeout=3))
-            return store.owner(db, ref)
+            with metrics.segment('persistence'):
+                db = stack.enter_context(psycopg.connect(host='db', user='platform', dbname='platform',
+                    password=Path('/credentials/platform/password').read_text(), connect_timeout=3))
+                return store.owner(db, ref)
         try:
             content, ctx = incoming.receive(wire, route, session, lookup=lookup)
             # Catalog access applies on every attempt, even after an earlier grant.
-            if not db.execute("SELECT 1 FROM portfolio_access WHERE manager_id=%s AND portfolio_id=%s",
-                              ctx.scope).fetchone():
-                raise Forbidden('catalog access', replace(ctx, scope=None, error_only='FORBIDDEN'))
-            outcome = store.apply(db, ctx, content['payload'], wire)
+            with metrics.segment('persistence'):
+                if not db.execute("SELECT 1 FROM portfolio_access WHERE manager_id=%s AND portfolio_id=%s",
+                                  ctx.scope).fetchone():
+                    raise Forbidden('catalog access', replace(ctx, scope=None, error_only='FORBIDDEN'))
+                outcome = store.apply(db, ctx, content['payload'], wire)
         except Forbidden as exc:
             ctx = exc.request
             outcome = store.error(ctx, 403, 'FORBIDDEN')
         except Absent as exc:
             ctx = exc.request
-            outcome = store.absence(db, ctx, wire)
+            with metrics.segment('persistence'):
+                outcome = store.absence(db, ctx, wire)
             if outcome[0] == 409:
                 ctx = replace(ctx, error_only='IDEMPOTENCY_CONFLICT')
     return ctx, outcome

@@ -4,13 +4,20 @@ x-runtime: &runtime
   working_dir: /repo
   read_only: true
   user: "999:999"
-  security_opt: [no-new-privileges:true]
+  security_opt: !override [no-new-privileges:true]
   environment: {PYTHONPATH: /repo, PYTHONDONTWRITEBYTECODE: "1"}
   cap_drop: [ALL]
 services:
   administrator:
     <<: *runtime
     command: [python, -m, services.administrator.serve]
+    # `up --wait` must mean "listening": read the kernel socket table instead of
+    # connecting, so the probe never reaches TLS nor adds lines to the exchange log.
+    healthcheck:
+      test: [CMD, python, -c, "import sys; sys.exit(not any(l.split()[1] == '00000000:20FB' and l.split()[3] == '0A' for l in open('/proc/net/tcp').readlines()[1:]))"]
+      interval: 1s
+      timeout: 3s
+      retries: 120
     volumes:
       - administrator_identity:/identity:ro
       - administrator_key:/credentials/administrator:ro

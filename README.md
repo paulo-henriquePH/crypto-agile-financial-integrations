@@ -6,25 +6,19 @@ Plataforma de integração entre gestoras, administradores fiduciários e custod
 
 ## Entrega da Sprint 1
 
-A Sprint 1 entregou [contratos REST](contracts/openapi/), [SOAP/WSDL e XSD](contracts/soap/), modelos, vetores e provas isoladas de assinaturas e TLS. Consulte o [índice da sprint](docs/sprint-1/README.md) para evidências, limitações e reprodução. No Windows, com Git e Docker em modo Linux:
-
-```powershell
-powershell -NoProfile -File scripts/verify-sprint1/verify.ps1
-```
-
-A verificação não executa serviços nem demonstra interoperabilidade dos conectores. Serviços, conectores operacionais, migração, rotação de chaves e experimentos integrados são entregas previstas para o MVP.
+A Sprint 1 entregou contratos REST e SOAP, modelos e vetores assinados. As provas isoladas confirmaram os bytes assinados, ECDSA e ML-DSA e a negociação dos dois grupos TLS. Isso estabeleceu uma referência reproduzível para separar problemas de formato e de primitivas de falhas nos serviços, que ainda não eram executados pela verificação. O [índice da sprint](docs/sprint-1/README.md) reúne evidências, limites e comandos.
 
 ## Entrega da Sprint 2 — C1 de laboratório
 
-A [Sprint 2](docs/sprint-2/README.md) integra uma boleta sintética por REST (gestora → plataforma → custodiante), liquidação simulada persistida e registro/consulta SOAP no administrador; o resultado é consultado na plataforma como `SETTLED`/`MATCHED`. O recorte C1 utiliza mTLS 1.3/X25519 nos três enlaces e assinaturas de mensagem ECDSA P-256/SHA-256. O [índice de evidências](docs/sprint-2/README.md#índice-de-evidências-sanitizadas) distingue as provas históricas, a execução S2-14 em árvore suja e a repetição S2-15 no commit limpo `db10dec4a395de2b9d82cc1b3c1ae8db8dcd5730`; consulte [o resultado da repetição](docs/sprint-2/evidence/s2-15.json) antes de considerar a sprint aceita.
+A Sprint 2 integrou criação e custódia REST, liquidação simulada persistida e registro e consulta SOAP. A repetição em checkout limpo observou `SETTLED`/`MATCHED` nos três enlaces com mTLS 1.3/X25519 e ECDSA P-256 no envelope próprio. Isso provou que a operação e a recuperação funcionavam no recorte clássico do laboratório, não que o envelope fosse interoperável com JWS ou WS-Security. O [índice da sprint](docs/sprint-2/README.md) discrimina as execuções e reproduções. Não houve CI em runner fixado.
 
-Para reproduzir C1 em checkout confiável e limpo, com Docker Linux `amd64`, Compose, Python e imagem-base preparada conforme o [manual](scripts/verify-sprint2/README.md), sem outro verificador Compose em paralelo:
+## Revisão antes da Sprint 3
 
-```powershell
-py -B scripts/verify-sprint2/verify.py
-```
+A [ADR 0002](docs/adr/0002-formatos-migracao.md) torna **JWS no REST e XML Signature em WS-Security no SOAP** a referência da migração. O envelope próprio continua disponível para reprodução. Comparar primeiro os caminhos clássicos separa o custo de mudar o formato do custo de mudar a assinatura; manter JWS fixo permite observar ML-DSA e o perfil duplo sem mudar o transporte. A [revisão preparatória](docs/sprint-3/README.md#revisão-preparatória--referência-de-migração) documenta esse recorte sob X25519, não o aceite funcional da sprint.
 
-A CI não foi executada em runner fixado. C2–C6, migração e rotação de políticas/chaves, piloto, benchmarks e aceite integral T01–T14 do MVP permanecem pendentes. A afirmação acima sobre a **Sprint 1** descreve somente a verificação da Sprint 1; não se deve confundi-la com a execução C1 posterior.
+## Encerramento da Sprint 3
+
+A rodada integrada em checkout limpo aprovou as células elegíveis em REST e SOAP clássico. SOAP pós-quântico continua bloqueado por compatibilidade; a verificação funcional não é um benchmark. O [resultado de encerramento](docs/sprint-3/README.md#encerramento-da-sprint-3) reúne os limites, as evidências e o [roteiro de reprodução](scripts/verify-sprint3/README.md#sprint-3--matriz-integrada-e-regressão-s3-08). A [apresentação para a banca](docs/sprint-3/apresentacao/README.md) inclui o PDF dos slides.
 
 ## Visão geral
 
@@ -156,7 +150,7 @@ No MVP, os mecanismos de estabelecimento de chaves e de assinatura de mensagens 
 |---|---|---|
 | Estabelecimento de chaves | Estabelecer os segredos que protegem o canal de comunicação. | X25519 e grupo híbrido X25519MLKEM768, em TLS 1.3. |
 | Proteção do transporte | Cifrar e verificar a integridade dos dados transmitidos, com chaves derivadas pelo TLS. | Criptografia autenticada, como AES-GCM. |
-| Assinatura das mensagens | Verificar a autenticidade e a integridade de boletas e confirmações, independentemente da conexão. | ECDSA P-256, ML-DSA-65 e perfil duplo com ambas as assinaturas obrigatórias. |
+| Assinatura das mensagens | Verificar a autenticidade e a integridade de boletas e confirmações, independentemente da conexão. | REST/JWS: ES256, ML-DSA-65 e perfil duplo com ambas as assinaturas obrigatórias. SOAP/WS-Security: ECDSA P-256; PQ bloqueado. |
 
 O estabelecimento híbrido combina mecanismos tradicionais e pós-quânticos, sem tornar pós-quântica a autenticação do canal. Os certificados e algoritmos de assinatura do TLS serão identificados separadamente e permanecerão tradicionais; a autenticação pós-quântica ficará na camada de mensagem.
 
@@ -177,7 +171,7 @@ O MVP deve demonstrar uma compra de debênture de ponta a ponta, com três parti
 | Política e migração | Configuração por integração, TLS 1.3 tradicional ou híbrido, rotação de chaves e regra explícita para mensagens e conexões em andamento. | A política muda sem alterar a lógica financeira; novas conexões usam o grupo exigido; mensagens em trânsito seguem a política de transição; mecanismos desabilitados não são aceitos fora dela. |
 | Evidências de execução | Logs com operação, versão da política, identificador de chave, mecanismos utilizados e resultado; scripts de demonstração e medição. | O fluxo, as falhas previstas e a migração são reproduzíveis, sem registrar chaves privadas nos logs. |
 
-**Conclusão do MVP:** executar o fluxo financeiro, demonstrar os três perfis de assinatura e os dois grupos de estabelecimento de chaves, migrar com operações em andamento sem perda ou duplicidade e produzir as evidências da avaliação abaixo.
+**Conclusão do MVP:** executar o fluxo financeiro, demonstrar os três perfis JWS e a referência WS-Security clássica, cruzar as células elegíveis com os dois grupos TLS, documentar a lacuna SOAP PQ e medir a migração sem perda ou duplicidade nas transições suportadas. Fluxo misto não equivale a autenticação PQ nos três enlaces.
 
 **Fora do escopo:** instituições e infraestrutura reais de mercado, movimentação financeira real, cálculo de PU a partir da taxa, negociação com contrapartes, autenticação pós-quântica do TLS, HSM e interface gráfica. A execução utiliza dados sintéticos, APIs e scripts; notificações assíncronas ficam para uma evolução posterior.
 
@@ -189,7 +183,7 @@ O plano mantém cinco semanas como referência, com uma entrega executável por 
 |---|---|---|
 | [1 — Contratos e viabilidade](docs/SPRINT-1.md) | Definir modelo da boleta, transições de estado, contratos REST/SOAP, conteúdo assinado e ameaças consideradas. Executar uma prova mínima de assinatura/verificação ECDSA e ML-DSA e de negociação TLS com os dois grupos previstos. | Contratos e vetores de mensagem disponíveis; algoritmos executados e grupo TLS negociado confirmado no ambiente escolhido. Limitações de suporte registradas antes de implementar os conectores. |
 | [2 — Fluxo tradicional completo](docs/SPRINT-2.md) | Implementar API da gestora, persistência, custodiante REST, administrador SOAP e consulta de status. Integrar ECDSA e TLS tradicional, autorização, idempotência e conciliação. | Um script registra, envia, acompanha e concilia a operação em C1; testes cobrem rejeição, reenvio, conflito e divergência. |
-| 3 — Perfis substituíveis | Integrar ML-DSA, perfil duplo, TLS híbrido e políticas por integração. Instrumentar tempos, tamanhos, recursos e mecanismos efetivamente utilizados. | As seis configurações executam os contratos REST/SOAP; mensagens inválidas são rejeitadas, inclusive quando falta uma assinatura no perfil duplo. |
+| [3 — Perfis substituíveis](docs/SPRINT-3.md) | Exercitar JWS, WS-Security clássico, TLS híbrido e políticas por integração. Instrumentar tempos, tamanhos, recursos e mecanismos efetivamente utilizados. | Células elegíveis verificadas, SOAP PQ classificado como bloqueado e mensagens inválidas recusadas, inclusive quando falta uma assinatura no perfil duplo. |
 | 4 — Migração e piloto | Implementar rotação de chaves, ativação de políticas e transição de conexões e mensagens. Testar incompatibilidade e tentativa de downgrade. Executar o piloto e fixar os parâmetros da coleta. | Migração e rotação ocorrem sob carga com rastreabilidade, sem perda ou duplicidade; falhas são explícitas; protocolo final e scripts estão prontos para repetição. |
 | 5 — Experimentos e entrega | Executar a coleta definitiva de primitivas, TLS, fluxo integrado e migração. Gerar análise comparativa, limitações, instruções de execução e roteiro de demonstração. | Dados brutos, configurações e relatório permitem reproduzir e interpretar os resultados; demonstração atende aos critérios do MVP. |
 
@@ -199,7 +193,9 @@ A ISO/IEC 25010 orienta os requisitos de qualidade, com ênfase em segurança, c
 
 ### Configurações e medidas
 
-O experimento é fatorial 2 × 3. **C1 é a referência**; a autenticação TLS permanece tradicional em todas as configurações.
+**Comparação de formato:** em cada enlace, comparar envelope v1 e binding v2 com a mesma boleta e ação, ECDSA P-256/SHA-256, mesma política de segurança e mTLS 1.3/X25519. Manter runtime, infraestrutura e carga; diferenças incluem serialização e região assinada. Não combinar amostras de versões diferentes numa comparação de algoritmo.
+
+**Comparação de assinatura e de transporte:** o REST/JWS tem desenho 2 × 3. Para comparar assinaturas, fixar binding, enlace, TLS e carga e mudar só o regime de assinatura e suas chaves. Para comparar TLS, fixar binding e regime de assinatura. **C1 v2 é a referência** de cada série; C1 v1 é a referência histórica. A autenticação TLS permanece tradicional em todas as configurações.
 
 | Configuração | Estabelecimento de chaves | Assinatura da mensagem |
 |---|---|---|
@@ -210,6 +206,8 @@ O experimento é fatorial 2 × 3. **C1 é a referência**; a autenticação TLS 
 | C5 | X25519MLKEM768 | ML-DSA-65 |
 | C6 | X25519MLKEM768 | ECDSA P-256 + ML-DSA-65 |
 
+SOAP/WS-Security admite C1 e C4. C2, C3, C5 e C6 SOAP são **bloqueios de compatibilidade**, não amostras iguais a zero ou falhas descartadas. Não imputar medidas nem preencher com o envelope próprio. Um ensaio com REST PQ e SOAP clássico deve ser rotulado **por enlace**, não como migração PQ integral. COSE não entra nesta série: medir serialização binária e seus efeitos em bytes exigiria uma hipótese separada.
+
 | Medição | Métricas e limites da medida |
 |---|---|
 | Primitivas | Tempo de geração de chaves, assinatura e verificação (µs), sem serialização; tamanho de chave pública e assinatura (bytes). |
@@ -217,7 +215,7 @@ O experimento é fatorial 2 × 3. **C1 é a referência**; a autenticação TLS 
 | Fluxo REST/JSON e SOAP/XML | Latência do envio até aceitação ou rejeição e da consulta de status (ms); canonicalização e serialização separadas (µs); tamanho do envelope (bytes), vazão (ops/s), CPU e memória por processo. A espera pela liquidação simulada não compõe a latência de aceitação. |
 | Migração e rotação | Taxa de erro, perdas, duplicidades e tempo de convergência: da ativação da política até todas as novas mensagens e conexões usarem a configuração-alvo. |
 
-As seis configurações serão comparadas sob o mesmo contrato e carga. Para separar o efeito do protocolo do papel de cada participante, os testes dos conectores usarão instruções equivalentes em REST e SOAP; o fluxo integrado validará o cenário completo. Falhas, rejeições indevidas e timeouts serão contados à parte das rejeições esperadas nos testes negativos.
+As configurações elegíveis serão comparadas sob o mesmo binding e carga. Para separar o efeito do transporte do papel do participante, os testes REST versus SOAP usarão instruções equivalentes; não comparar o papel do custodiante com o do administrador como se fossem a mesma operação. O fluxo integrado valida continuidade. Registrar bibliotecas produtoras/verificadoras, mudanças exigidas, tamanho de mensagem e combinações aceitas/recusadas. Falhas, rejeições indevidas e timeouts serão contados à parte das rejeições esperadas nos testes negativos.
 
 ### Execução e controles
 
@@ -225,12 +223,12 @@ As seis configurações serão comparadas sob o mesmo contrato e carga. Para sep
 2. **Validar em piloto:** conferir tamanhos de chaves e assinaturas com as especificações, estabilidade das medidas e rejeição de mensagens adulteradas, expiradas ou com contexto incorreto. Confirmar o grupo TLS negociado e os algoritmos utilizados; invalidar execuções com mecanismos diferentes dos configurados. Ajustar e registrar aquecimento, amostragem e duração antes da coleta definitiva.
 3. **Coletar com repetição:** adotar inicialmente 30 execuções independentes por cenário, com reinício de processos e configurações intercaladas em ordem aleatória (semente registrada). Por execução, coletar ao menos 10.000 amostras de primitivas, 1.000 conexões TLS e 5.000 ciclos de envio e consulta. Descartar o aquecimento: nas primitivas, pelo menos 1.000 iterações e 10 s; no TLS, 200 conexões; no fluxo, 500 ciclos. Confirmar ou ajustar esses valores no piloto.
 4. **Controlar rede e carga:** avaliar loopback e rede emulada com RTT de 20 e 80 ms. No fluxo, separar conexões novas de persistentes, sem retomada TLS; medir handshakes isolados apenas em conexões novas. Avaliar limites de concorrência de 1, 8 e 32 clientes e taxa de chegada fixa (*open-loop*), registrando filas, atrasos e requisições não atendidas para evitar omissão coordenada. Determinar a vazão máxima sustentável por rampa de carga, registrando duração dos patamares, saturação e primeiro erro.
-5. **Exercitar a transição:** manter carga constante nas migrações C1→C4, C1→C5 e C1→C6 e na rotação de chaves, com operações em trânsito no instante da troca. Repetir os cenários e registrar janela de transição, política aplicada e tempo de convergência. Conferir que instruções enviadas e registros finais correspondem sem perdas ou duplicidades; incompatibilidade e downgrade devem produzir falhas explícitas.
+5. **Exercitar a transição:** manter carga constante nas migrações elegíveis C1→C4, C1→C5 e C1→C6 em REST e C1→C4 em SOAP, e na rotação de chaves, com operações em trânsito. Testar separadamente a troca de binding v1→v2 e a ativação de perfis diferentes. Registrar janela, política aplicada e tempo de convergência. Conferir que instruções e registros finais correspondem sem perdas ou duplicidades; incompatibilidade e downgrade devem produzir falhas explícitas.
 
 ### Análise e reprodução
 
 Reportar mediana, intervalo interquartil, p95 e p99 das latências; média e desvio-padrão de vazão e recursos entre execuções; e sobrecarga de tempo e bytes em relação a C1, sob condições equivalentes. A unidade independente de análise é a **execução**, não cada requisição. Calcular intervalos de confiança de 95% por bootstrap com 10.000 reamostragens entre execuções, inclusive para as razões em relação à referência. Manter os valores atípicos e discutir sua influência.
 
-O desempenho é comparativo, sem limite absoluto de aprovação previamente definido. Diferenças entre bibliotecas, variabilidade do ambiente, carga sintética e ausência de HSM limitam a atribuição dos custos aos algoritmos e a generalização para produção.
+O desempenho é comparativo, sem limite absoluto de aprovação previamente definido. Separar o custo da primitiva, medido sem serialização, do custo do perfil (que inclui representação e, em DUAL, duas verificações). ES256 e ML-DSA-65 não são níveis de segurança equivalentes. Diferenças entre bibliotecas, variabilidade do ambiente, carga sintética e ausência de HSM limitam a generalização para produção.
 
 A implementação deverá reunir em `bench/` o manifesto do ambiente, configurações, sementes, scripts de execução e análise, dados brutos, tabelas e gráficos gerados. O relatório identificará a revisão do código e os parâmetros de cada experimento. Um comando documentado deverá reproduzir a coleta e a análise.

@@ -8,6 +8,7 @@ import socket
 from time import monotonic
 from uuid import UUID
 
+from c1 import metrics
 from c1.runtime import configured_client_spki, connect, http, require
 from c1.security import Request, Route, utc
 from c1.transport import receive_response_wire, request_headers
@@ -42,9 +43,10 @@ class VerifiedResponse:
 @contextmanager
 def connection(directory=CREDENTIAL, *, connect_timeout=3, exchange_timeout=10):
     deadline = monotonic() + exchange_timeout
-    with socket.create_connection((DNS, 8443), timeout=min(connect_timeout, exchange_timeout)) as sock, connect(
-            directory, 'platform', sock, server=False, peer_dns=DNS,
-            timeout=deadline - monotonic()) as session:
+    with metrics.segment('tcp.connect'):
+        sock = socket.create_connection((DNS, 8443), timeout=min(connect_timeout, exchange_timeout))
+    with sock, connect(directory, 'platform', sock, server=False, peer_dns=DNS,
+                       timeout=deadline - monotonic()) as session:
         yield session
 
 
@@ -57,11 +59,11 @@ class Client:
         self.connect_timeout, self.exchange_timeout = connect_timeout, exchange_timeout
 
     def prepare_submission(self, operation, business):
-        route = Route.expected('SUBMIT_INSTRUCTION', operation)
+        route = self.out.route('SUBMIT_INSTRUCTION', operation)
         local_spki = configured_client_spki(self.directory, 'platform')
-        wire, ctx = self.out.prepare_rest(envelope(self.out.policy, 'SUBMIT_INSTRUCTION', business, operation),
-                                          route, self.secret, local_spki)
-        return PreparedSubmission(route, wire, ctx, local_spki, utc(json.loads(wire)['protected']['expiresAt']))
+        template = envelope(self.out.policy, 'SUBMIT_INSTRUCTION', business, operation)
+        wire, ctx = self.out.prepare_rest(template, route, self.secret, local_spki)
+        return PreparedSubmission(route, wire, ctx, local_spki, utc(json.loads(template)['protected']['expiresAt']))
 
     def connection(self):
         return connection(self.directory, connect_timeout=self.connect_timeout,
@@ -88,7 +90,7 @@ class Client:
 
     def prepare(self, session, operation, payload, lookup, **metadata):
         action = 'QUERY_INSTRUCTION' if payload is None else 'SUBMIT_INSTRUCTION'
-        route = Route.expected(action, operation)
+        route = self.out.route(action, operation)
         wire, ctx = self.out.sign(envelope(self.out.policy, action, payload or {}, operation, **metadata),
                                   route, self.secret, session, lookup=lookup)
         return route, wire, ctx

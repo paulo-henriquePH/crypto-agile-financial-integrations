@@ -8,6 +8,7 @@ from hashlib import sha256
 import json
 import re
 from threading import Lock, local
+from types import MappingProxyType
 from uuid import UUID
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -16,9 +17,11 @@ from lxml import etree
 from referencing import Registry, Resource
 import rfc8785
 
-from .runtime import ROOT, ECDSA, OpenSSL, body, private_sign, require
+from . import metrics
+from .runtime import ROOT, ECDSA, ML_DSA, OpenSSL, body, private_sign, require
 
 JSON = 'application/json'
+JWS = 'application/jose+json'
 SOAP = 'application/soap+xml'
 ACTION = SOAP + '; action="urn:cafi:administrator:v1:'
 # (path template, request media). No normalization of untrusted paths.
@@ -45,12 +48,24 @@ class Route:
         return cls(head.method.decode('ascii'), head.target.decode('ascii'), media[0].decode('ascii'))
 
     @classmethod
-    def expected(cls, action, operation):
+    def expected(cls, action, operation, wire='legacy'):
         path, media = ROUTES[action]
+        if wire == 'jws':
+            require(media == JSON, 'wire/transport')
+            path, media = '/v2' + path.removeprefix('/v1'), JWS
+        elif wire == 'wsse':
+            require(path == '/soap', 'wire/transport')
+            path, media = '/v2/soap', media.replace(':v1:', ':v2:')
+        else:
+            require(wire == 'legacy', 'wire format')
         return cls('POST', path.format(id=operation), media)
 
     def check(self, action, operation):
         require(self == self.expected(action, operation), 'route/action')
+
+    @property
+    def soap(self):
+        return self.path in ('/soap', '/v2/soap')
 
 
 @dataclass(frozen=True)
@@ -64,6 +79,17 @@ class Direction:
     signing_key_id: str
     actions: frozenset  # underlying request types, even on response direction
     scopes: frozenset  # (managerId, portfolioId)
+    wire: str = 'legacy'
+    profile: str = 'ECDSA'
+    pq_key_id: str | None = None
+    version: int = 1
+    tls_group: str = 'X25519'
+
+    @property
+    def signers(self):
+        classical = ((ECDSA, self.signing_key_id),)
+        postquantum = ((ML_DSA, self.pq_key_id),)
+        return {'ECDSA': classical, 'ML_DSA': postquantum, 'DUAL': classical + postquantum}[self.profile]
 
 
 @dataclass(frozen=True)
@@ -86,12 +112,12 @@ def registry(records):
         spki = base64.b64decode(r['public'], validate=True)
         key = Key(r['senderId'], r['algorithm'], r['usage'], r['state'],
                   utc(r['notBefore']), utc(r['notAfter']), spki)
-        require(key.start < key.end and key.algorithm == ECDSA and key.usage == 'MESSAGE'
-                and key.state in ('ACTIVE', 'VERIFY_ONLY', 'REVOKED') and spki not in seen, 'key metadata')
-        with OpenSSL().public(ECDSA, spki):
+        require(key.start < key.end and key.algorithm in (ECDSA, ML_DSA) and key.usage == 'MESSAGE'
+                 and key.state in ('ACTIVE', 'VERIFY_ONLY', 'REVOKED') and spki not in seen, 'key metadata')
+        with OpenSSL().public(key.algorithm, spki):
             keys[kid] = key
         seen.add(spki)
-    return keys
+    return MappingProxyType(keys)
 
 
 @dataclass(frozen=True)
@@ -213,12 +239,16 @@ def parse(wire, xml):
         require(fault == (p['messageType'] == 'ERROR'), 'SOAP Fault/type')
     else:
         p, payload = parsed.content['protected'], parsed.content['payload']
-    alg, kid, raw = parsed.signatures[0]
+    validate_logical(p, payload, parsed.signatures, xml)
+    return parsed, p, payload
+
+
+def validate_logical(p, payload, signatures, xml):
     # Keep the exact digits for business and emission. The logical schema alone
     # sees an exact Decimal integer; constructing it from digits doesn't round.
     schema_payload = {**payload, 'sequence': Decimal(payload['sequence'])} if xml and 'sequence' in payload else payload
     logical = dict(protected=p, payload=schema_payload, signatures=[
-        dict(algorithm=alg, keyId=kid, value=base64.b64encode(raw).decode())])
+        dict(algorithm=alg, keyId=kid, value=base64.b64encode(raw).decode()) for alg, kid, raw in signatures])
     key = 'soap' if xml else 'json'
     validator = getattr(_validators, key, None)
     if validator is None:
@@ -230,21 +260,35 @@ def parse(wire, xml):
     for field in ('messageId', 'operationId', 'requestMessageId'):
         if field in p:
             require(str(UUID(p[field])) == p[field], 'canonical UUID')
-    return parsed, p, payload
 
 
 class Boundary:
     def __init__(self, direction, keys, *, clock=lambda: datetime.now(UTC)):
         self.policy, self.keys, self.clock = direction, keys, clock
+        require(direction.version == 1 and direction.tls_group in ('X25519', 'X25519MLKEM768'),
+                'unsupported static policy')
         self.crypto = OpenSSL()
 
-    def key(self, kid, tls_spki, now, signing):
+    def route(self, action, operation):
+        return Route.expected(action, operation, self.policy.wire)
+
+    def check_route(self, route, action, operation):
+        require(route == self.route(action, operation), 'route/action')
+
+    def parse_wire(self, wire, route, *, validate=True):
+        with metrics.segment('message.parse'):
+            if not validate and not route.soap:
+                parsed = body.parse_json(wire)
+                return parsed, parsed.content['protected'], parsed.content['payload']
+            return parse(wire, route.soap)
+
+    def key(self, kid, tls_spki, now, signing, algorithm=ECDSA):
         d = self.policy
         require(kid in d.key_ids and kid in self.keys, 'unauthorized key')
         key = self.keys[kid]
         if signing:
-            require(kid == d.signing_key_id, 'wrong emission key')
-        require(key.sender == d.sender and key.algorithm == ECDSA and key.usage == 'MESSAGE'
+            require((algorithm, kid) in d.signers, 'wrong emission key')
+        require(key.sender == d.sender and key.algorithm == algorithm and key.usage == 'MESSAGE'
                 and key.start <= now <= key.end and
                 key.state in (('ACTIVE',) if signing else ('ACTIVE', 'VERIFY_ONLY')), 'inactive key')
         require(tls_spki and tls_spki != key.spki, 'TLS/message key reuse')
@@ -252,7 +296,8 @@ class Boundary:
 
     def receive(self, wire, route, session, *, request=None, lookup=None):
         """Return (signed content, correlation). Call for EVERY attempt before effects/cache."""
-        parsed, p, payload = parse(wire, route.path == '/soap')
+        metrics.policy('inbound', self.policy)
+        parsed, p, payload = self.parse_wire(wire, route)
         self.authenticate(parsed, p, session)
         ctx = self._context(p, payload, route, request, lookup, incoming=True)
         return parsed.content, ctx
@@ -262,16 +307,24 @@ class Boundary:
         d = self.policy
         observation = session.observation
         require(observation['peerDnsSan'] == d.sender_dns and observation['verifyCode'] == 0
-                and observation['group'].upper() == 'X25519' and observation['protocol'] == 'TLSv1.3'
+                and observation['group'].upper() == d.tls_group.upper() and observation['protocol'] == 'TLSv1.3'
                 and observation['ciphersuite'] == 'TLS_AES_256_GCM_SHA384', 'authenticated link')
         now = self.clock()
+        require(parsed.profile == d.profile, 'unexpected profile')
         self._direction_time(p, now)
+        self._verify(parsed, session, now)
+
+    def _verify(self, parsed, session, now):
         alg, kid, sig = parsed.signatures[0]
         key = self.key(kid, session.peer_spki, now, False)
-        require(self.crypto.verify(alg, key.spki, parsed.canonical, sig), 'invalid signature')
+        with metrics.segment('crypto.verify'):
+            valid = self.crypto.verify(alg, key.spki, parsed.canonical, sig)
+        require(valid, 'invalid signature')
+        metrics.mechanism('verified', alg, kid, len(sig), len(key.spki))
 
     def _direction_time(self, p, now):
         d = self.policy
+        require(type(p['policyVersion']) is int and p['policyVersion'] == d.version, 'policy version')
         require((p['senderId'], p['recipientId'], p['environment']) ==
                 (d.sender, d.recipient, d.environment), 'direction')
         issued, expires = utc(p['issuedAt']), utc(p['expiresAt'])
@@ -283,7 +336,7 @@ class Boundary:
         typ, op = p['messageType'], p.get('operationId')
         action = typ if request is None else request.action
         require(action in ROUTES, 'unknown request type')
-        expected = Route.expected(action, op if request is None else request.operation)
+        expected = self.route(action, op if request is None else request.operation)
         if route != expected:
             if incoming and request is None and action in d.actions:
                 raise InvalidRoute(Request(action, p['messageId'], op, d.sender, d.recipient,
@@ -344,12 +397,14 @@ class Boundary:
 
     def prepare_rest(self, template, route, secret, local_spki):
         """Prepare a REST submit against local policy, without asserting peer authentication."""
-        require(route == Route.expected('SUBMIT_INSTRUCTION', None), 'offline route')
+        require(route == self.route('SUBMIT_INSTRUCTION', None), 'offline route')
         return self._sign(template, route, secret, local_spki)
 
     def _sign(self, template, route, secret, local_spki, *, request=None, lookup=None):
-        xml = route.path == '/soap'
-        parsed, p, payload = parse(template, xml)
+        xml = route.soap
+        metrics.policy('outbound', self.policy)
+        with metrics.segment('message.template'):
+            parsed, p, payload = parse(template, xml)
         now = self.clock()
         self._direction_time(p, now)
         try:
@@ -357,15 +412,23 @@ class Boundary:
         except Absent as absent:
             # Outbound query without local ownership metadata: accept only ERROR.
             ctx = absent.request
-        key = self.key(parsed.signatures[0][1], local_spki, now, True)
-        sig = base64.b64encode(private_sign(self.crypto, secret, key.spki, parsed.canonical)).decode()
-        if xml:
-            node = parsed.content
-            node.getparent().find(body.C + 'Signatures/' + body.C + 'Signature').text = sig
-            wire = etree.tostring(node.getroottree(), encoding='utf-8')
-        else:
-            alg, kid, _ = parsed.signatures[0]
-            wire = json.dumps({**parsed.content, 'signatures': [dict(algorithm=alg, keyId=kid, value=sig)]},
-                              ensure_ascii=False, separators=(',', ':')).encode()
+        wire = self._encode(parsed, xml, secret, local_spki, now)
         require(len(wire) <= body.MAX_BYTES, 'outbound size')
         return wire, ctx
+
+    def _encode(self, parsed, xml, secret, local_spki, now):
+        kid = parsed.signatures[0][1]
+        key = self.key(kid, local_spki, now, True)
+        raw = private_sign(self.crypto, secret, key.spki, parsed.canonical)
+        metrics.mechanism('signed', ECDSA, kid, len(raw), len(key.spki))
+        sig = base64.b64encode(raw).decode()
+        with metrics.segment('message.serialize'):
+            if xml:
+                node = parsed.content
+                node.getparent().find(body.C + 'Signatures/' + body.C + 'Signature').text = sig
+                wire = etree.tostring(node.getroottree(), encoding='utf-8')
+            else:
+                alg, kid, _ = parsed.signatures[0]
+                wire = json.dumps({**parsed.content, 'signatures': [dict(algorithm=alg, keyId=kid, value=sig)]},
+                                  ensure_ascii=False, separators=(',', ':')).encode()
+        return wire

@@ -1,0 +1,13 @@
+# Apply after scripts/verify-migration/compose.yaml. A fresh volume is
+# provisioned for each case, before either financial listener is started.
+services:
+  manager-identity-init:
+    environment:
+      CAFI_TLS_GROUP: "${CAFI_TLS_GROUP:?select one TLS group}"
+      CAFI_REQUEST_PROFILE: "${CAFI_REST_PROFILE:?select REST profile}"
+      CAFI_RESPONSE_PROFILE: "${CAFI_REST_PROFILE:?select REST profile}"
+  identity:
+    environment:
+      CAFI_TLS_GROUP: "${CAFI_TLS_GROUP:?select one TLS group}"
+      CAFI_REQUEST_PROFILE: "${CAFI_REST_PROFILE:?select REST profile}"
+      CAFI_RESPONSE_PROFILE: "${CAFI_REST_PROFILE:?select REST profile}"

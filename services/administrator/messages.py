@@ -21,6 +21,10 @@ def response_template(policy, kind, operation, payload, **context):
 
 def fits_snapshot(policy, operation, payload):
     """Bound both emitted SOAP bodies before any new snapshot is persisted."""
-    return all(len(response_template(policy, kind, operation, payload, correlation=SIZE_ID,
-                                     message_id=SIZE_ID, issued=SIZE_TIME)) <= body.MAX_BYTES
+    if policy.wire == 'wsse':
+        from c1.wsse import measure
+    else:
+        measure = len
+    return all(measure(response_template(policy, kind, operation, payload, correlation=SIZE_ID,
+                                         message_id=SIZE_ID, issued=SIZE_TIME)) <= body.MAX_BYTES
                for kind in RESULT_TYPES)

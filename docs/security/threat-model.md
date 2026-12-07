@@ -1,6 +1,6 @@
 # Modelo de ameaças do laboratório
 
-Baseline: [SPEC v0.1](../../SPEC.md), especialmente §§2–5 e §8; [escopo](../sprint-1/scope.md) e [S1-02](../SPRINT-1.md). Data: 2026-11-19. Este documento define controles e verificações requeridos; não afirma que já foram implementados ou aprovados. O laboratório usa exclusivamente dados sintéticos.
+Baseline histórica definida na SPEC v0.1; ver a [SPEC atual](../../SPEC.md), especialmente §§2–5 e §8, o [escopo](../sprint-1/scope.md) e [S1-02](../SPRINT-1.md). Data da baseline: 2026-11-19. Este documento define controles e verificações requeridos; não afirma que já foram implementados ou aprovados. O laboratório usa exclusivamente dados sintéticos.
 
 ## Ativos, atores e confiança
 
@@ -52,6 +52,19 @@ TLS 1.3 com X25519MLKEM768 usa estabelecimento híbrido de chaves; certificados 
 Comprometimento de host, administrador privilegiado, proteção física de chaves, HSM e autenticação TLS pós-quântica não são solucionados pelo MVP. Criptografia não protege o texto já decifrado em processos comprometidos, não valida legitimidade econômica e não assegura disponibilidade. Assinatura de mensagem não cifra dados persistidos. A CA, o relógio de segurança, o operador e a plataforma são bases de confiança do laboratório.
 
 Esta sprint verifica controles isolados; não demonstra ausência de perda/duplicidade operacional, segurança de produção, conformidade regulatória ou resistência sob carga. Novas fronteiras, especialmente terminação TLS separada, devem atualizar este documento e a ADR. Controles cuja execução depende de serviços ou banco só podem ser aprovados com as evidências futuras correspondentes.
+
+## Binding v2 — revisão pré-Sprint 3
+
+O [binding v2](../../contracts/v2/) não muda o ponto de terminação TLS nem a confiança da plataforma. Acrescenta fronteiras na interpretação de JWS General JSON e das referências XML Signature. Os controles abaixo não são resultados retroativos das Sprints 1 e 2:
+
+| Ameaça | Controle v2 | Testemunho requerido |
+|---|---|---|
+| A05/A13 — Retirada de assinatura, reclassificação ou fallback para v1 | Família e perfil são escolhidos por configuração local, para o enlace autenticado. Comparar manifesto assinado, `alg`/`kid` protegidos e conjunto requerido; verificar todas as assinaturas, não apenas a primeira válida. Rejeitar versão/ação externa divergente. | Pares clássico, PQ e duplo; perfil duplo incompleto ou reduzido até por emissor que tem chave clássica; v1 contra receptor v2; nenhum efeito financeiro. |
+| A06/A07 — Chave injetada ou interpretação JWS/JSON ambígua | Só headers protegidos allowlisted e chaves previamente registradas; rejeitar propriedades duplicadas no JSON externo, no header e no payload. Verificar segmentos recebidos; não normalizar ou reinterpretar a boleta. O schema lógico exige strings financeiras. | Assinatura feita com a chave errada, duplicata e valor financeiro numérico realmente assinados, erros de esquema autenticados quando possível. |
+| A08/A09 — Wrapping, referência trocada ou algoritmo/transforms não autorizados | `wsse:Security` de estrutura única, referência `#body` fixa e ID único; validar digest do Body real e assinatura de `SignedInfo`. Consumir descendente daquela mesma árvore, inclusive em Fault. Sem `KeyInfo`, busca arbitrária por ID, DTD, resolução externa ou whitespace reescrito. | Alteração e duplicação do Body, conteúdo duplicado, URI externa, assinatura ou chave inválida e DTD; nenhum snapshot/recibo. |
+| A11/A14 — Extrapolar de uma biblioteca ou padrão | Os mesmos limites de entrada valem para v2; a admissão SOAP mede as duas formas de resposta no serializador de emissão. A URI PQ do draft não é admitida no conector. Registrar implementação, versão e tipo de prova (primitiva, formato, fluxo) separadamente. | Sondagem exata do draft, troca clássica independente e regressão v1. Fail-closed em política não suportada. |
+
+Permanecem como riscos e limites: comprometimento de participante/host/operador, revogação e janela v1/v2 em produção, interoperabilidade com perfis SOAP específicos de terceiros e resistência sob carga. A [ADR 0002](../adr/0002-formatos-migracao.md) define a abordagem e as evidências.
 
 ## Revisão cruzada S1-02
 

@@ -1,0 +1,33 @@
+{
+  "task": "S3-06",
+  "revision": "fb6fbd5ecee9e6a3823fb8a25e02d6370b6a25a4 (árvore modificada pela task)",
+  "environment": "Docker Linux amd64; cafi-transport:s2-03 (CPython 3.13.11, OpenSSL 3.5.9); PostgreSQL 17.7; par SignXML 5.3.1",
+  "soap": {
+    "command": "py -B scripts/verify-sprint3-soap/verify.py --report <temporário externo>/cafi-s3-06-soap-verified.json",
+    "result": "PASSED; exit 0; C1-SOAP e C4-SOAP; zero skips",
+    "reportSHA256": "337ffb6dc6fca202c67f31701d06f60d04fb4a39c9758bba0d87e094580cbc63",
+    "inputsSHA256": "9a6d858ca33ce826268bf4f6ac393c1ce94cd1cc7ed621001d19162bec7b3ad8",
+    "cells": [
+      {"id": "C1", "runId": "s306-v2-classic-64b5352d", "tlsGroup": "X25519", "profile": "wsse-es256", "financial": "SETTLED/MATCHED"},
+      {"id": "C4", "runId": "s306-v2-classic-85da863d", "tlsGroup": "X25519MLKEM768", "profile": "wsse-es256", "financial": "SETTLED/MATCHED"}
+    ],
+    "perCell": "RegisterOperation e GetOperation SOAP 1.2 v2 em serviços reais com política estática por direção, pedido, ACK e consulta WS-Security ECDSA sobre o Body real. SignXML verificou respostas e Fault NOT_FOUND; o par independente assinou pedidos. TLS 1.3, TLS_AES_256_GCM_SHA384, grupo configurado observado no cliente e no log do listener, certificado EC/ECDSA e par autenticado. Publicação e leitura independente produziram SETTLED/MATCHED, um débito e um crédito; no banco do administrador, um snapshot da operação mais um snapshot sintético do teste de tamanho, e duas entradas de inbox.",
+    "negativeCases": "Antes de criar snapshot: Body adulterado/duplicado, SignedContent substituído, referência alterada, chave/assinatura errada, DTD/entidade, expiração, destinatário/ambiente/ação incompatíveis. Fault autenticado de ausência: alterações no Code, Reason ou Detail recusadas pela fronteira de recepção; nenhum Fault alterado habilitou reenvio. TLS: SAN incorreto, ausência de certificado do cliente e grupos disjuntos recusados em C1 e C4, sem resposta útil nem efeito.",
+    "responseLimit": "Em cada célula, requisição válida com sequência longa gerou ACK e nova consulta assinados com exatamente 262144 bytes; uma resposta projetada de 262145 bytes foi recusada como INVALID_BUSINESS/SNAPSHOT_RESPONSE_TOO_LARGE, sem snapshot nem inbox, e nova consulta confirmou NOT_FOUND assinado. O orçamento foi calculado com o serializador real e assinatura de 64 bytes; SignXML conferiu os bytes de saída.",
+    "blocked": ["C2-SOAP", "C3-SOAP", "C5-SOAP", "C6-SOAP"],
+    "blockWitness": "URI exata do draft -11 http://www.w3.org/2026/08/xmldsig-more#ml-dsa-65: primitiva ML-DSA-65 pura verificada, SignXML 5.3.1 rejeitou a URI e o conector recusou o pedido. Não há célula SOAP PQ/DUAL, dado zero ou substituição pelo envelope v1."
+  },
+  "regressions": [
+    {
+      "command": "py -B scripts/verify-sprint2/verify.py --report <temporário externo>/cafi-s3-06-sprint2.json",
+      "result": "S2-14 PASSED; exit 0; sete suítes com exit 0 e zero skips: platform, settlement, custody, recovery, administrator, reconciliation, parser-and-identity",
+      "reportSHA256": "6eb7f8ddc63563a45f8602e3f8c3df6f58d7c3b03e49e4be11e51efcd8521473"
+    },
+    {
+      "command": "py -B scripts/verify-sprint3-rest/verify.py --report <temporário externo>/cafi-s3-06-rest.json",
+      "result": "PASSED; exit 0; C1–C6 REST; zero skips",
+      "reportSHA256": "f777a143781e692567e058fda426c754c30843e72e509b8d30420c2b9f434f62"
+    }
+  ],
+  "limits": "Verificação sobre árvore modificada, não repetição independente em commit limpo. Os negativos de resposta alteram bytes recebidos e testam a fronteira local, não um servidor malicioso nem worker consumindo esse Fault. Não demonstra migração em trânsito, rotação, desempenho, cobertura integral T01–T14 ou S3-08/09. Apenas dados sintéticos e resumos sanitizados são versionados."
+}

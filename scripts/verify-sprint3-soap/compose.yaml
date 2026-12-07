@@ -1,0 +1,8 @@
+# Applied after the migration and REST overlays; provision a fresh identity
+# volume for each SOAP cell before starting either endpoint.
+services:
+  administrator-identity-init:
+    environment:
+      CAFI_TLS_GROUP: "${CAFI_TLS_GROUP:?select SOAP TLS group}"
+      CAFI_REQUEST_PROFILE: wsse-es256
+      CAFI_RESPONSE_PROFILE: wsse-es256
