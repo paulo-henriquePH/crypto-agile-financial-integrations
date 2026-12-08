@@ -3,6 +3,7 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
+from uuid import uuid4
 import json
 import os
 import stat
@@ -67,18 +68,26 @@ class TimedLink:
         metrics.size('http.bodySent', len(data))
         return result
 
-    def receive(self, header_type):
+    def receive(self, header_type, **kwargs):
         with metrics.segment('transport.read'):
-            head, data = self._link.receive(header_type)
+            head, data = self._link.receive(header_type, **kwargs)
         metrics.size('http.bodyReceived', len(data))
         return head, data
 
 
 @contextmanager
-def connect(directory, certificate, socket, *, server, peer_dns, timeout=10):
+def connect(directory, certificate, socket, *, server, peer_dns, timeout=10,
+            admission=None, group=None, security_clock=None):
     """Wrap an accepted/connected socket; certificate and peer_dns are local config."""
+    if admission is not None:
+        from .transport import AdmissionLink
+        require(group is not None, 'persistent connection requires an explicit local TLS group')
     api = tls.OpenSSL()
-    group = link_group(directory)
+    group = link_group(directory) if group is None else tls_group(group)
+    # The caller selects a dedicated listener/pool by policy. No retry with a different group.
+    if admission is not None:
+        require(admission().tls_group.casefold() == group.decode('ascii').casefold(),
+                'connection group differs from current policy')
     with ExitStack() as stack:
         with metrics.segment('tls.context'):
             ctx, _ = stack.enter_context(api.context(directory, certificate, server=server, group=group))
@@ -92,8 +101,13 @@ def connect(directory, certificate, socket, *, server, peer_dns, timeout=10):
         crypto = OpenSSL()
         local_cert = api.SSL_get_certificate(link.ssl)
         require(local_cert, 'local certificate')
-        yield Session(TimedLink(link), observation, crypto.export_public(api.X509_get0_pubkey(cert)),
-                      crypto.export_public(api.X509_get0_pubkey(local_cert)))
+        timed = TimedLink(link)
+        managed = (AdmissionLink(timed, observation, server=server, policy=admission,
+                                 connection_id=str(uuid4()), timeout=timeout,
+                                 **({'clock': security_clock} if security_clock is not None else {}))
+                   if admission is not None else timed)
+        yield Session(managed, observation, crypto.export_public(api.X509_get0_pubkey(cert)),
+                       crypto.export_public(api.X509_get0_pubkey(local_cert)))
 
 
 def configured_client_spki(directory, certificate):
