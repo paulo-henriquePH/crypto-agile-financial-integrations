@@ -1,0 +1,15 @@
+{
+  "schema": "cafi-bench-manifest/1",
+  "runId": "preparation-only",
+  "revision": "020fc8bbe1b3513dc37e6b6413a02886215d48c4",
+  "environment": {"host": "TO_BE_RECORDED", "os": "TO_BE_RECORDED", "runtime": "TO_BE_RECORDED", "cpu": "TO_BE_RECORDED", "images": {}, "libraries": {}},
+  "seed": 40706,
+  "scenario": {"kind": "equivalent", "protocol": "REST", "cell": "C1", "connection": "new", "operation": "BENCH_ECHO"},
+  "sampling": {"independentRuns": 30, "primitiveSamples": 10000, "tlsConnections": 1000, "flowCycles": 5000, "warmupPrimitiveIterations": 1000, "warmupPrimitiveSeconds": 10, "warmupTlsConnections": 200, "warmupFlowCycles": 500, "interleaveSeed": 40707},
+  "load": {"ratePerSecond": 10, "durationSeconds": 10, "clients": 1, "queueLimit": 32, "timeoutSeconds": 10, "drainSeconds": 20, "ramp": []},
+  "network": {"mode": "loopback", "rttMs": 0, "parameters": {}},
+  "security": {"binding": "jws", "profile": "ECDSA", "tlsGroup": "X25519", "tlsSuite": "TLS_AES_256_GCM_SHA384", "policyVersion": 1, "keyIds": ["synthetic-key-id"]},
+  "financialClock": "synthetic-clock-not-used-in-equivalent-operation",
+  "sources": {"metricsSchema": "cafi-s3-07-measures/1", "tcpInfoRequired": true, "pairTlsBytes": true},
+  "restarts": {"betweenRuns": true, "procedure": "Operator-defined isolated service restart and readiness check, before each independent run"}
+}

@@ -1,0 +1,52 @@
+{
+  "task": "S4-06",
+  "status": "preparation-only; no pilot or production measurement",
+  "baseRevision": "020fc8bbe1b3513dc37e6b6413a02886215d48c4",
+  "branch": "feature/s4-06-pilot",
+  "tree": "modified, uncommitted, isolated worktree",
+  "environment": {
+    "host": "Windows win32",
+    "python": "3.15.2",
+    "jsonschema": "4.25.1 installed in external temporary target",
+    "compose": "not used"
+  },
+  "checks": [
+    {
+      "command": "py -B -m unittest discover -s bench -p test_preparation.py -v (first coordinator attempt)",
+      "exit": 1,
+      "result": "5 errors: 3 from the first quiescence implementation mutating a set during iteration; 2 because jsonschema was absent from the default interpreter. Not counted as passed; fixed set handling and reran with external dependency."
+    },
+    {
+      "command": "PYTHONPATH=<external temporary jsonschema target> py -B -m unittest discover -s bench -p 'test_*.py' -v",
+      "exit": 0,
+      "result": "11 tests passed, 0 skips; includes drain=0 unresolved without waiting, quiescence gate between runs, missing/non-numeric body sizes on both ends, SOAP PQ blocked with protocol both"
+    },
+    {
+      "command": "PYTHONPATH=<external temporary jsonschema target> py -B -m bench bench/example-manifest.json",
+      "exit": 0,
+      "result": "manifest valid; no pilot run"
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0,
+      "result": "no whitespace errors; Windows LF/CRLF advisory only"
+    },
+    {
+      "command": "docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=32m --mount type=bind,source=<S4-06 worktree>,target=/work,readonly -w /work -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/work cafi-migration-peer:v2 python -B -m unittest bench.test_preparation -q",
+      "exit": 0,
+      "result": "11 tests, OK, zero skips observed; Linux amd64 container, CPython 3.13.11"
+    },
+    {
+      "command": "docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=32m --mount type=bind,source=<S4-06 worktree>,target=/work,readonly -w /work -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/work cafi-migration-peer:v2 python -B -m bench bench/example-manifest.json",
+      "exit": 0,
+      "result": "manifest valid; no pilot run"
+    }
+  ],
+  "notRun": [
+    "real REST/SOAP authenticated benchmark adapters or service integration",
+    "pilot S4-09 (depends on S4-08)",
+    "real restarts, warm-up, saturation, S3-07 sources under load, persistent TLS attribution",
+    "definitive statistics, Compose and integrated regression"
+  ],
+  "limits": "No performance claims; synthetic test fixtures are not experimental samples. Active worker threads cannot be forcibly stopped; real I/O drivers must enforce timeout. A later run in the same process is blocked until quiescence, but cross-process/host exclusion remains the operator's responsibility. TCP_INFO required in the example; S3-07 historical fixture lacks it under amd64 emulation and the gate rejects it unless explicitly configured as nonrequired. Persistently reused connections are rejected."
+}
