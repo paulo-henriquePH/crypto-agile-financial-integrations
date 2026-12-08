@@ -263,8 +263,10 @@ def validate_logical(p, payload, signatures, xml):
 
 
 class Boundary:
-    def __init__(self, direction, keys, *, clock=lambda: datetime.now(UTC)):
+    def __init__(self, direction, keys, *, clock=lambda: datetime.now(UTC),
+                 key_lookup=None):
         self.policy, self.keys, self.clock = direction, keys, clock
+        self.key_lookup = key_lookup
         require(direction.version == 1 and direction.tls_group in ('X25519', 'X25519MLKEM768'),
                 'unsupported static policy')
         self.crypto = OpenSSL()
@@ -284,8 +286,9 @@ class Boundary:
 
     def key(self, kid, tls_spki, now, signing, algorithm=ECDSA):
         d = self.policy
-        require(kid in d.key_ids and kid in self.keys, 'unauthorized key')
-        key = self.keys[kid]
+        current = self.key_lookup() if self.key_lookup is not None else self.keys
+        require(kid in d.key_ids and kid in current, 'unauthorized key')
+        key = current[kid]
         if signing:
             require((algorithm, kid) in d.signers, 'wrong emission key')
         require(key.sender == d.sender and key.algorithm == algorithm and key.usage == 'MESSAGE'
@@ -330,6 +333,16 @@ class Boundary:
         issued, expires = utc(p['issuedAt']), utc(p['expiresAt'])
         require(timedelta() < expires-issued <= timedelta(seconds=120)
                 and issued <= now + timedelta(seconds=5) and expires >= now - timedelta(seconds=5), 'validity')
+
+    def check_previous(self, decision, protected, *, admitted_at):
+        """Previous-version verification requires an earlier admission, never a new send."""
+        now = self.clock()
+        issued, expires = utc(protected['issuedAt']), utc(protected['expiresAt'])
+        require(protected['policyVersion'] in
+                {d.version for d in decision.accepted[1:]}, 'previous policy version')
+        require(decision.accepts_previous(issued_at=issued, expires_at=expires,
+                                          admitted_at=admitted_at, now=now),
+                'previous policy window/admission')
 
     def _context(self, p, payload, route, request, lookup, *, incoming):
         d = self.policy

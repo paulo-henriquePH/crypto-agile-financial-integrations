@@ -12,6 +12,7 @@ services:
       - platform_key:/credentials/platform
       - custodian_key:/credentials/custodian
       - administrator_key:/credentials/administrator
+      - control_operator_key:/credentials/control_operator
       - ./:/lab:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
@@ -27,3 +28,4 @@ volumes:
   platform_key:
   custodian_key:
   administrator_key:
+  control_operator_key:
