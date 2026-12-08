@@ -1,8 +1,10 @@
 """Outbox and projection transactions; never open a network connection here."""
 from datetime import datetime
 import json
+from hashlib import sha256
 from typing import NamedTuple
 from uuid import UUID, uuid4
+import rfc8785
 
 from psycopg.types.json import Jsonb
 
@@ -17,6 +19,8 @@ TERMINAL = frozenset(MODEL['terminalStates'])
 KIND = 'SUBMIT_INSTRUCTION'
 QUERY = 'QUERY_INSTRUCTION'
 KEY = "operation_id=%s AND recipient=%s AND message_type='SUBMIT_INSTRUCTION' AND instruction_version=1"
+QKEY = ("q.operation_id=%s AND q.recipient=%s AND q.message_type='SUBMIT_INSTRUCTION' "
+        "AND q.instruction_version=1")
 
 
 class HistoryGap(ValueError):
@@ -111,6 +115,130 @@ def begin(db, op, recipient, action, job):
     return attempt
 
 
+def record_absence(db, op, recipient, query_attempt, response_wire):
+    """Bind signed expiry to the byte-identical verified response receipt.
+
+    Call after receipt/finish in the *same transaction*. A response from another
+    query, or forged content paired with a known receipt ID, cannot authorize.
+    """
+    from c1.security import utc
+    require(type(response_wire) is bytes, 'absence wire')
+    digest = sha256(response_wire).digest()
+    p, payload = administrator_store.unpack_wire(response_wire, soap=False)
+    response_id = p.get('messageId')
+    row = db.execute("""SELECT a.request_id,a.response_id,a.outcome,m.result,m.digest
+        FROM custody_attempts a JOIN message_receipts m ON m.message_id=%s
+        WHERE a.id=%s AND a.operation_id=%s AND a.recipient=%s
+          AND a.action=%s FOR UPDATE OF a""",
+        (response_id, query_attempt, op, recipient, QUERY)).fetchone()
+    require(row is not None and row[0] is not None and str(row[1]) == response_id
+            and row[2] == 'NOT_FOUND' and row[4] == digest, 'absence not verified against receipt')
+    result = row[3]
+    require(result.get('kind') == 'CUSTODY_RESPONSE' and result.get('messageType') == 'ERROR'
+            and result.get('code') == 'NOT_FOUND' and str(result.get('status')) == '404'
+            and result.get('operationId') == str(op)
+            and result.get('requestMessageId') == str(row[0])
+            and p.get('messageId') == str(response_id)
+            and p.get('requestMessageId') == str(row[0])
+            and p.get('operationId') == str(op)
+            and p.get('messageType') == 'ERROR'
+             and p.get('senderId') == recipient and p.get('recipientId') == 'PLATFORM'
+            and payload.get('code') == 'NOT_FOUND'
+            and payload.get('retryable') is False
+            and payload.get('correlationId') == str(row[0]), 'absence correlation')
+    request_id = row[0]
+    expires = utc(p['expiresAt'])
+    current = db.execute(f"""SELECT q.absence_id,o.delivery_status
+        FROM outbox q JOIN operations o ON o.id=q.operation_id
+        WHERE {QKEY} FOR UPDATE OF q""", (op, recipient)).fetchone()
+    require(current is not None and current[1] == 'UNKNOWN'
+            and current[0] is None, 'absence not eligible')
+    require(db.execute('SELECT %s > clock_timestamp()', (expires,)).fetchone()[0],
+            'absence expired')
+    db.execute("""INSERT INTO delivery_absence_proofs
+        (response_id,link,query_attempt,request_id,operation_id,recipient,response_digest,signed_expires_at)
+        VALUES (%s,'custody',%s,%s,%s,%s,%s,%s)""",
+        (response_id, query_attempt, request_id, op, recipient, digest, expires))
+    db.execute(f'UPDATE outbox SET absence_id=%s,absence_expires_at=%s,'
+               f'next_attempt_at=clock_timestamp() WHERE {KEY}', (response_id, expires, op, recipient))
+
+
+def begin_versioned(db, op, recipient, action, *, integration_id, binding, policy_version):
+    """Reserve one attempt; UNKNOWN submission consumes one correlated absence.
+
+    Caller holds a transaction; network I/O and cryptographic verification stay
+    outside it. Row locks and unique authority_id arbitrate concurrent workers.
+    """
+    require(action in (KIND, QUERY) and integration_id and binding in ('v1', 'v2')
+            and type(policy_version) is int and policy_version > 0, 'attempt policy')
+    row = db.execute(f"""SELECT q.payload,q.attempts,q.absence_id,q.absence_expires_at,
+        o.delivery_status FROM outbox q JOIN operations o ON o.id=q.operation_id
+        WHERE {QKEY} FOR UPDATE OF q""", (op, recipient)).fetchone()
+    require(row is not None, 'missing delivery intent')
+    payload, count, proof, expires, status = row
+    require((action == QUERY and (status == 'UNKNOWN' or status == 'CONFIRMED' and count > 0))
+            or (action == KIND and (status == 'PENDING' and count == 0
+                                    or status == 'UNKNOWN' and proof is not None)),
+            'query required before resend')
+    if action == KIND and status == 'UNKNOWN':
+        valid = db.execute("""SELECT a.id FROM custody_attempts a
+            JOIN message_receipts m ON m.message_id=a.response_id
+            JOIN delivery_absence_proofs proof ON proof.response_id=m.message_id
+            WHERE a.operation_id=%s AND a.recipient=%s AND a.action=%s
+              AND a.outcome='NOT_FOUND' AND a.response_id=%s
+              AND proof.link='custody' AND proof.query_attempt=a.id
+              AND proof.request_id=a.request_id AND proof.operation_id=a.operation_id
+              AND proof.recipient=a.recipient AND proof.response_digest=m.digest
+              AND proof.signed_expires_at=%s
+              AND m.result->>'kind'='CUSTODY_RESPONSE'
+              AND m.result->>'requestMessageId'=a.request_id::text
+              AND m.result->>'operationId'=%s
+              AND m.result->>'code'='NOT_FOUND'
+              AND m.result->>'status'='404'
+              AND proof.signed_expires_at > clock_timestamp()""",
+            (op, recipient, QUERY, proof, expires, str(op))).fetchone()
+        require(valid is not None, 'absence expired or uncorrelated')
+    digest = sha256(rfc8785.dumps(payload)).digest()
+    attempt, = db.execute("""INSERT INTO custody_attempts
+        (operation_id,recipient,action,authority_id,integration_id,direction,binding,
+         policy_version,business_digest) VALUES (%s,%s,%s,%s,%s,'request',%s,%s,%s)
+         RETURNING id""", (op, recipient, action, proof if action == KIND else None,
+                            integration_id, binding, policy_version, digest)).fetchone()
+    # A new query supersedes earlier evidence; failure cannot restore it.
+    db.execute(f'UPDATE outbox SET absence_id=NULL,absence_expires_at=NULL WHERE {KEY}',
+               (op, recipient))
+    return attempt
+
+
+def prepare_versioned(db, op, recipient, attempt, request_id, wire, correlation_id=None):
+    """Pin original bytes/ID once. A retry must use a new messageId."""
+    require(type(wire) is bytes and wire and request_id, 'prepared request')
+    row = db.execute("""SELECT action,binding,policy_version,business_digest FROM custody_attempts
+        WHERE id=%s AND operation_id=%s AND recipient=%s AND request_id IS NULL
+          AND finished_at IS NULL FOR UPDATE""", (attempt, op, recipient)).fetchone()
+    require(row is not None, 'attempt already prepared or closed')
+    payload, = db.execute(f'SELECT payload FROM outbox WHERE {KEY}',
+                          (op, recipient)).fetchone()
+    require(sha256(rfc8785.dumps(payload)).digest() == row[3], 'business intent changed')
+    p, content = administrator_store.unpack_wire(wire, row[1], soap=False)
+    administrator_store.check_prepared(p, content, operation=op, recipient=recipient, action=row[0],
+                                       request_id=request_id, policy_version=row[2],
+                                       expected=payload if row[0] == KIND else {})
+    db.execute("""UPDATE custody_attempts SET request_id=%s,request_wire=%s,
+        prepared_envelope=CASE WHEN action=%s THEN %s ELSE NULL END,correlation_id=%s
+        WHERE id=%s""", (request_id, wire, KIND, wire, correlation_id, attempt))
+    if row[0] == KIND:
+        count, = db.execute(f'SELECT attempts FROM outbox WHERE {KEY} FOR UPDATE',
+                            (op, recipient)).fetchone()
+        if count == 0:
+            prior = latest(db, op)
+            require(prior['state'] == 'VALIDATED', 'first submission state')
+            append(db, op, prior, 'SENT')
+            db.execute('UPDATE operations SET updated_at=clock_timestamp() WHERE id=%s', (op,))
+        db.execute(f'UPDATE outbox SET prepared_envelope=%s,attempts=attempts+1 WHERE {KEY}',
+                   (wire, op, recipient))
+
+
 def check_intent(job, recipient):
     require(job.payload == dict(managerId=job.manager, boleta=job.boleta)
             and job.boleta['custodianId'] == recipient, 'invalid outbox intent')
@@ -140,13 +268,21 @@ def finish(db, attempt, outcome, *, code=None, response=None, delay=None):
                       (outcome, code, response, delay, attempt)).fetchone()[0]
 
 
-def fail(db, op, recipient, job, attempt, code, *, retry, delays, response, gap_through):
+def finish_verified(db, attempt, outcome, wire, binding, *, code=None, delay=None):
+    return administrator_store._finish_verified(db, 'custody_attempts', attempt, outcome,
+                                                wire, binding, code=code, delay=delay)
+
+
+def fail(db, op, recipient, job, attempt, code, *, retry, delays, response, gap_through,
+         verified=None):
     failures = job.failures + int(retry)
     delay = delays(failures) if retry else None
     delivery = ('BLOCKED' if not retry or failures == 5 else
                 'CONFIRMED' if job.delivery == 'CONFIRMED' else 'UNKNOWN')
-    finished = finish(db, attempt, 'BLOCKED' if delivery == 'BLOCKED' else 'RETRY',
-                      code=code, delay=delay, response=response)
+    outcome = 'BLOCKED' if delivery == 'BLOCKED' else 'RETRY'
+    finished = (finish_verified(db, attempt, outcome, *verified, code=code, delay=delay)
+                if verified is not None else
+                finish(db, attempt, outcome, code=code, delay=delay, response=response))
     db.execute(f"""UPDATE outbox SET recovery_failures=%s,
                 gap_through=GREATEST(gap_through,%s::bigint),
                 next_attempt_at=%s::timestamptz+%s*interval '1 second' WHERE {KEY}""",
