@@ -72,6 +72,55 @@ class ControlTest(unittest.TestCase):
                     acceptPreviousUntil=stamp(self.now + timedelta(seconds=150)),
                     clockSkewSeconds=5, maxMessageAgeSeconds=120)
 
+    def test_emission_rechecks_activation_and_directional_validity(self):
+        from c1.security import Boundary
+
+        def resolve():
+            return self.control.resolve('platform', 'request', 'GESTORA-ALFA')
+
+        initial = resolve()
+        old = Boundary(initial.emission, initial.keys, resolve=resolve)
+        old.require_current_emission()
+        candidate = dict(self.policy(2, 1, 'jws-es256'), clockSkewSeconds=0, maxMessageAgeSeconds=30)
+        self.control.prepare(candidate)
+        self.control.schedule('platform', 2)
+        self.now += timedelta(seconds=20)
+        with self.assertRaisesRegex(ValueError, 'emission policy changed'):
+            old.require_current_emission()
+        current = resolve()
+        new = Boundary(current.emission, current.keys)
+        p = dict(policyVersion=2, senderId='GESTORA-ALFA', recipientId='PLATFORM', environment='LAB',
+                 issuedAt=stamp(self.now), expiresAt=stamp(self.now + timedelta(seconds=30)))
+        new._direction_time(p, self.now)
+        with self.assertRaisesRegex(ValueError, 'validity'):
+            new._direction_time(dict(p, expiresAt=stamp(self.now+timedelta(seconds=31))), self.now)
+        with self.assertRaisesRegex(ValueError, 'validity'):
+            new._direction_time(dict(p, issuedAt=stamp(self.now+timedelta(milliseconds=1))), self.now)
+
+    def test_delayed_response_must_reference_admitted_or_current_version(self):
+        from time import monotonic
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from services.platform.messages import boundary
+
+        self.control.prepare(self.policy(2, 1, 'jws-es256'))
+        self.control.schedule('platform', 2)
+        admission = SimpleNamespace(policy_version=1, admitted_at=self.now, group='x25519',
+                                    deadline=monotonic() + 10)
+        self.now += timedelta(seconds=20)
+        decision = self.control.resolve('platform', 'response', 'PLATFORM')
+        def select(version):
+            wire = json.dumps(dict(protected=dict(policyVersion=version))).encode()
+            return boundary(True, admission=admission, received=wire).policy.version
+        with patch('c1.live_policy.enabled', return_value=True), patch('c1.live_policy.resolve', return_value=decision):
+            self.assertEqual(select(1), 1)
+            self.assertEqual(select(2), 2)
+            with self.assertRaisesRegex(ValueError, 'unaccepted response version'):
+                select(3)
+            admission.deadline = monotonic() - 1
+            with self.assertRaisesRegex(ValueError, 'admission timeout'):
+                select(1)
+
     def test_prepare_ack_schedule_recovery_and_window(self):
         candidate = self.policy(2, 1, 'jws-ml65')
         self.control.prepare(candidate)

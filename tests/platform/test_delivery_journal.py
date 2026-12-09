@@ -39,7 +39,7 @@ def wire(op, request, response, *, soap, expires, retryable=False, payload=None,
     if soap:
         policy = SimpleNamespace(sender=peer if action == 'ERROR' else 'PLATFORM',
                                    recipient='PLATFORM' if action == 'ERROR' else peer,
-                                  signing_key_id='synthetic', environment='test')
+                                  signing_key_id='synthetic', environment='test', version=1)
         raw = envelope(policy, action, str(op),
                        payload if payload is not None else dict(code='NOT_FOUND', message='NOT_FOUND',
                                                                  correlationId=str(request),

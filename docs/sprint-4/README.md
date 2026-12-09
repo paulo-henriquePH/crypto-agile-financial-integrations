@@ -1,11 +1,11 @@
 # Sprint 4 — índice
 
-**Estado: planejamento documental.** Implementação, gate sob carga, piloto e repetição ainda não executados. Consulte o [plano de desenvolvimento](../SPRINT-4.md), a [matriz de aceite](scope.md) e o [encerramento da Sprint 3](../sprint-3/README.md#encerramento-da-sprint-3) para a evidência de partida.
+**Em integração local.** A S4-07 já tem observações de PostgreSQL e TLS nos três enlaces. A matriz sob carga, o piloto e a repetição independente têm gates próprios. Consulte o [plano de desenvolvimento](../SPRINT-4.md), a [matriz de aceite](scope.md) e o [encerramento da Sprint 3](../sprint-3/README.md#encerramento-da-sprint-3) para a evidência de partida.
 
 | Tasks | Artefatos esperados para o encerramento | Estado |
 |---|---|---|
 | S4-01 | [Baseline, interfaces, donos, bordas e matriz](scope.md#ponto-de-partida-verificável--s4-01); [decisão de segurança](../adr/0002-formatos-migracao.md#ativação-operacional-e-resposta-em-troca-antiga--s4-01) e [SPEC §5](../../SPEC.md#migração-e-rotação) | Documentado nesta árvore, revisão funcional pendente |
-| S4-02–04, S4-07 | Política, conexões e recuperação integradas; verificações focadas com trilha sanitizada | Pendente |
+| S4-02–04, S4-07 | [Política, conexões e recuperação em PostgreSQL e TLS](evidence/s4-07-local.md) | S4-07 aprovada localmente |
 | S4-05, S4-08 | Runner nominal e contraprova; resultados T10/T11, matriz regressiva e conciliação de IDs/efeitos | Pendente |
 | S4-06, S4-09 | Scripts, manifesto versionado, parâmetros congelados e resumo do piloto com justificativas | Pendente |
 | S4-10 | Roteiro com comandos reais e evidência de repetição independente, sem edição manual do banco | Pendente |

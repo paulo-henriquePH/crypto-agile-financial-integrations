@@ -52,7 +52,7 @@ TLS_FIELDS = {
     'segmentsIn': 'TCP_INFO tcpi_segs_in: segmentos TCP recebidos, inclusive SYN/ACK',
     'segmentsOut': 'TCP_INFO tcpi_segs_out: segmentos TCP enviados, inclusive SYN/ACK',
     'tcpBytesReceived': 'TCP_INFO tcpi_bytes_received: bytes de carga TCP recebidos pelo kernel',
-    'tcpBytesAcked': 'TCP_INFO tcpi_bytes_acked: bytes de carga TCP confirmados pelo par',
+    'tcpBytesAcked': 'Variação de TCP_INFO tcpi_bytes_acked desde a conexão TCP estabelecida, antes do TLS',
     'tcpInfo': 'kernel quando TCP_INFO veio completo; unavailable (campos TCP null) em socketpair ou emulação '
                'que trunca a estrutura',
 }
@@ -148,7 +148,19 @@ def _tls():
     return _bindings
 
 
-def _snapshot(ssl, sock):
+def tcp_ack_baseline(sock):
+    import socket
+    if sock.family in (socket.AF_INET, socket.AF_INET6):
+        try:
+            raw = sock.getsockopt(socket.IPPROTO_TCP, socket.TCP_INFO, 256)
+            if len(raw) >= 144:
+                return struct.unpack_from('=Q', raw, 120)[0]
+        except (OSError, AttributeError):
+            pass
+    return None
+
+
+def _snapshot(ssl, sock, ack_baseline):
     """Counters read from the TLS terminator and the kernel socket, never from the peer."""
     import socket
     api = _tls()
@@ -163,31 +175,48 @@ def _snapshot(ssl, sock):
         if len(raw) >= 144:
             acked, received = struct.unpack_from('=QQ', raw, 120)
             segments_out, segments_in = struct.unpack_from('=II', raw, 136)
+            if ack_baseline is None or acked < ack_baseline:
+                raise ValueError('TCP acknowledgement baseline unavailable')
             counters.update(segmentsIn=segments_in, segmentsOut=segments_out,
-                            tcpBytesReceived=received, tcpBytesAcked=acked, tcpInfo='kernel')
+                            tcpBytesReceived=received, tcpBytesAcked=acked-ack_baseline, tcpInfo='kernel')
     return counters
 
 
-def _guarded(ssl, sock):
+def _guarded(ssl, sock, ack_baseline):
     """Measures never change the financial path: a failed read is kept visible and invalidates the run."""
     try:
-        return _snapshot(ssl, sock)
+        return _snapshot(ssl, sock, ack_baseline)
     except (OSError, RuntimeError, ValueError) as exc:
         return dict(dict.fromkeys(('bytesRead', 'bytesWritten', *TCP_FIELDS)), tcpInfo=f'error:{type(exc).__name__}')
 
 
-def open_link(ssl, sock, observation, *, server):
+def open_link(ssl, sock, observation, *, server, ack_baseline, persistent=False, reused=False):
     """Called once per connection right after the handshake; returns the owning record."""
     record = _current()
     import socket
-    record.link = (ssl, sock)
+    record.link = (ssl, sock, ack_baseline)
     inet = sock.family in (socket.AF_INET, socket.AF_INET6)
-    record.connection = dict(regime=REGIME, role='server' if server else 'client',
+    record.connection = dict(regime='persistent' if persistent else REGIME, role='server' if server else 'client',
                              localPort=sock.getsockname()[1] if inet else None,
                              peerPort=sock.getpeername()[1] if inet else None)
     record.observed = {k: observation[k] for k in ('protocol', 'group', 'ciphersuite', 'peerDnsSan')}
-    record.tls['handshake'] = _guarded(ssl, sock)
+    start = _guarded(ssl, sock, ack_baseline)
+    if not reused:
+        record.tls['handshake'] = start
+    if persistent:
+        record.tls['start'] = start
     return record
+
+
+def admission(value):
+    record = _current()
+    if record.connection is not None:
+        record.connection.update(connectionId=value.connection_id, admittedAt=value.admitted_at.isoformat(),
+                                 admittedPolicyVersion=value.policy_version, admittedGroup=value.group)
+
+
+def finish_exchange():
+    close_link(_current())
 
 
 def close_link(record):

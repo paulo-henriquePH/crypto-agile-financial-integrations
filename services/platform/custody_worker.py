@@ -13,7 +13,8 @@ import psycopg
 
 from c1 import metrics
 from c1.runtime import http, require
-from c1.security import utc
+from c1.security import EmissionPolicyChanged
+from c1.transport import AdmissionRefused
 from . import custody_store as store
 from . import reconciliation_store, response_receipts
 from .custody import Client, PreparationExpired
@@ -43,6 +44,10 @@ def log(operation, action, result, *, request=None, response=None, **fields):
 
 def failure(exc):
     check = str(exc)
+    if isinstance(exc, EmissionPolicyChanged):
+        return 'EMISSION_POLICY_CHANGED', True
+    if isinstance(exc, AdmissionRefused):
+        return 'ADMISSION_REFUSED', True
     if isinstance(exc, PreparationExpired):
         return 'PREPARATION_EXPIRED', True
     if isinstance(exc, TimeoutError):
@@ -75,7 +80,8 @@ class Worker:
 
     def record_failure(self, db, operation, job, attempt, code, retry, response=None, gap_through=None):
         delivery, delay = store.fail(db, operation, self.recipient, job, attempt, code,
-                                     retry=retry, delays=self.delay, response=response, gap_through=gap_through)
+                                     retry=retry, delays=self.delay, response=None, gap_through=gap_through,
+                                     verified=(response.wire, response.binding) if response else None)
         fields = dict(deliveryStatus=delivery, code=code, retryDelaySeconds=delay)
         if gap_through is not None:
             fields['gapThrough'] = gap_through
@@ -99,16 +105,17 @@ class Worker:
                 require(payload['code'] == 'NOT_FOUND' and payload['retryable'] is False, 'custodian error status')
                 if (job.delivery == 'UNKNOWN' and job.attempts > 0 and job.gap_through is None and
                         store.latest(db, operation)['state'] == 'SENT'):
-                    store.allow_submit(db, operation, self.recipient, response_id, utc(p['expiresAt']))
                     result, fields = 'NOT_FOUND', {}
                 else:
                     result, fields = 'FAILED', self.record_failure(
-                        db, operation, job, attempt, 'unexpected custody absence', False, response_id)
+                        db, operation, job, attempt, 'unexpected custody absence', False, response)
             else:
                 result, fields = 'FAILED', self.record_failure(
-                    db, operation, job, attempt, payload['code'], payload['retryable'], response_id)
+                    db, operation, job, attempt, payload['code'], payload['retryable'], response)
             if result != 'FAILED':
-                store.finish(db, attempt, result, response=response_id)
+                store.finish_verified(db, attempt, result, response.wire, response.binding)
+                if result == 'NOT_FOUND':
+                    store.record_absence(db, operation, self.recipient, attempt, response.wire)
         log(operation, action, result, attemptId=attempt, request=p['requestMessageId'],
             response=response_id, status=status, metrics=metrics.take(), **fields)
         return result != 'FAILED'
@@ -131,24 +138,30 @@ class Worker:
                 action = store.action_for(job)
                 if action is None:
                     return True
-                attempt = store.begin(db, operation, recipient, action, job)
+                self.client.refresh_request()
+                policy = self.client.out.policy
+                attempt = store.begin_versioned(db, operation, recipient, action, integration_id="custodian",
+                                                binding=policy.binding, policy_version=policy.version)
                 preflight_error = request = prepared = None
                 try:
                     store.check_intent(job, recipient)
                     if action == store.KIND:
                         prepared = self.client.prepare_submission(operation, job.payload)
                 except (*VALIDATION, OSError) as exc:
+                    if isinstance(exc, EmissionPolicyChanged) and job.delivery == 'PENDING':
+                        # No bytes or SENT event have committed. Roll back the reservation together.
+                        raise
                     code, _ = failure(exc)
-                    preflight_error = self.record_failure(db, operation, job, attempt, code, False)
+                    preflight_error = self.record_failure(db, operation, job, attempt, code,
+                                                          isinstance(exc, EmissionPolicyChanged))
                 if prepared is not None:
-                    store.submitted(db, operation, recipient, job, attempt, prepared)
                     request = prepared.context.message
+                    store.prepare_versioned(db, operation, recipient, attempt, request, prepared.wire, request)
         if preflight_error:
             log(operation, action, 'FAILED', attemptId=attempt, request=str(request) if request else None,
                 **preflight_error)
             return False
-        policy = self.client.out.policy
-        tags = dict(attemptId=attempt, participant=recipient, policyVersion=1,
+        tags = dict(attemptId=attempt, participant=recipient, policyVersion=policy.version,
                     keyId=policy.signers[0][1], keyIds=[kid for _, kid in policy.signers],
                     wireFormat=policy.wire, signatureProfile=policy.profile)
         try:
@@ -161,7 +174,7 @@ class Worker:
                     route, wire, ctx = self.client.prepare(session, operation, None, lambda _: scope)
                     request = ctx.message
                     with metrics.segment('persistence'), db.transaction():
-                        store.query_signed(db, attempt, request)
+                        store.prepare_versioned(db, operation, recipient, attempt, request, wire, request)
                     log(operation, action, 'QUERY', request=request, group=session.observation['group'],
                         protocol=session.observation['protocol'], ciphersuite=session.observation['ciphersuite'],
                         **tags)
@@ -181,6 +194,7 @@ class Worker:
     def cycle(self):
         try:
             with open_db() as db:
+                db.execute("SELECT apply_delivery_resumes('custodian')")
                 ready = store.ready(db, self.recipient)
         except psycopg.Error as exc:
             log(None, 'SCAN', 'FAILED', code=failure(exc)[0])

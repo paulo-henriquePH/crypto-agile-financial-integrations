@@ -1,0 +1,10 @@
+# Apply after provisioning endpoint-local readers and installing the initial policies.
+x-policy: &policy {CAFI_LIVE_POLICY: "1", CAFI_CONNECTION_REGIME: "${CAFI_CONNECTION_REGIME:-new}"}
+services:
+  manager: {environment: *policy}
+  platform: {environment: *policy}
+  worker: {environment: *policy}
+  custodian: {environment: *policy}
+  administrator-worker: {environment: *policy}
+  administrator: {environment: *policy}
+  reconciliation-worker: {environment: *policy}

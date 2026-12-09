@@ -84,6 +84,12 @@ class Direction:
     pq_key_id: str | None = None
     version: int = 1
     tls_group: str = 'X25519'
+    max_age_seconds: int = 120
+    skew_seconds: int = 5
+
+    @property
+    def binding(self):
+        return {'legacy': 'v1', 'jws': 'v2', 'wsse': 'v2'}[self.wire]
 
     @property
     def signers(self):
@@ -212,7 +218,10 @@ def fields(node):
             value = [dict(n.attrib) for n in child if isinstance(n.tag, str)]
         else:
             value = body.text(child)
-            if name in ('PolicyVersion', 'InstructionVersion'):
+            if name == 'PolicyVersion':
+                require(re.fullmatch(r'[1-9][0-9]*', value), 'policy version')
+                value = int(value)
+            elif name == 'InstructionVersion':
                 require(value == '1', 'C1 version')
                 value = 1
             elif name == 'Sequence':
@@ -223,7 +232,7 @@ def fields(node):
     return result
 
 
-def parse(wire, xml):
+def parse(wire, xml, policy_version=1):
     if xml:
         # The shared libxml2 validator (including its error log) is never used
         # concurrently. XMLParser and parsed trees remain local to each call.
@@ -239,11 +248,11 @@ def parse(wire, xml):
         require(fault == (p['messageType'] == 'ERROR'), 'SOAP Fault/type')
     else:
         p, payload = parsed.content['protected'], parsed.content['payload']
-    validate_logical(p, payload, parsed.signatures, xml)
+    validate_logical(p, payload, parsed.signatures, xml, policy_version)
     return parsed, p, payload
 
 
-def validate_logical(p, payload, signatures, xml):
+def validate_logical(p, payload, signatures, xml, policy_version=1):
     # Keep the exact digits for business and emission. The logical schema alone
     # sees an exact Decimal integer; constructing it from digits doesn't round.
     schema_payload = {**payload, 'sequence': Decimal(payload['sequence'])} if xml and 'sequence' in payload else payload
@@ -256,18 +265,25 @@ def validate_logical(p, payload, signatures, xml):
         setattr(_validators, key, validator)
     require(validator.is_valid(logical), 'envelope schema')
     require(type(p['instructionVersion']) is int and p['instructionVersion'] == 1
-            and type(p['policyVersion']) is int and p['policyVersion'] == 1, 'C1 version')
+            and type(p['policyVersion']) is int and p['policyVersion'] == policy_version, 'C1 version')
     for field in ('messageId', 'operationId', 'requestMessageId'):
         if field in p:
             require(str(UUID(p[field])) == p[field], 'canonical UUID')
 
 
+class EmissionPolicyChanged(ValueError):
+    """A prepared message no longer has its original local emission policy."""
+
+
 class Boundary:
     def __init__(self, direction, keys, *, clock=lambda: datetime.now(UTC),
-                 key_lookup=None):
+                 key_lookup=None, resolve=None, admission=None, key_directory=None, admitted_group=None):
         self.policy, self.keys, self.clock = direction, keys, clock
+        self.key_directory = key_directory
+        self.admitted_group = admitted_group
+        self.resolve, self.admission = resolve, admission
         self.key_lookup = key_lookup
-        require(direction.version == 1 and direction.tls_group in ('X25519', 'X25519MLKEM768'),
+        require(type(direction.version) is int and direction.version > 0 and direction.tls_group in ('X25519', 'X25519MLKEM768'),
                 'unsupported static policy')
         self.crypto = OpenSSL()
 
@@ -282,11 +298,17 @@ class Boundary:
             if not validate and not route.soap:
                 parsed = body.parse_json(wire)
                 return parsed, parsed.content['protected'], parsed.content['payload']
-            return parse(wire, route.soap)
+            return parse(wire, route.soap, self.policy.version)
+
+    def signing_path(self, kid, default):
+        return self.key_directory / (kid + '.pem') if self.key_directory is not None else default
 
     def key(self, kid, tls_spki, now, signing, algorithm=ECDSA):
         d = self.policy
-        current = self.key_lookup() if self.key_lookup is not None else self.keys
+        if signing and self.resolve:
+            current = self.require_current_emission().keys
+        else:
+            current = self.key_lookup() if self.key_lookup is not None else self.keys
         require(kid in d.key_ids and kid in current, 'unauthorized key')
         key = current[kid]
         if signing:
@@ -310,11 +332,16 @@ class Boundary:
         d = self.policy
         observation = session.observation
         require(observation['peerDnsSan'] == d.sender_dns and observation['verifyCode'] == 0
-                and observation['group'].upper() == d.tls_group.upper() and observation['protocol'] == 'TLSv1.3'
+                and observation['group'].upper() == (self.admitted_group or d.tls_group).upper() and observation['protocol'] == 'TLSv1.3'
                 and observation['ciphersuite'] == 'TLS_AES_256_GCM_SHA384', 'authenticated link')
         now = self.clock()
         require(parsed.profile == d.profile, 'unexpected profile')
         self._direction_time(p, now)
+        if self.resolve:
+            decision = self.resolve()
+            if decision.emission.version != d.version:
+                require(self.admission is not None, 'missing previous admission')
+                self.check_previous(decision, p, admitted_at=self.admission.admitted_at)
         self._verify(parsed, session, now)
 
     def _verify(self, parsed, session, now):
@@ -331,8 +358,8 @@ class Boundary:
         require((p['senderId'], p['recipientId'], p['environment']) ==
                 (d.sender, d.recipient, d.environment), 'direction')
         issued, expires = utc(p['issuedAt']), utc(p['expiresAt'])
-        require(timedelta() < expires-issued <= timedelta(seconds=120)
-                and issued <= now + timedelta(seconds=5) and expires >= now - timedelta(seconds=5), 'validity')
+        require(timedelta() < expires-issued <= timedelta(seconds=d.max_age_seconds)
+                and issued <= now + timedelta(seconds=d.skew_seconds) and expires >= now - timedelta(seconds=d.skew_seconds), 'validity')
 
     def check_previous(self, decision, protected, *, admitted_at):
         """Previous-version verification requires an earlier admission, never a new send."""
@@ -413,11 +440,20 @@ class Boundary:
         require(route == self.route('SUBMIT_INSTRUCTION', None), 'offline route')
         return self._sign(template, route, secret, local_spki)
 
+    def require_current_emission(self, session=None):
+        decision = self.resolve() if self.resolve else None
+        if decision is not None and decision.emission != self.policy:
+            raise EmissionPolicyChanged('emission policy changed')
+        if session is not None and getattr(session.link, 'connection_version', self.policy.version) != self.policy.version:
+            raise EmissionPolicyChanged('session policy differs from prepared message')
+        return decision
+
     def _sign(self, template, route, secret, local_spki, *, request=None, lookup=None):
+        self.require_current_emission()
         xml = route.soap
         metrics.policy('outbound', self.policy)
         with metrics.segment('message.template'):
-            parsed, p, payload = parse(template, xml)
+            parsed, p, payload = parse(template, xml, self.policy.version)
         now = self.clock()
         self._direction_time(p, now)
         try:
@@ -432,7 +468,7 @@ class Boundary:
     def _encode(self, parsed, xml, secret, local_spki, now):
         kid = parsed.signatures[0][1]
         key = self.key(kid, local_spki, now, True)
-        raw = private_sign(self.crypto, secret, key.spki, parsed.canonical)
+        raw = private_sign(self.crypto, self.signing_path(kid, secret), key.spki, parsed.canonical)
         metrics.mechanism('signed', ECDSA, kid, len(raw), len(key.spki))
         sig = base64.b64encode(raw).decode()
         with metrics.segment('message.serialize'):

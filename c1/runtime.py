@@ -9,7 +9,7 @@ import os
 import stat
 
 from spikes.tls import proof as tls
-from tests.contracts.signed_crypto import ECDSA, ML_DSA, OpenSSL, PTR, INT, TEXT
+from tests.contracts.signed_crypto import ECDSA, ML_DSA as ML_DSA, OpenSSL, PTR, INT, TEXT
 from . import metrics
 
 body = import_module('spikes.s2-02.envelopes')
@@ -33,6 +33,7 @@ class Session:
     observation: dict
     peer_spki: bytes
     local_spki: bytes
+    tcp_ack_baseline: int | None = None
 
 
 def tls_group(group):
@@ -77,26 +78,36 @@ class TimedLink:
 
 @contextmanager
 def connect(directory, certificate, socket, *, server, peer_dns, timeout=10,
-            admission=None, group=None, security_clock=None):
+            admission=None, group=None, security_clock=None, persistent=False):
     """Wrap an accepted/connected socket; certificate and peer_dns are local config."""
     if admission is not None:
-        from .transport import AdmissionLink
+        from .transport import AdmissionLink, AdmissionRefused
         require(group is not None, 'persistent connection requires an explicit local TLS group')
+    live_open = None
+    if admission is None and os.environ.get('CAFI_LIVE_POLICY', '0') != '0':
+        from .live_policy import enabled, transport_policy
+        from .transport import AdmissionLink, AdmissionRefused
+        require(enabled(), 'live policy disabled')
+        integration = certificate if server else peer_dns.removesuffix('.cafi.test')
+        admission = lambda: transport_policy(directory, integration)
+        live_open = admission()
+        group = live_open.tls_group
     api = tls.OpenSSL()
     group = link_group(directory) if group is None else tls_group(group)
     # The caller selects a dedicated listener/pool by policy. No retry with a different group.
     if admission is not None:
-        require(admission().tls_group.casefold() == group.decode('ascii').casefold(),
-                'connection group differs from current policy')
+        if admission().tls_group.casefold() != group.decode('ascii').casefold():
+            raise AdmissionRefused('connection group differs from current policy')
     with ExitStack() as stack:
         with metrics.segment('tls.context'):
             ctx, _ = stack.enter_context(api.context(directory, certificate, server=server, group=group))
+        ack_baseline = metrics.tcp_ack_baseline(socket)
         with metrics.segment('tls.handshake'):
             link, observation = stack.enter_context(http.channel(
                 api, ctx, socket, server=server, group=group, peer=peer_dns, limit=body.MAX_BYTES,
                 timeout=timeout))
         # Registered after the channel: runs before SSL_free on exit.
-        stack.callback(metrics.close_link, metrics.open_link(link.ssl, socket, observation, server=server))
+        stack.callback(metrics.close_link, metrics.open_link(link.ssl, socket, observation, server=server, ack_baseline=ack_baseline, persistent=persistent))
         cert = api.SSL_get0_peer_certificate(link.ssl)
         crypto = OpenSSL()
         local_cert = api.SSL_get_certificate(link.ssl)
@@ -106,8 +117,10 @@ def connect(directory, certificate, socket, *, server, peer_dns, timeout=10,
                                  connection_id=str(uuid4()), timeout=timeout,
                                  **({'clock': security_clock} if security_clock is not None else {}))
                    if admission is not None else timed)
+        if live_open is not None and managed.connection_version != live_open.version:
+            raise AdmissionRefused('activation during handshake')
         yield Session(managed, observation, crypto.export_public(api.X509_get0_pubkey(cert)),
-                       crypto.export_public(api.X509_get0_pubkey(local_cert)))
+                       crypto.export_public(api.X509_get0_pubkey(local_cert)), ack_baseline)
 
 
 def configured_client_spki(directory, certificate):

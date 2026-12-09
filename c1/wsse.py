@@ -27,7 +27,7 @@ def strip_namespace(name):
     return name[1:-1]
 
 
-def _read(wire):
+def read_envelope(wire):
     body.xml_preflight(wire)
     return etree.fromstring(wire, etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
 
@@ -102,7 +102,7 @@ def _content_schema():
 
 
 def decode(wire, kid):
-    root = _read(wire)
+    root = read_envelope(wire)
     header, target = shape(root, S + 'Envelope', (S + 'Header', S + 'Body'))
     # Only this specific Body can be a signature target; no wildcard resolver.
     for node in root.iter():

@@ -109,7 +109,7 @@ def check_prepared(p, payload, *, operation, recipient, action, request_id,
 
 
 def wire_binding(policy):
-    return {'legacy': 'v1', 'jws': 'v2', 'wsse': 'v2'}[policy.wire]
+    return policy.binding
 
 
 def business(manager, boleta, fact):
@@ -164,7 +164,9 @@ def ready(db, recipient):
 
 def lock(db, operation, recipient):
     row = db.execute("""SELECT q.payload,q.administrator_status,q.next_attempt_at<=now(),q.recovery_failures,
-        q.absence_id,CASE WHEN q.absence_expires_at>clock_timestamp() THEN q.absence_expires_at END,
+        q.absence_id,CASE WHEN q.absence_expires_at>clock_timestamp() AND EXISTS
+        (SELECT FROM delivery_absence_proofs p WHERE p.response_id=q.absence_id AND p.link='administrator')
+        THEN q.absence_expires_at END,
         o.manager_id,o.boleta,(SELECT event FROM custody_facts WHERE operation_id=o.id ORDER BY sequence DESC LIMIT 1)
         FROM outbox q JOIN operations o ON o.id=q.operation_id
         WHERE q.operation_id=%s AND q.recipient=%s AND q.message_type=%s AND q.instruction_version=1

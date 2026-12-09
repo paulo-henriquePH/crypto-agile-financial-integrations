@@ -68,7 +68,9 @@ def ready(db, recipient):
 def lock(db, op, recipient):
     row = db.execute("""
         SELECT q.payload,q.attempts,q.next_attempt_at<=now(),q.poll_after<=now(),q.recovery_failures,q.gap_through,
-               q.absence_id,q.absence_expires_at>clock_timestamp(),q.absence_expires_at,
+               q.absence_id,q.absence_expires_at>clock_timestamp() AND EXISTS
+               (SELECT FROM delivery_absence_proofs p WHERE p.response_id=q.absence_id AND p.link='custody'),
+               q.absence_expires_at,
                o.manager_id,o.boleta,o.delivery_status
         FROM outbox q JOIN operations o ON o.id=q.operation_id
         WHERE q.operation_id=%s AND q.recipient=%s AND q.message_type=%s
@@ -205,7 +207,7 @@ def begin_versioned(db, op, recipient, action, *, integration_id, binding, polic
          RETURNING id""", (op, recipient, action, proof if action == KIND else None,
                             integration_id, binding, policy_version, digest)).fetchone()
     # A new query supersedes earlier evidence; failure cannot restore it.
-    db.execute(f'UPDATE outbox SET absence_id=NULL,absence_expires_at=NULL WHERE {KEY}',
+    db.execute(f'UPDATE outbox SET poll_after=NULL,absence_id=NULL,absence_expires_at=NULL WHERE {KEY}',
                (op, recipient))
     return attempt
 

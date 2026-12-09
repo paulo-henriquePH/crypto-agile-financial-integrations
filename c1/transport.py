@@ -44,6 +44,7 @@ class AdmissionLink:
                                                       'sessionResumable'))
                 and observation['earlyDataStatus'] == 'SSL_EARLY_DATA_NOT_SENT',
                 'persistent TLS controls')
+        self.last_admission = None
         self.active = None
         self.poisoned = False
         # The original policy is the identity of this connection, not a claim
@@ -95,6 +96,9 @@ class AdmissionLink:
             raise AdmissionRefused('connection policy no longer current')
         self.active = Admission(self.connection_id, now, decision.version, self.group,
                                 monotonic() + self.timeout)
+        self.last_admission = self.active
+        from . import metrics
+        metrics.admission(self.active)
         return self.active.deadline
 
     def send(self, headers, data, **kwargs):
@@ -159,9 +163,10 @@ class PolicyConnections:
     source of policy truth. Context/SSL ownership remains with the caller.
     """
 
-    def __init__(self, resolve, *, interval=0.05, clock=lambda: datetime.now(timezone.utc)):
+    def __init__(self, resolve, *, interval=0.05, clock=lambda: datetime.now(timezone.utc), close_idle=None):
         require(interval > 0, 'positive drain interval')
         self.resolve, self.clock, self.interval = resolve, clock, interval
+        self.close_idle = close_idle
         self._condition = Condition()
         self._wake = Event()
         self._stopped = False
@@ -179,11 +184,10 @@ class PolicyConnections:
     def register(self, session, integration_id, direction, peer, *, idle=False):
         key = self.key(integration_id, direction, peer)
         link = session.link
-        require(isinstance(link, AdmissionLink) and
-                link.connection_version == key.version and
-                link.group.casefold() == key.group and
-                session.observation['peerDnsSan'] == peer,
-                'session policy/identity mismatch')
+        require(isinstance(link, AdmissionLink) and session.observation['peerDnsSan'] == peer,
+                'session identity mismatch')
+        if link.connection_version != key.version or link.group.casefold() != key.group:
+            raise AdmissionRefused('session policy changed before registration')
         with self._condition:
             require(not self._stopped and link.connection_id not in self._sessions,
                     'session owner stopped or duplicate')
@@ -212,14 +216,22 @@ class PolicyConnections:
                     return session
         return None
 
+    def discard(self, session):
+        with self._condition:
+            self._sessions.pop(session.link.connection_id, None)
+            self._condition.notify_all()
+
     def release(self, session):
         identifier = session.link.connection_id
         with self._condition:
+            if identifier not in self._sessions and session.link.poisoned:
+                return False
             key, owned, busy = self._sessions[identifier]
             require(owned is session and busy and session.link.active is None,
                     'cannot release an active or foreign session')
             self._sessions[identifier] = (key, session, False)
         self._wake.set()
+        return True
 
     def changed(self):
         self._wake.set()
@@ -247,6 +259,8 @@ class PolicyConnections:
                 if closed or session.link.poisoned and session.link.active is None:
                     session.link.retire()
                     del self._sessions[identifier]
+                    if not busy and self.close_idle:
+                        self.close_idle(session)
                     self._condition.notify_all()
             for key, sock in tuple(self._listeners.items()):
                 try:
@@ -268,8 +282,10 @@ class PolicyConnections:
     def close(self):
         with self._condition:
             self._stopped = True
-            for _, session, _ in self._sessions.values():
+            for _, session, busy in self._sessions.values():
                 session.link.retire()
+                if not busy and self.close_idle:
+                    self.close_idle(session)
             self._sessions.clear()
             for sock in self._listeners.values():
                 sock.close()
@@ -294,6 +310,7 @@ def receive_request(session, boundary, *, lookup=None):
 
 def send_request(session, boundary, route, template, secret, *, lookup=None):
     wire, ctx = boundary.sign(template, route, secret, session, lookup=lookup)
+    boundary.require_current_emission(session)
     session.link.send(request_headers(route, session, wire), wire)
     return ctx
 
@@ -306,6 +323,9 @@ def receive_response(session, boundary, route, request):
 def receive_response_wire(session, boundary, route, request):
     """Return original bytes only after all response checks have passed."""
     head, wire = session.link.receive(h11.Response)
+    if callable(boundary):
+        boundary = boundary(getattr(session.link, 'last_admission', None), wire)
+        route = boundary.route(request.action, request.operation)
     media = SOAP if route.soap else JWS if boundary.policy.wire == 'jws' else JSON
     require([v for k, v in head.headers if k == b'content-type'] == [media.encode()], 'response media')
     content, _ = boundary.receive(wire, route, session, request=request)
@@ -338,11 +358,12 @@ def response_metadata(request, p, payload, media, status):
 
 def send_response(session, boundary, route, request, template, secret, status):
     media = SOAP if route.soap else JWS if boundary.policy.wire == 'jws' else JSON
-    _, p, payload = parse(template, media == SOAP)
+    _, p, payload = parse(template, media == SOAP, boundary.policy.version)
     location = response_metadata(request, p, payload, media, status)
     wire, _ = boundary.sign(template, route, secret, session, request=request)
     headers = [('Content-Type', media), ('Content-Length', str(len(wire)))]
     if location:
         headers.append(('Location', location))
+    boundary.require_current_emission()
     session.link.send(h11.Response(status_code=status, headers=headers), wire)
     return wire

@@ -46,7 +46,7 @@ Fonte dos bytes e pacotes do handshake, decidida na S3-07: contadores do **próp
 | `segmentsIn` | `TCP_INFO.tcpi_segs_in`: segmentos TCP recebidos, inclusive SYN/ACK. |
 | `segmentsOut` | `TCP_INFO.tcpi_segs_out`: segmentos TCP enviados, inclusive SYN/ACK. |
 | `tcpBytesReceived` | `TCP_INFO.tcpi_bytes_received`: carga TCP recebida pelo kernel (≥ `bytesRead`). |
-| `tcpBytesAcked` | `TCP_INFO.tcpi_bytes_acked`: carga TCP confirmada pelo par (≤ `bytesWritten`). |
+| `tcpBytesAcked` | `TCP_INFO.tcpi_bytes_acked`: carga TCP confirmada pelo par (≤ `bytesWritten`). Desde S4-07, o coletor subtrai a leitura da mesma conexão TCP estabelecida antes da primeira escrita TLS. |
 | `tcpInfo` | `kernel` quando `TCP_INFO` veio completo; `unavailable` quando não há estado TCP ou a estrutura veio truncada. |
 
 “Pacotes” são segmentos TCP vistos pelo kernel do contêiner, não quadros capturados em rede. Em `socketpair()` (testes unitários) e sob emulação amd64 em modo usuário (Docker Desktop em Apple Silicon, que devolve `TCP_INFO` com 4 bytes), os quatro campos TCP ficam `null` e `tcpInfo` é `unavailable`: a ausência é registrada, nunca estimada. Os bytes TLS (`bytesRead`/`bytesWritten`) continuam medidos nas duas pontas. Uma execução que misture registros com e sem `TCP_INFO` é inválida; quando os segmentos estão indisponíveis, o relatório declara o limite.

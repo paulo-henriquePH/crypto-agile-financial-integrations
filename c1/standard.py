@@ -22,10 +22,10 @@ class StandardBoundary(Boundary):
             if route.soap:
                 parsed, p, payload = wsse.decode(wire, d.signing_key_id)
             else:
-                parsed = jws.decode(wire, d.profile, d.signers)
+                parsed = jws.decode(wire, d.profile, d.signers, d.version)
                 p, payload = parsed.content['protected'], parsed.content['payload']
             if validate or route.soap:
-                validate_logical(p, payload, parsed.signatures, route.soap)
+                validate_logical(p, payload, parsed.signatures, route.soap, d.version)
         return parsed, p, payload
 
     def _verify(self, parsed, session, now):
@@ -41,7 +41,7 @@ class StandardBoundary(Boundary):
         def sign(alg, kid, data):
             key = self.key(kid, local_spki, now, True, alg)
             path = Path(secret).with_name('message-ml65.pem') if alg == ML_DSA else secret
-            sig = private_sign(self.crypto, path, key.spki, data, alg)
+            sig = private_sign(self.crypto, self.signing_path(kid, path), key.spki, data, alg)
             raw = ecdsa_wire.to_raw(self.crypto, sig) if alg == ECDSA else sig
             metrics.mechanism('signed', alg, kid, len(raw), len(key.spki))
             return raw

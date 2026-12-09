@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 
 from .policy import LINKS, PARTICIPANTS, wire_policy
 from .runtime import ECDSA, ML_DSA, require
-from .security import Direction, Key, registry, utc
+from .security import Direction, registry, utc
 
 
 def stamp(value):
@@ -261,41 +261,8 @@ class Control:
                               (step, link, current[0]))
                     self._audit('advance', link, current[0], 'OK', step)
                 self.db.commit()
-        doc = json.loads(current[1])
-        require(identity == doc['directions'][direction]['senderId'], 'authenticated integration identity')
-        keys = self._keys()
-        def build(item):
-            d = item['directions'][direction]
-            wire, profile = wire_policy(link, d['wireProfile'])
-            sender_role = LINKS[link][0] if direction == 'request' else link
-            recipient_role = link if direction == 'request' else LINKS[link][0]
-            return Direction(d['senderId'], d['recipientId'], sender_role + '.cafi.test',
-                             recipient_role + '.cafi.test', 'LAB', frozenset(d['trustedKeyIds']),
-                             d['signingKeyIds'][0], frozenset(LINKS[link][1:]),
-                             frozenset(map(tuple, d['scopes'])), wire, profile,
-                             d['signingKeyIds'][-1] if profile in ('ML_DSA', 'DUAL') else None,
-                             item['version'], d['tlsGroup'])
-        emission = build(doc)
-        # A revoked emission key blocks traffic, rather than falling back.
-        require(all(keys[kid].state == 'ACTIVE' for kid in doc['directions'][direction]['signingKeyIds']),
-                'revoked emission key')
-        previous = ()
-        a = u = None
-        if current != rows[0]:
-            a, u = utc(doc['activateAt']), utc(doc['acceptPreviousUntil'])
-            old = next((json.loads(r[1]) for r in rows if r[0] == doc['previousVersion']), None)
-            require(old is not None, 'missing predecessor')
-            if target != 'PREVIOUS_CLOSED' and now < u:
-                previous = (build(old),)
-                from dataclasses import replace
-                # Retired signing keys are verification-only in this snapshot.
-                retired = set(old['directions'][direction]['signingKeyIds']) - set(
-                    doc['directions'][direction]['signingKeyIds'])
-                keys = {kid: replace(key, state='VERIFY_ONLY') if kid in retired
-                        and key.state == 'ACTIVE' else key for kid, key in keys.items()}
         state = target if current != rows[0] else current[2]
-        return Decision(emission, (emission,) + previous, keys, state, a, u,
-                        doc['clockSkewSeconds'], doc['maxMessageAgeSeconds'])
+        return decision_from_rows(link, direction, identity, now, rows, current, state, self._keys())
 
     def resume(self, link, attempt_id, resume_adapter=None):
         """Queue an audited operator request, not a financial state transition."""
@@ -310,3 +277,39 @@ class Control:
                           '(integration_id, attempt_id, actor, requested_at) VALUES (?,?,?,?)',
                           (link, attempt_id, self.actor, stamp(self.clock())))
         return self._run('resume', link, None, action, attempt_id)
+
+
+def decision_from_rows(link, direction, identity, now, rows, current, state, keys):
+    doc = json.loads(current[1])
+    require(identity == doc['directions'][direction]['senderId'], 'authenticated integration identity')
+    def build(item):
+        d = item['directions'][direction]
+        wire, profile = wire_policy(link, d['wireProfile'])
+        sender_role = LINKS[link][0] if direction == 'request' else link
+        recipient_role = link if direction == 'request' else LINKS[link][0]
+        return Direction(d['senderId'], d['recipientId'], sender_role + '.cafi.test',
+                         recipient_role + '.cafi.test', 'LAB', frozenset(d['trustedKeyIds']),
+                         d['signingKeyIds'][0], frozenset(LINKS[link][1:]),
+                         frozenset(map(tuple, d['scopes'])), wire, profile,
+                         d['signingKeyIds'][-1] if profile in ('ML_DSA', 'DUAL') else None,
+                         item['version'], d['tlsGroup'], item['maxMessageAgeSeconds'], item['clockSkewSeconds'])
+    emission = build(doc)
+    # A revoked emission key blocks traffic, rather than falling back.
+    require(all(keys[kid].state == 'ACTIVE' for kid in doc['directions'][direction]['signingKeyIds']),
+            'revoked emission key')
+    previous = ()
+    a = u = None
+    if current[0] != 1:
+        a, u = utc(doc['activateAt']), utc(doc['acceptPreviousUntil'])
+        old = next((json.loads(r[1]) for r in rows if r[0] == doc['previousVersion']), None)
+        require(old is not None, 'missing predecessor')
+        if state != 'PREVIOUS_CLOSED' and now < u:
+            previous = (build(old),)
+            from dataclasses import replace
+            # Retired signing keys are verification-only in this snapshot.
+            retired = set(old['directions'][direction]['signingKeyIds']) - set(
+                doc['directions'][direction]['signingKeyIds'])
+            keys = {kid: replace(key, state='VERIFY_ONLY') if kid in retired
+                    and key.state == 'ACTIVE' else key for kid, key in keys.items()}
+    return Decision(emission, (emission,) + previous, keys, state, a, u,
+                    doc['clockSkewSeconds'], doc['maxMessageAgeSeconds'])
