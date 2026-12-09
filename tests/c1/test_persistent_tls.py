@@ -1,6 +1,6 @@
 """S4-03: authenticated, reused h11 connection with bilateral admission."""
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import replace
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -10,6 +10,8 @@ import ctypes
 import socket
 from time import monotonic, sleep
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import h11
 
@@ -39,6 +41,60 @@ class Clock:
 
 
 class PersistentTLS(unittest.TestCase):
+    def test_reused_request_gets_its_admission_deadline_after_idle(self):
+        from c1.runtime import http
+        api, ssl = Mock(), object()
+        channel = http.Channel(api, ssl, None, monotonic() + 10, h11.SERVER, 512)
+        sender = h11.Connection(h11.CLIENT)
+        head = h11.Request(method='GET', target='/', headers=[('host', 'fixture'), ('content-length', '0')])
+        def queue_request():
+            channel.http.receive_data(sender.send(head) + sender.send(h11.EndOfMessage()))
+        queue_request()
+        channel.receive(h11.Request)
+        data = channel.http.send(h11.Response(status_code=200, headers=[('content-length', '0')]))
+        sender.receive_data(data + channel.http.send(h11.EndOfMessage()))
+        sender.next_event()
+        sender.next_event()
+        sender.start_next_cycle()
+        queue_request()
+        admitted = monotonic() + 10
+        channel.timeout = .01
+        channel.receive(h11.Request, on_headers=lambda _: admitted)
+        self.assertEqual(channel.deadline, admitted)
+
+    def test_checkout_replaces_expired_idle_session_before_writing(self):
+        from c1 import financial_transport as ft
+        owner, expired, fresh = Mock(), Mock(), Mock()
+        expired.link.last_admission.deadline = monotonic() - 1
+        owner.owner.checkout.return_value = expired
+        with (patch.object(ft, 'persistent', return_value=True), patch.object(ft, 'pool', return_value=owner),
+              patch.object(ft.socket, 'create_connection'), patch.object(ft, 'connect', return_value=nullcontext(fresh))):
+            with ft.client_session(Path('/unused'), 'manager', 'platform.cafi.test', 4, 10) as session:
+                self.assertIs(session, fresh)
+        expired.link.send.assert_not_called()
+        owner.owner.discard.assert_called_once_with(expired)
+        owner.close_context.assert_called_once_with(expired)
+
+    def test_failed_pooled_exchange_preserves_transport_error(self):
+        from c1 import financial_transport as ft
+        owner = ft.Pool(Path('/unused'))
+        self.addCleanup(owner.owner.close)
+        session = SimpleNamespace(link=SimpleNamespace(connection_id='test'))
+        failure = ConnectionResetError('response lost')
+        @contextmanager
+        def transport(*args, **kwargs):
+            yield session
+            self.fail('a failed exchange was closed as successful')
+        with (patch.object(ft, 'persistent', return_value=True),
+              patch.object(ft, 'pool', return_value=owner),
+              patch.object(owner.owner, 'register'), patch.object(owner.owner, 'checkout', return_value=None),
+              patch.object(ft.socket, 'create_connection'), patch.object(ft, 'connect', transport)):
+            with self.assertRaises(ConnectionResetError) as raised:
+                with ft.client_session(Path('/unused'), 'manager', 'platform.cafi.test', 4, 4):
+                    raise failure
+        self.assertIs(raised.exception, failure)
+        self.assertFalse(owner.contexts)
+
     def test_same_group_version_isolation_and_expired_drain(self):
         class FakeLink:
             def __init__(self):

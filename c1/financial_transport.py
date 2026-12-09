@@ -4,6 +4,7 @@ import atexit
 from contextlib import contextmanager, ExitStack
 import os
 import socket
+import sys
 from threading import Lock
 from time import monotonic
 
@@ -30,11 +31,11 @@ class Pool:
         )
         atexit.register(self.owner.close)
 
-    def close_context(self, session):
+    def close_context(self, session, error=(None, None, None)):
         with self.lock:
             context = self.contexts.pop(session.link.connection_id, None)
         if context:
-            context.close()
+            context.__exit__(*error)
 
     def keep(self, session, stack):
         with self.lock:
@@ -60,11 +61,17 @@ def next_measurement(session, *, server):
 
 
 @contextmanager
-def client_session(directory, role, peer, connect_timeout, timeout):
+def client_session(directory, role, peer, connect_timeout, timeout, *, fresh=False):
     reusable = persistent()
     link = peer.removesuffix('.cafi.test')
     sessions = pool(directory, link, False, timeout) if reusable else None
-    session = sessions.owner.checkout(link, 'request', peer) if reusable else None
+    session = sessions.owner.checkout(link, 'request', peer) if reusable and not fresh else None
+    if session is not None and (session.link.last_admission is None
+                                or session.link.last_admission.deadline <= monotonic()):
+        # A peer can already be timing out an idle read while this caller prepares its request.
+        sessions.owner.discard(session)
+        sessions.close_context(session)
+        session = None
     with ExitStack() as stack:
         if session is None:
             deadline = monotonic() + timeout
@@ -94,7 +101,7 @@ def client_session(directory, role, peer, connect_timeout, timeout):
             if reusable:
                 metrics.finish_exchange()
                 sessions.owner.discard(session)
-                sessions.close_context(session)
+                sessions.close_context(session, sys.exc_info())
             raise
         else:
             if reusable:

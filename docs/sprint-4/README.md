@@ -6,7 +6,7 @@
 |---|---|---|
 | S4-01 | [Baseline, interfaces, donos, bordas e matriz](scope.md#ponto-de-partida-verificável--s4-01); [decisão de segurança](../adr/0002-formatos-migracao.md#ativação-operacional-e-resposta-em-troca-antiga--s4-01) e [SPEC §5](../../SPEC.md#migração-e-rotação) | Documentado nesta árvore, revisão funcional pendente |
 | S4-02–04, S4-07 | [Política, conexões e recuperação em PostgreSQL e TLS](evidence/s4-07-local.md) | S4-07 aprovada localmente |
-| S4-05, S4-08 | Runner nominal e contraprova; resultados T10/T11, matriz regressiva e conciliação de IDs/efeitos | Pendente |
+| S4-05, S4-08 | [Matriz, contraprova, regressão C1 e conciliação de IDs/efeitos](evidence/s4-08-local.md) | S4-08 aprovada localmente. O replay das nove trilhas verificou 117 ordens conciliadas. As nove contraprovas detectaram a falta do grupo TLS. A regressão S3 passou nas oito células e sete suítes C1, com zero skips. |
 | S4-06, S4-09 | Scripts, manifesto versionado, parâmetros congelados e resumo do piloto com justificativas | Pendente |
 | S4-10 | Roteiro com comandos reais e evidência de repetição independente, sem edição manual do banco | Pendente |
 

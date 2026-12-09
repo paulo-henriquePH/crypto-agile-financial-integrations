@@ -1,4 +1,4 @@
-"""S4-05 preparatory schedule and trace oracle; no service integration or S4-08 gate."""
+"""Validate S4-05 focused fixtures or an independently collected S4-08 financial trace."""
 import argparse
 from collections import Counter, defaultdict
 import json
@@ -175,6 +175,9 @@ def main():
     check = sub.add_parser('reconcile')
     check.add_argument('--schedule', type=Path, required=True)
     check.add_argument('--trace', type=Path, required=True)
+    financial = sub.add_parser('financial', help='reconcile a complete S4-08 observation from a dedicated project')
+    financial.add_argument('--trace', type=Path, required=True)
+    financial.add_argument('--counterproof', action='store_true', help='remove a real TLS witness from a passing trace')
     pacing = sub.add_parser('emit', help='pace offered events to stdout; no network adapter')
     pacing.add_argument('--schedule', type=Path, required=True)
     pacing.add_argument('--max-lag-ms', type=int, required=True)
@@ -185,6 +188,10 @@ def main():
         elif args.command == 'emit':
             emit(json.loads(args.schedule.read_text(encoding='utf-8')), args.max_lag_ms)
             return 0
+        elif args.command == 'financial':
+            import financial_trace
+            trace = json.loads(args.trace.read_text(encoding='utf-8'))
+            result = financial_trace.counterproof(trace) if args.counterproof else financial_trace.reconcile(trace)
         else:
             result = reconcile(json.loads(args.schedule.read_text(encoding='utf-8')), read_trace(args.trace))
     except (OSError, ValueError, KeyError, TypeError) as exc:

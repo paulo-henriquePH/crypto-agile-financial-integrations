@@ -63,17 +63,28 @@ class Channel:
                 data = data[count.value:]
 
     def receive(self, header_type, *, on_headers=None, deadline=None):
-        # Require bounded, length-delimited bodies for both adapters.
+        # A reused server connection waits for the next request before its admission timeout begins.
+        idle_cycle = (header_type is h11.Request and self.http.our_state is h11.DONE
+                      and self.http.their_state is h11.DONE)
         if header_type is h11.Request:
             self.next_exchange()
         if deadline is not None:
             self.deadline = min(self.deadline, deadline)
         head, body, length = None, bytearray(), None
+        http_bytes = len(self.http.trailing_data[0])
         while True:
             event = self.http.next_event()
             if event is h11.NEED_DATA:
                 buf, count = c.create_string_buffer(8192), c.c_size_t()
-                self.io('read', self.api.SSL_read_ex, buf, len(buf), c.byref(count))
+                try:
+                    self.io('read', self.api.SSL_read_ex, buf, len(buf), c.byref(count))
+                except (TLSFailure, TimeoutError) as error:
+                    if header_type is h11.Response:
+                        error.response_read = dict(operation='SSL_read_ex', receivedHttpBytes=http_bytes,
+                            responseHeadersReceived=head is not None, pendingHttpBytes=len(self.http.trailing_data[0]),
+                            deadlineMonotonic=self.deadline, observedMonotonic=monotonic())
+                    raise
+                http_bytes += count.value
                 require(count.value > 0, 'empty TLS read')
                 self.http.receive_data(buf.raw[:count.value])
             elif isinstance(event, header_type) and head is None:
@@ -87,7 +98,10 @@ class Channel:
                 if on_headers is not None:
                     admission_deadline = on_headers(head)
                     if admission_deadline is not None:
-                        self.deadline = min(self.deadline, admission_deadline)
+                        if idle_cycle and deadline is None:
+                            self.deadline = admission_deadline
+                        else:
+                            self.deadline = min(self.deadline, admission_deadline)
             elif isinstance(event, h11.Data) and head is not None:
                 require(len(body) + len(event.data) <= length, 'inbound body length')
                 body.extend(event.data)

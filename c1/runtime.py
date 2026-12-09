@@ -83,6 +83,7 @@ def connect(directory, certificate, socket, *, server, peer_dns, timeout=10,
     if admission is not None:
         from .transport import AdmissionLink, AdmissionRefused
         require(group is not None, 'persistent connection requires an explicit local TLS group')
+    api = tls.OpenSSL()
     live_open = None
     if admission is None and os.environ.get('CAFI_LIVE_POLICY', '0') != '0':
         from .live_policy import enabled, transport_policy
@@ -92,12 +93,11 @@ def connect(directory, certificate, socket, *, server, peer_dns, timeout=10,
         admission = lambda: transport_policy(directory, integration)
         live_open = admission()
         group = live_open.tls_group
-    api = tls.OpenSSL()
     group = link_group(directory) if group is None else tls_group(group)
-    # The caller selects a dedicated listener/pool by policy. No retry with a different group.
-    if admission is not None:
-        if admission().tls_group.casefold() != group.decode('ascii').casefold():
-            raise AdmissionRefused('connection group differs from current policy')
+    # A pinned listener/pool must still match its current policy. A live selection already
+    # came from that policy; AdmissionLink checks the negotiated channel again after TLS.
+    if live_open is None and admission is not None and admission().tls_group.casefold() != group.decode('ascii').casefold():
+        raise AdmissionRefused('connection group differs from current policy')
     with ExitStack() as stack:
         with metrics.segment('tls.context'):
             ctx, _ = stack.enter_context(api.context(directory, certificate, server=server, group=group))

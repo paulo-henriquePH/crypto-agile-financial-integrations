@@ -1,0 +1,17 @@
+services:
+  manager:
+    command: [sleep, infinity]
+  runner:
+    entrypoint: [sleep, infinity]
+  platform:
+    command: [python, -m, tests.platform.matrix_peer, platform]
+  custodian:
+    command: [python, -m, tests.platform.matrix_peer, custodian]
+  administrator:
+    command: [python, -m, tests.platform.matrix_peer, administrator]
+  worker:
+    entrypoint: [python, -m, tests.platform.loaded_worker, custodian]
+  administrator-worker:
+    entrypoint: [python, -m, tests.platform.loaded_worker, administrator]
+  reconciliation-worker:
+    entrypoint: [python, -m, tests.platform.loaded_worker, reconciliation]

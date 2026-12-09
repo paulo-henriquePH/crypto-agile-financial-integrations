@@ -119,6 +119,10 @@ class AdmissionLink:
             caller_deadline = kwargs.pop('write_deadline', self.active.deadline)
             if caller_deadline is not None:
                 caller_deadline = min(caller_deadline, self.active.deadline)
+            observe = kwargs.pop('observe_write', None)
+            if observe is not None:
+                with observe():
+                    return self.link.send(headers, data, write_deadline=caller_deadline, **kwargs)
             return self.link.send(headers, data, write_deadline=caller_deadline, **kwargs)
         except BaseException:
             self.poisoned = True
@@ -308,10 +312,15 @@ def receive_request(session, boundary, *, lookup=None):
     return route, content, ctx
 
 
-def send_request(session, boundary, route, template, secret, *, lookup=None):
+def prepare_request(session, boundary, route, template, secret, *, lookup=None):
     wire, ctx = boundary.sign(template, route, secret, session, lookup=lookup)
     boundary.require_current_emission(session)
-    session.link.send(request_headers(route, session, wire), wire)
+    return ctx, request_headers(route, session, wire), wire
+
+
+def send_request(session, boundary, route, template, secret, *, lookup=None):
+    ctx, headers, wire = prepare_request(session, boundary, route, template, secret, lookup=lookup)
+    session.link.send(headers, wire)
     return ctx
 
 

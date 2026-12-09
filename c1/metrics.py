@@ -139,6 +139,7 @@ def _tls():
         ssl, crypto = c.CDLL(str(proof.LIBSSL)), c.CDLL(str(proof.LIBCRYPTO))
         found = {}
         for library, name, result in ((ssl, 'SSL_get_rbio', c.c_void_p), (ssl, 'SSL_get_wbio', c.c_void_p),
+                                      (ssl, 'SSL_pending', c.c_int), (ssl, 'SSL_has_pending', c.c_int),
                                       (crypto, 'BIO_number_read', c.c_uint64),
                                       (crypto, 'BIO_number_written', c.c_uint64)):
             function = getattr(library, name)

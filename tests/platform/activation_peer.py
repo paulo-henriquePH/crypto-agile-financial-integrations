@@ -1,11 +1,14 @@
 """Test-only barrier between the remote transaction commit and its HTTP response."""
 
 from datetime import UTC, datetime
+from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import sys
 from time import monotonic, sleep
 
+from c1 import metrics
 from c1.live_policy import resolve
 from c1.transport import AdmissionLink, send_response
 from services.platform.messages import CREDENTIAL
@@ -77,7 +80,10 @@ def main(role):
     def crossing(*args):
         result = transact(*args)
         request = result[0]
-        if request.action == command and Path('/tmp/return-after-activation').exists():
+        hold_error = request.action.startswith('QUERY_') and Path('/tmp/error-after-activation').exists()
+        if hold_error:
+            assert request.error_only == 'NOT_FOUND' and result[1][-1]['code'] == 'NOT_FOUND'
+        if hold_error or (request.action == command and Path('/tmp/return-after-activation').exists()):
             session = args[-1] if role == 'administrator' else args[2]
             admission = session.link.active
             committed = datetime.now(UTC)
@@ -92,7 +98,8 @@ def main(role):
                     print(
                         json.dumps(
                             dict(
-                                event='crossing-response',
+                                event='crossing-error' if hold_error else 'crossing-response',
+                                decisionBefore=committed.isoformat(),
                                 operationId=request.operation,
                                 requestMessageId=request.message,
                                 admittedAt=admission.admitted_at.isoformat(),
@@ -110,7 +117,17 @@ def main(role):
     serve.transact = crossing
 
     def reply(session, signer, route, request, template, secret, status):
-        if request.action != command or not Path('/tmp/drop-at-activation').exists():
+        if request.action.startswith('QUERY_') and Path('/tmp/error-after-activation').exists():
+            wire = send_response(session, signer, route, request, template, secret, status)
+            print(json.dumps(dict(event='sent-error', requestMessageId=request.message,
+                                  responseHash=sha256(wire).hexdigest())), flush=True)
+            return wire
+        marker = Path('/tmp/drop-at-activation')
+        try:
+            target = marker.read_text().strip()
+        except FileNotFoundError:
+            target = None
+        if request.action != command or target is None or (target and target != request.operation):
             return send_response(session, signer, route, request, template, secret, status)
         assert status == (202 if role == 'custodian' else 200)
         admission = session.link.active
@@ -132,6 +149,10 @@ def main(role):
                             activateAt=decision.activate_at.isoformat(),
                             admittedAt=admission.admitted_at.isoformat(),
                             connectionId=admission.connection_id,
+                            requestMetrics=dict(connection=metrics._current().connection,
+                                                observed=metrics._current().observed,
+                                                policy=dict(inbound=metrics._current().policy['inbound']),
+                                                mechanisms=dict(verified=metrics._current().mechanisms['verified'])),
                             group=admission.group,
                             protocol=session.observation['protocol'],
                         )
@@ -143,6 +164,15 @@ def main(role):
             sleep(0.05)
         raise RuntimeError('activation not observed within exchange')
 
+    if role in ('custodian', 'administrator') and os.getenv('CAFI_TEST_OBSERVE_COMMIT') == '1':
+        from tests.platform.interrupted_response import observe_transactions
+        def record_commit(tx):
+            m = metrics._current()
+            print(json.dumps(dict(event='authenticated-commit', service=role, **tx,
+                                  metrics=dict(connection=m.connection, observed=m.observed,
+                                               policy=dict(inbound=m.policy['inbound']),
+                                               mechanisms=dict(verified=m.mechanisms['verified'])))), flush=True)
+        observe_transactions(serve, role, after_commit=record_commit)
     serve.send_response = reply
     with serve.Server(('0.0.0.0', 8443), serve.Handler) as server:
         server.serve_forever()

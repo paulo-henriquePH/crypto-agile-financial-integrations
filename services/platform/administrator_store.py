@@ -365,5 +365,12 @@ def allow_register(db, operation, recipient, proof_id, expires):
 
 
 def confirm(db, operation, recipient):
-    db.execute(f"UPDATE outbox SET administrator_status='CONFIRMED',recovery_failures=0 WHERE {KEY}",
-               (operation, recipient))
+    row = db.execute(f"""UPDATE outbox SET administrator_status='CONFIRMED',recovery_failures=0
+        WHERE {KEY} AND administrator_status IN ('PENDING','UNKNOWN') RETURNING instruction_version""",
+        (operation, recipient)).fetchone()
+    if row:
+        # A new confirmation can wake a reader waiting on a signed absence once.
+        # Only the reader's next independent SOAP query can produce a conclusion.
+        db.execute("""UPDATE reconciliation_jobs SET next_attempt_at=least(next_attempt_at,clock_timestamp())
+            WHERE operation_id=%s AND instruction_version=%s AND work_status='PENDING'
+              AND failures=0 AND last_code='NOT_FOUND'""", (operation, row[0]))

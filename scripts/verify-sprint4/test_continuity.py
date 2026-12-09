@@ -5,6 +5,7 @@ from io import StringIO
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from continuity import emit, identifier, reconcile, schedule
 from fixtures import trace
@@ -79,7 +80,13 @@ class Continuity(unittest.TestCase):
     def test_open_loop_emitter_and_generator_miss(self):
         plan = schedule('paced', 3, 2, 3, 100)
         stream = StringIO()
-        with redirect_stdout(stream):
+        # The fixture's later events use virtual time, so pace its offers on the same clock.
+        now = 0
+        def advance(seconds):
+            nonlocal now
+            now += round(seconds * 1_000_000_000)
+        with redirect_stdout(stream), patch('continuity.monotonic_ns', side_effect=lambda: now), \
+                patch('continuity.sleep', side_effect=advance):
             emit(plan, 1000)
         rows = [json.loads(line) for line in stream.getvalue().splitlines()]
         self.assertEqual([r['dueMs'] for r in rows], [0, 2, 4])
