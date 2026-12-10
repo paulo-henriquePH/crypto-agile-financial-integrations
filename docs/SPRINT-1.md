@@ -16,27 +16,27 @@ As tasks seguem estritamente a ordem S1-01 → S1-19. Cada uma depende do commit
 
 ## Backlog de commits
 
-| Task | Resultado | Agente executor | Commit planejado |
-|---|---|---|---|
-| S1-01 | Baseline de requisitos e escopo | Arquitetura | `docs(sprint1): registra especificacao e escopo da sprint` |
-| S1-02 | Modelo de ameaças | Segurança | `docs(security): define ameacas e fronteiras de confianca` |
-| S1-03 | Ambiente reproduzível das provas | Criptografia | `build(spikes): prepara ambiente das provas criptograficas` |
-| S1-04 | Prova ECDSA P-256 | Criptografia | `feat(spikes): demonstra assinatura e verificacao ECDSA` |
-| S1-05 | Prova ML-DSA-65 | Criptografia | `feat(spikes): demonstra assinatura e verificacao ML-DSA` |
-| S1-06 | Prova TLS com X25519 | Criptografia | `feat(spikes): comprova negociacao TLS com X25519` |
-| S1-07 | Prova TLS com X25519MLKEM768 | Criptografia | `feat(spikes): comprova negociacao TLS hibrida` |
-| S1-08 | Decisão fundamentada da stack | Arquitetura | `docs(adr): registra stack validada e limitacoes de suporte` |
-| S1-09 | Modelo verificável da boleta | Domínio | `feat(contracts): define schema e regras da boleta` |
-| S1-10 | Transições e eventos | Domínio | `feat(contracts): especifica estados e eventos da operacao` |
-| S1-11 | Envelope e conteúdo assinado | Segurança | `feat(contracts): define envelope e perfis de assinatura` |
-| S1-12 | Canonicalização JSON | Criptografia | `test(contracts): adiciona vetores de canonicalizacao JSON` |
-| S1-13 | Canonicalização XML | Criptografia | `test(contracts): adiciona vetores de canonicalizacao XML` |
-| S1-14 | Contrato REST da plataforma | Contratos | `feat(api): especifica contrato REST da plataforma` |
-| S1-15 | Contrato REST do custodiante | Contratos | `feat(api): especifica contrato REST do custodiante` |
-| S1-16 | Contrato SOAP do administrador | Contratos | `feat(api): especifica contrato SOAP do administrador` |
-| S1-17 | Vetores assinados dos contratos | Criptografia | `test(crypto): adiciona vetores assinados JSON e XML` |
-| S1-18 | Verificação integrada reproduzível | Validação | `test(sprint1): integra verificacao dos contratos e provas` |
-| S1-19 | Relatório e congelamento dos contratos | Arquitetura | `docs(sprint1): consolida evidencias e contratos da entrega` |
+| Task | Resultado | Commit planejado |
+|---|---|---|
+| S1-01 | Baseline de requisitos e escopo | `docs(sprint1): registra especificacao e escopo da sprint` |
+| S1-02 | Modelo de ameaças | `docs(security): define ameacas e fronteiras de confianca` |
+| S1-03 | Ambiente reproduzível das provas | `build(spikes): prepara ambiente das provas criptograficas` |
+| S1-04 | Prova ECDSA P-256 | `feat(spikes): demonstra assinatura e verificacao ECDSA` |
+| S1-05 | Prova ML-DSA-65 | `feat(spikes): demonstra assinatura e verificacao ML-DSA` |
+| S1-06 | Prova TLS com X25519 | `feat(spikes): comprova negociacao TLS com X25519` |
+| S1-07 | Prova TLS com X25519MLKEM768 | `feat(spikes): comprova negociacao TLS hibrida` |
+| S1-08 | Decisão fundamentada da stack | `docs(adr): registra stack validada e limitacoes de suporte` |
+| S1-09 | Modelo verificável da boleta | `feat(contracts): define schema e regras da boleta` |
+| S1-10 | Transições e eventos | `feat(contracts): especifica estados e eventos da operacao` |
+| S1-11 | Envelope e conteúdo assinado | `feat(contracts): define envelope e perfis de assinatura` |
+| S1-12 | Canonicalização JSON | `test(contracts): adiciona vetores de canonicalizacao JSON` |
+| S1-13 | Canonicalização XML | `test(contracts): adiciona vetores de canonicalizacao XML` |
+| S1-14 | Contrato REST da plataforma | `feat(api): especifica contrato REST da plataforma` |
+| S1-15 | Contrato REST do custodiante | `feat(api): especifica contrato REST do custodiante` |
+| S1-16 | Contrato SOAP do administrador | `feat(api): especifica contrato SOAP do administrador` |
+| S1-17 | Vetores assinados dos contratos | `test(crypto): adiciona vetores assinados JSON e XML` |
+| S1-18 | Verificação integrada reproduzível | `test(sprint1): integra verificacao dos contratos e provas` |
+| S1-19 | Relatório e congelamento dos contratos | `docs(sprint1): consolida evidencias e contratos da entrega` |
 
 ### S1-01 Registrar a baseline
 
@@ -189,57 +189,11 @@ Após o commit preexistente `73e3197`, reexecutar os vetores e a suíte completa
 - **Aceite:** nenhum requisito obrigatório sem evidência; contratos versionados e alterações futuras submetidas a revisão de compatibilidade. Diferenciar PoCs de funcionalidades do MVP e registrar pendências das próximas sprints.
 - **Verificação:** reexecutar o comando integrado sobre o commit S1-18 e registrar seu hash. O commit S1-19 contém apenas consolidação documental; se a revisão exigir código, corrigir antes de congelar a entrega e repetir os testes afetados.
 
-## Arquitetura multiagente sequencial
+## Tratamento de bloqueios
 
-O coordenador controla o Git e a passagem entre tasks. Os especialistas trabalham por delegação, um de cada vez. O texto a seguir preserva o protocolo originalmente planejado; a execução efetiva está resumida no status acima.
+Falha de assinatura/verificação, grupo TLS não observável, binding incompatível ou contrato inválido bloqueia o avanço. Registrar diagnóstico e evidências locais. Uma tentativa falha não gera commit de task concluída nem habilita implementação dos conectores.
 
-| Papel | Responsabilidade | Limite de atuação |
-|---|---|---|
-| Coordenador | Selecionar task, fornecer contexto, verificar dependências, solicitar revisão e criar o único commit. | Não inicia outra task enquanto a atual não estiver concluída ou explicitamente bloqueada. |
-| Arquitetura | Baseline, decisão da stack e consolidação. | Não declara suporte sem evidência das provas. |
-| Segurança | Ameaças, fronteiras, envelope e critérios negativos. | Não reduz requisito criptográfico para contornar falha de biblioteca. |
-| Criptografia | Ambiente, assinaturas, TLS, canonicalização e vetores. | Usa bibliotecas; não implementa primitivas próprias ou conectores financeiros. |
-| Domínio | Boleta, regras financeiras e estados. | Não implementa persistência ou simulação operacional. |
-| Contratos | OpenAPI, WSDL/XSD e exemplos. | Não implementa servidores de negócio. |
-| Validação | Runner integrado e reprodução. | Não substitui testes reais por mocks para aprovar viabilidade. |
-| Revisor | Inspecionar diff, executar verificações pertinentes e apontar desvios. | Atua após o executor encerrar; não escreve código nem cria commit. |
-
-Os papéis são reutilizáveis e não precisam corresponder a agentes simultaneamente residentes. O revisor deve ser uma instância distinta do executor daquela task, com contexto suficiente para verificar o requisito original. O coordenador fica aguardando enquanto um especialista executa; não mantém trabalho de implementação concorrente. Subagentes não delegam a outros agentes.
-
-O ciclo de cada task é:
-
-1. **Preparar:** coordenador confere branch, `git status`, commit anterior e arquivos preexistentes; entrega somente a task atual ao especialista.
-2. **Executar:** especialista altera os arquivos do escopo, executa verificações e devolve diff, resultados e limitações. Não faz commit.
-3. **Revisar:** após o executor encerrar, o revisor compara a alteração com os critérios de aceite e retorna aprovação ou pendências objetivas.
-4. **Corrigir:** se houver pendências, o revisor encerra e o mesmo executor corrige a mesma task. Repetir revisão sem iniciar a próxima.
-5. **Concluir:** coordenador confere o diff final, adiciona explicitamente os arquivos da task, cria o commit planejado e registra o hash na passagem para a próxima task.
-
-Não usar branches por agente, merges, commits de revisão ou commits intermediários para a mesma task. A execução usa uma branch de trabalho e histórico linear. Alterações não relacionadas permanecem fora do commit. Se surgir correção após uma task já commitada, criar uma nova task corretiva com seu próprio commit e atualizar o plano; não reescrever histórico publicado para preservar artificialmente a contagem original.
-
-### Pacote de passagem entre agentes
-
-Cada delegação deve incluir:
-
-```text
-Task: S1-NN
-Commit base: <hash aprovado da task anterior>
-Objetivo: <um resultado do backlog>
-Entradas: <seções e arquivos relevantes>
-Arquivos permitidos: <escopo da alteração>
-Fora do escopo: <limites específicos>
-Aceite: <condições verificáveis>
-Verificação: <comandos ou procedimento esperado>
-Commit planejado: <mensagem Conventional Commits>
-Restrições: não commitar, não iniciar outra task, não delegar
-```
-
-O executor devolve arquivos alterados, comandos e resultados, evidências e pendências. O revisor devolve `APROVADO` ou `REQUER_CORRECAO`, com caminhos e motivos. O coordenador registra task, hash do commit e resumo de verificação no histórico da execução; registros necessários à reprodução entram no commit da própria task, sem criar commits apenas para atualizar status.
-
-### Tratamento de bloqueios
-
-Falha de assinatura/verificação, grupo TLS não observável, binding incompatível ou contrato inválido bloqueia o avanço. O especialista registra diagnóstico e evidências locais e devolve ao coordenador. Uma tentativa falha não gera commit de task concluída nem habilita implementação dos conectores.
-
-O coordenador pode devolver a task ao executor para corrigir ambiente ou dependências dentro do escopo. Se a correção alterar uma decisão já consolidada, inserir uma task corretiva atômica antes de continuar. Se exigir mudança de requisito do projeto, apresentar o diagnóstico e a decisão necessária ao responsável; não reduzir unilateralmente a proteção. Limitações não impeditivas podem seguir documentadas quando todos os critérios obrigatórios continuam satisfeitos.
+Problemas de ambiente ou dependências são corrigidos dentro do escopo da task. Se a correção alterar uma decisão já consolidada, inserir uma task corretiva atômica antes de continuar. Se exigir mudança de requisito do projeto, apresentar o diagnóstico e a decisão necessária ao responsável; não reduzir unilateralmente a proteção. Limitações não impeditivas podem seguir documentadas quando todos os critérios obrigatórios continuam satisfeitos.
 
 ## Critérios de encerramento da sprint
 

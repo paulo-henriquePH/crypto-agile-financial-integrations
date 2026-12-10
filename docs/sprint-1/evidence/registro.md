@@ -2,7 +2,7 @@
 
 Registro técnico da sprint: revisões, comandos, ambientes, hashes e evidência por tarefa. O resumo para leitura está no [índice da sprint](../README.md).
 
-**Estado:** execução integrada aprovada sobre `d715c2c2980b34ddab6fe62322a6f5f569e669b1`; consolidação documental sujeita à revisão independente e ao commit do coordenador. Não é liberação do MVP nem aprovação para produção.
+**Estado:** execução integrada aprovada sobre `d715c2c2980b34ddab6fe62322a6f5f569e669b1`. Não é liberação do MVP nem aprovação para produção.
 
 ## Reprodução e evidência
 

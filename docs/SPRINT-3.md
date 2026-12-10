@@ -14,17 +14,17 @@ Executar C1–C6 em JWS com políticas fixas por integração; em WS-Security, e
 
 Ordem estrita: cada task depende do commit aprovado da anterior. Resultados e commits abaixo são **planejados**.
 
-| Task | Resultado | Papel executor | Conventional Commit planejado |
-|---|---|---|---|
-| S3-01 | Revisão de partida e critérios | Documentação | `docs(sprint3): registrar plano e matriz de aceite` |
-| S3-02 | Políticas estáticas e credenciais isoladas | Identidade | `feat(policy): resolver perfis e chaves por integração` |
-| S3-03 | Três perfis JWS e referência clássica WS-Security | Criptografia | `feat(crypto): integrar assinatura ML-DSA e dupla` |
-| S3-04 | Grupos exigidos nos canais | Transporte | `feat(tls): selecionar e observar grupo por enlace` |
-| S3-05 | Dois enlaces REST protegidos | Integração REST | `feat(rest): executar contratos nos seis perfis de configuração` |
-| S3-06 | Registro e consulta SOAP clássicos; lacuna PQ | Integração SOAP | `test(soap): verificar referencia WS-Security e limites PQ` |
-| S3-07 | Medidas por camada | Observabilidade | `feat(metrics): instrumentar mecanismos e custos por camada` |
-| S3-08 | Verificação integrada reproduzível | Integração e testes | `test(sprint3): verificar matriz e regressão financeira` |
-| S3-09 | Repetição independente e índice | Documentação | `docs(sprint3): consolidar evidências da revisão verificada` |
+| Task | Resultado | Conventional Commit planejado |
+|---|---|---|
+| S3-01 | Revisão de partida e critérios | `docs(sprint3): registrar plano e matriz de aceite` |
+| S3-02 | Políticas estáticas e credenciais isoladas | `feat(policy): resolver perfis e chaves por integração` |
+| S3-03 | Três perfis JWS e referência clássica WS-Security | `feat(crypto): integrar assinatura ML-DSA e dupla` |
+| S3-04 | Grupos exigidos nos canais | `feat(tls): selecionar e observar grupo por enlace` |
+| S3-05 | Dois enlaces REST protegidos | `feat(rest): executar contratos nos seis perfis de configuração` |
+| S3-06 | Registro e consulta SOAP clássicos; lacuna PQ | `test(soap): verificar referencia WS-Security e limites PQ` |
+| S3-07 | Medidas por camada | `feat(metrics): instrumentar mecanismos e custos por camada` |
+| S3-08 | Verificação integrada reproduzível | `test(sprint3): verificar matriz e regressão financeira` |
+| S3-09 | Repetição independente e índice | `docs(sprint3): consolidar evidências da revisão verificada` |
 
 ### S3-01 — Fixar o ponto de partida
 
@@ -79,9 +79,7 @@ Ordem estrita: cada task depende do commit aprovado da anterior. Resultados e co
 - **Aceite:** execução independente da matriz integral em checkout limpo do hash aprovado, saída 0, zero skips e todos os testemunhos obrigatórios; sem extrapolar para piloto, produção ou MVP.
 - **Verificação/evidência:** comparar revisão/status antes e depois, versões/digests, comandos, parâmetros, códigos de saída e resultados por caso com a matriz abaixo. Registrar hash do relatório local; correção funcional requer task corretiva e nova repetição antes do fechamento documental.
 
-## Protocolo de execução, revisão e bloqueios
-
-Seguir o [ciclo da Sprint 2](SPRINT-2.md#arquitetura-multiagente-sequencial). Em uma branch e sequência linear, o coordenador confere branch, status, alterações preexistentes e hash anterior; passa ao executor apenas a task, entradas, arquivos permitidos, aceite, verificações e commit previsto. O executor não subdelega nem commita: devolve diff, comandos, ambiente, resultados e limites. Só então revisor distinto inspeciona e repete as verificações pertinentes, sem editar; responde `APROVADO` ou `REQUER_CORRECAO` com motivo. O mesmo executor corrige e retorna à revisão. Só o coordenador prepara o diff restrito, confere evidência, cria um commit atômico e passa seu hash à task seguinte.
+## Bloqueios
 
 Falha, timeout, skip obrigatório, mecanismo não observado, falta de recurso ou efeito duplicado bloqueiam a task e suas dependentes. Registrar diagnóstico reproduzível e requisito afetado. Não substituir execução por mock ou resultado histórico. Mudança com impacto exige decisão conforme o escopo; correção pós-commit tem task própria, sem reescrever histórico. Relatórios brutos ficam fora da árvore.
 

@@ -16,23 +16,23 @@
 
 Ordem nominal **S2-01 → S2-15**, uma task por vez. Cada task parte do commit aprovado da anterior, entrega testes e evidência do próprio recorte e passa por revisão antes do commit. Os caminhos abaixo são planejados; nomes de comandos e dependências só são fixados com a stack. Não há estimativa por task: a validação dos clientes e servidores é o primeiro risco do cronograma.
 
-| Task | Resultado | Agente executor | Commit planejado |
-|---|---|---|---|
-| S2-01 | Baseline e recorte de aceite C1 | Arquitetura | `docs(sprint2): registra baseline e escopo do fluxo C1` |
-| S2-02 | Provas de assinatura e canonicalização no runtime candidato | Criptografia | `test(stack): valida assinaturas e parsers candidatos` |
-| S2-03 | Provas mTLS REST/SOAP e decisão da stack | Arquitetura | `test(stack): comprova transporte e fecha gate dos servicos` |
-| S2-04 | Ambiente dos serviços e base de persistência | Persistência | `build(deploy): prepara ambiente e persistencia dos servicos` |
-| S2-05 | Transporte, envelopes e autorização C1 | Segurança | `feat(security): integra mtls e envelopes ECDSA em C1` |
-| S2-06 | Registro e consulta da gestora, com fila persistida | Plataforma | `feat(platform): registra e consulta operacoes da gestora` |
-| S2-07 | API REST e recebimento idempotente no custodiante | REST/Custódia | `feat(custodian): recebe e consulta instrucoes REST` |
-| S2-08 | Decisão e liquidação simulada persistidas | REST/Custódia | `feat(custodian): simula decisao e liquidacao atomica` |
-| S2-09 | Envio e acompanhamento REST pela plataforma | Plataforma | `feat(platform): envia e acompanha instrucoes de custodia` |
-| S2-10 | Recuperação do envio e retomada após reinício | Plataforma | `feat(platform): recupera entregas de custodia inconclusivas` |
-| S2-11 | Registro e consulta no simulador SOAP | SOAP | `feat(administrator): registra e consulta operacoes por SOAP` |
-| S2-12 | Atualização e leitura do administrador pela plataforma | SOAP | `feat(platform): integra registro e consulta do administrador` |
-| S2-13 | Conciliação dos três registros | Domínio | `feat(reconciliation): compara e persiste resultados por operacao` |
-| S2-14 | Demonstração, suíte integrada e reprodução C1 | Validação | `test(sprint2): integra demonstracao e verificacao C1` |
-| S2-15 | Consolidação das evidências e instruções | Arquitetura | `docs(sprint2): consolida evidencias do fluxo C1` |
+| Task | Resultado | Commit planejado |
+|---|---|---|
+| S2-01 | Baseline e recorte de aceite C1 | `docs(sprint2): registra baseline e escopo do fluxo C1` |
+| S2-02 | Provas de assinatura e canonicalização no runtime candidato | `test(stack): valida assinaturas e parsers candidatos` |
+| S2-03 | Provas mTLS REST/SOAP e decisão da stack | `test(stack): comprova transporte e fecha gate dos servicos` |
+| S2-04 | Ambiente dos serviços e base de persistência | `build(deploy): prepara ambiente e persistencia dos servicos` |
+| S2-05 | Transporte, envelopes e autorização C1 | `feat(security): integra mtls e envelopes ECDSA em C1` |
+| S2-06 | Registro e consulta da gestora, com fila persistida | `feat(platform): registra e consulta operacoes da gestora` |
+| S2-07 | API REST e recebimento idempotente no custodiante | `feat(custodian): recebe e consulta instrucoes REST` |
+| S2-08 | Decisão e liquidação simulada persistidas | `feat(custodian): simula decisao e liquidacao atomica` |
+| S2-09 | Envio e acompanhamento REST pela plataforma | `feat(platform): envia e acompanha instrucoes de custodia` |
+| S2-10 | Recuperação do envio e retomada após reinício | `feat(platform): recupera entregas de custodia inconclusivas` |
+| S2-11 | Registro e consulta no simulador SOAP | `feat(administrator): registra e consulta operacoes por SOAP` |
+| S2-12 | Atualização e leitura do administrador pela plataforma | `feat(platform): integra registro e consulta do administrador` |
+| S2-13 | Conciliação dos três registros | `feat(reconciliation): compara e persiste resultados por operacao` |
+| S2-14 | Demonstração, suíte integrada e reprodução C1 | `test(sprint2): integra demonstracao e verificacao C1` |
+| S2-15 | Consolidação das evidências e instruções | `docs(sprint2): consolida evidencias do fluxo C1` |
 
 ### S2-01 Registrar a baseline
 
@@ -139,42 +139,9 @@ Ordem nominal **S2-01 → S2-15**, uma task por vez. Cada task parte do commit a
 - **Aceite:** toda linha obrigatória tem evidência rastreável; o diagnóstico identifica falhas e pendências sem tratá-las como aprovação. Nenhuma chave privada, credencial, volume ou relatório não sanitizado entra no Git.
 - **Execução:** reexecutar o verificador em checkout limpo de S2-14 e registrar seu hash. Se a rodada exigir correção de código, abrir task corretiva, repetir as verificações afetadas e a integração antes do fechamento; S2-15 é documental.
 
-## Arquitetura multiagente sequencial
+## Bloqueios
 
-O modelo segue a [Sprint 1](SPRINT-1.md#arquitetura-multiagente-sequencial): uma branch de trabalho, histórico linear, um executor por task e revisão por instância distinta. Os papéis podem ser reutilizados; o coordenador não toca outra implementação em paralelo. Este plano descreve a execução futura, não inicia agentes nem commits de implementação.
-
-| Papel | Responsabilidade | Limite |
-|---|---|---|
-| Coordenador | Ordenar tasks, conferir baseline e árvore Git, delegar, aceitar/bloquear e criar o commit. | Não avançar com requisito obrigatório sem evidência. É o único que commita. |
-| Arquitetura | Escopo, decisão da stack e consolidação. | Não aprovar serviços com base apenas nas provas da Sprint 1. |
-| Criptografia / Segurança | Provas do runtime, TLS, parsers, chaves, assinatura, identidade, autorização e negativos. | Sem primitivas próprias, fallback ou relaxamento de controles; sem regras financeiras no provedor. |
-| Persistência | Ambiente, migrações, isolamento e garantias transacionais. | Não alterar contratos ou introduzir broker. |
-| Plataforma | Registro, consultas, projeção, outbox, integração REST e recuperação. | Não inferir estado remoto de timeout ou recibo. |
-| REST/Custódia | Contrato REST, histórico remoto e efeitos simulados. | Não escrever no banco da plataforma. |
-| SOAP | Serviço, cliente, mapeamento e Faults segundo WSDL/XSD. | Não substituir SOAP por chamada interna nem mudar contrato para ajustar o framework. |
-| Domínio | Comparação dos snapshots e resultado de conciliação. | Não reclassificar a liquidação nem alterar registros de origem. |
-| Validação | Verificador, cenários determinísticos, evidências e reprodução. | Não aprovar cenário com mock de enlace obrigatório, falha ou skip. |
-| Revisor | Inspecionar diff e repetir verificações pertinentes contra o aceite. | Instância distinta do executor; não edita, não commita e só atua depois do executor. |
-
-### Ciclo e pacote de passagem
-
-1. **Preparar:** coordenador confere branch, `git status`, commit anterior, dependências e arquivos preexistentes. Delega apenas a task atual.
-2. **Executar:** especialista altera apenas o escopo, testa e devolve arquivos, comandos, resultados, evidências e pendências. Não commita nem subdelega.
-3. **Revisar:** revisor registra `APROVADO` ou `REQUER_CORRECAO`, com caminhos, motivos e resultados. Se necessário, o mesmo executor corrige e a revisão se repete antes de avançar.
-4. **Concluir:** coordenador confere diff e evidência, adiciona explicitamente os arquivos da task, cria o commit e registra seu hash no histórico da execução e na passagem seguinte. Sem branches por agente, merges ou commits intermediários por task. Correções após commit são tasks identificadas e atômicas; não reescrever histórico publicado.
-
-```text
-Task: S2-NN
-Commit base: <hash aprovado da task anterior>
-Objetivo e entradas: <resultado, requisitos, contratos, ADRs e evidências relevantes>
-Arquivos permitidos e fora do escopo: <limites da task>
-Aceite: <condições verificáveis>
-Execução: <comandos ou procedimento e evidências esperadas>
-Commit planejado: <mensagem da tabela>
-Restrições: não commitar, não iniciar outra task, não delegar
-```
-
-**Bloqueios:** grupo não observável, incompatibilidade entre parser/cliente e baseline, dependência indisponível, autorização incorreta ou duplicidade de efeito impedem avançar. Registrar diagnóstico, passos de reprodução e requisito afetado; corrigir no escopo ou submeter a mudança de requisito/arquitetura ao responsável. Não trocar serviços reais por mocks, relaxar a proteção ou registrar aprovação parcial como conclusão da task.
+grupo não observável, incompatibilidade entre parser/cliente e baseline, dependência indisponível, autorização incorreta ou duplicidade de efeito impedem avançar. Registrar diagnóstico, passos de reprodução e requisito afetado; corrigir no escopo ou submeter a mudança de requisito/arquitetura ao responsável. Não trocar serviços reais por mocks, relaxar a proteção ou registrar aprovação parcial como conclusão da task.
 
 ## Critérios de encerramento da sprint
 
