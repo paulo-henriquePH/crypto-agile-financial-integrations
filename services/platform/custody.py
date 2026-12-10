@@ -4,12 +4,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 import json
-import socket
 from time import monotonic
 from uuid import UUID
 
-from c1 import metrics
-from c1.runtime import configured_client_spki, connect, http, require
+from c1.financial_transport import client_session
+from c1.runtime import configured_client_spki, http, require
 from c1.security import Request, Route, utc
 from c1.transport import receive_response_wire, request_headers
 from .messages import CREDENTIAL, boundary, envelope
@@ -38,15 +37,13 @@ class VerifiedResponse:
     status: int
     content: dict
     digest: bytes
+    wire: bytes
+    binding: str
 
 
 @contextmanager
 def connection(directory=CREDENTIAL, *, connect_timeout=3, exchange_timeout=10):
-    deadline = monotonic() + exchange_timeout
-    with metrics.segment('tcp.connect'):
-        sock = socket.create_connection((DNS, 8443), timeout=min(connect_timeout, exchange_timeout))
-    with sock, connect(directory, 'platform', sock, server=False, peer_dns=DNS,
-                       timeout=deadline - monotonic()) as session:
+    with client_session(directory, 'platform', DNS, connect_timeout, exchange_timeout) as session:
         yield session
 
 
@@ -57,6 +54,13 @@ class Client:
         self.out = boundary(False, 'custodian', directory=directory)
         self.back = boundary(True, 'custodian', directory=directory)
         self.connect_timeout, self.exchange_timeout = connect_timeout, exchange_timeout
+
+    def refresh_request(self):
+        self.out = boundary(False, 'custodian', directory=self.directory)
+
+    def response_boundary(self, admission, received):
+        self.back = boundary(True, 'custodian', directory=self.directory, admission=admission, received=received)
+        return self.back
 
     def prepare_submission(self, operation, business):
         route = self.out.route('SUBMIT_INSTRUCTION', operation)
@@ -100,8 +104,9 @@ class Client:
         return response.status, response.content
 
     def send_verified(self, session, route, wire, ctx, *, write_deadline=None):
+        self.out.require_current_emission(session)
         session.link.send(request_headers(route, session, wire), wire, write_deadline=write_deadline)
-        status, content, received_wire = receive_response_wire(session, self.back, route, ctx)
+        status, content, received_wire = receive_response_wire(session, self.response_boundary, route, ctx)
         payload = content['payload']
         if status >= 400:
             require(ERROR_STATUSES.get(payload['code']) == status
@@ -130,8 +135,9 @@ class Client:
         else:
             require(payload == dict(state='RECEIVED', sequence=1) and type(payload['sequence']) is int,
                     'invalid custodian receipt')
-        return VerifiedResponse(status, content, sha256(received_wire).digest())
+        return VerifiedResponse(status, content, sha256(received_wire).digest(), received_wire, self.back.policy.binding)
 
     def exchange(self, operation, payload, lookup):
+        self.refresh_request()
         with self.connection() as session:
             return self.send(session, *self.prepare(session, operation, payload, lookup))

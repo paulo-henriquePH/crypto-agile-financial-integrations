@@ -1,0 +1,16 @@
+{
+  "schema": "cafi-s4-05-fixtures/1",
+  "runId": "s4-05-synthetic",
+  "count": 9,
+  "intervalMs": 100,
+  "activateMs": 350,
+  "drainMs": 1000,
+  "cases": {
+    "nominal": {"fault": null, "expectedExit": 0},
+    "missing-operation": {"fault": "missing-operation", "expectedExit": 1},
+    "duplicate-effect": {"fault": "duplicate-effect", "expectedExit": 1},
+    "missing-witness": {"fault": "missing-witness", "expectedExit": 1},
+    "response-lost": {"fault": "response-lost", "expectedExit": 1},
+    "restart-before-confirmation": {"fault": "restart-before-confirmation", "expectedExit": 1}
+  }
+}

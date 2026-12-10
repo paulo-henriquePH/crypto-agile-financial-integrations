@@ -25,8 +25,10 @@ def emit(parent, values, names):
 
 
 def envelope(policy, kind, operation, payload, *, correlation=None, receiver_fault=False,
-             issued=None, lifetime=120, message_id=None, signature='AA=='):
+             issued=None, lifetime=None, message_id=None, signature='AA=='):
     now = datetime.now(UTC) if issued is None else issued
+    if lifetime is None:
+        lifetime = policy.max_age_seconds
     root = etree.Element(S + 'Envelope', nsmap={'s': S[1:-1], 'c': C[1:-1]})
     parent = child(root, S + 'Body')
     if kind == 'ERROR':
@@ -44,7 +46,7 @@ def envelope(policy, kind, operation, payload, *, correlation=None, receiver_fau
         ('OperationId', operation), ('InstructionVersion', 1),
         ('IssuedAt', now.isoformat(timespec='microseconds').replace('+00:00', 'Z')),
         ('ExpiresAt', (now + timedelta(seconds=lifetime)).isoformat(timespec='microseconds').replace('+00:00', 'Z')),
-        ('PolicyVersion', 1), ('SignatureProfile', 'ECDSA'), ('Canonicalization', 'EXCLUSIVE_C14N_1_0'),
+        ('PolicyVersion', policy.version), ('SignatureProfile', 'ECDSA'), ('Canonicalization', 'EXCLUSIVE_C14N_1_0'),
     ):
         child(protected, C + name, value)
     signer = dict(algorithm=ECDSA, keyId=policy.signing_key_id)

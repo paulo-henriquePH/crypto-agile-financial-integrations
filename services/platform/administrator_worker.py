@@ -7,7 +7,6 @@ from time import sleep
 
 from c1 import metrics
 from c1.runtime import require
-from c1.security import utc
 from . import administrator_store as store, response_receipts
 from .administrator import Client
 from .custody_worker import EXCHANGE, failure, open_db
@@ -40,7 +39,7 @@ class Worker:
 
     def fail(self, db, operation, job, attempt, code, retry, response=None):
         status, delay = store.fail(db, operation, self.recipient, job, attempt, code,
-                                   retry=retry, delays=self.delay, response=response)
+                                   retry=retry, delays=self.delay, verified=(response.wire, response.binding) if response else None)
         return dict(code=code, deliveryStatus=status, retryDelaySeconds=delay)
 
     def reply(self, db, operation, job, attempt, action, response):
@@ -57,13 +56,14 @@ class Worker:
                 outcome = 'CONFIRMED'
             elif payload['code'] == 'NOT_FOUND':
                 require(action == store.GET and job.status == 'UNKNOWN', 'absence context')
-                store.allow_register(db, operation, self.recipient, mid, utc(p['expiresAt']))
                 outcome = 'NOT_FOUND'
             else:
                 outcome = 'FAILED'
-                fields.update(self.fail(db, operation, job, attempt, payload['code'], payload['retryable'], mid))
+                fields.update(self.fail(db, operation, job, attempt, payload['code'], payload['retryable'], response))
             if outcome != 'FAILED':
-                store.finish(db, attempt, outcome, response=mid)
+                store.finish_verified(db, attempt, outcome, response.wire, response.binding)
+                if outcome == 'NOT_FOUND':
+                    store.record_absence(db, operation, self.recipient, attempt, response.wire)
         log(operation, action, outcome, metrics=metrics.take(), **fields)
         return outcome != 'FAILED'
 
@@ -84,7 +84,10 @@ class Worker:
             else:
                 action = store.REGISTER if job.status == 'PENDING' or job.expires is not None else store.GET
                 proof = job.authority if job.expires is not None else None
-                attempt = store.begin(db, operation, recipient, action, proof)
+                outgoing = self.client.refresh_request()
+                policy = outgoing.policy
+                attempt = store.begin_versioned(db, operation, recipient, action, integration_id="administrator",
+                                                binding=policy.binding, policy_version=policy.version)
         if interrupted:
             log(operation, action, 'FAILED', attemptId=attempt, correlationId=str(mid) if mid else None, **interrupted)
             return False
@@ -94,9 +97,9 @@ class Worker:
             nonlocal mid
             mid = request.message
             with metrics.segment('persistence'), db.transaction():
-                store.prepared(db, operation, recipient, attempt, action, mid, wire)
+                store.prepare_versioned(db, operation, recipient, attempt, mid, wire, mid)
             log(operation, action, 'SENDING', attemptId=attempt, authorityId=str(proof) if proof else None,
-                correlationId=mid, participant=recipient, policyVersion=1, keyId=self.client.out.policy.signing_key_id,
+                correlationId=mid, participant=recipient, policyVersion=policy.version, keyId=policy.signing_key_id,
                 signatureProfile='ECDSA', group=observed['group'], protocol=observed['protocol'],
                 ciphersuite=observed['ciphersuite'], peerDnsSan=observed['peerDnsSan'], verifyCode=observed['verifyCode'])
 
@@ -104,7 +107,8 @@ class Worker:
             job.check(recipient)
             response = self.client.exchange(operation, job.scope,
                                             payload=job.payload if action == store.REGISTER else None,
-                                            before_send=before_send, proof_expires=job.expires)
+                                            before_send=before_send, proof_expires=job.expires,
+                                            request_boundary=outgoing)
             return self.reply(db, operation, job, attempt, action, response)
         except EXCHANGE as exc:
             code, retry = classify(exc)
@@ -120,6 +124,7 @@ class Worker:
     def cycle(self):
         try:
             with open_db() as db:
+                db.execute("SELECT apply_delivery_resumes('administrator')")
                 ready = store.ready(db, self.recipient)
         except EXCHANGE as exc:
             log(None, 'SCAN', 'FAILED', code=classify(exc)[0])

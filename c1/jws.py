@@ -57,7 +57,7 @@ def encode(content, profile, signers, sign):
         return rfc8785.dumps(dict(payload=payload, signatures=signatures))
 
 
-def decode(wire, profile, signers):
+def decode(wire, profile, signers, policy_version=1):
     env = body.json_document(wire)
     require(isinstance(env, dict) and set(env) == {'payload', 'signatures'}, 'JWS members')
     slots = env['signatures']
@@ -68,7 +68,7 @@ def decode(wire, profile, signers):
             and isinstance(content['protected'], dict) and isinstance(content['payload'], dict), 'JWS payload')
     p = content['protected']
     require(p.get('canonicalization') == 'JCS' and p.get('schemaVersion') == '1.0'
-            and type(p.get('policyVersion')) is int and p['policyVersion'] == 1
+            and type(p.get('policyVersion')) is int and p['policyVersion'] == policy_version
             and type(p.get('instructionVersion')) is int and p['instructionVersion'] == 1, 'JWS payload version')
     require(p.get('signatureProfile') == profile and p.get('signers') == signer_list(signers), 'unexpected profile')
     signatures, inputs = [], []

@@ -1,0 +1,9 @@
+{
+  "schema": "cafi-s4-05-schedule/1",
+  "runId": "s4-05-empty-synthetic",
+  "case": "synthetic-continuity",
+  "intervalMs": 100,
+  "activateMs": 350,
+  "drainMs": 1000,
+  "operations": []
+}

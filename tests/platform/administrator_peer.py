@@ -68,5 +68,4 @@ def reply(session, signer, route, request, template, secret, status):
 if __name__ == '__main__':
     serve.send_response = reply
     with serve.Server(('0.0.0.0', 8443), serve.Handler) as server:
-        server.boundaries = serve.boundary(False, 'administrator'), serve.boundary(True, 'administrator')
         server.serve_forever()

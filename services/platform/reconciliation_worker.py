@@ -50,7 +50,7 @@ class Worker:
             with metrics.segment('persistence'), db.transaction():
                 status = store.record(db, operation, version, job, response)
                 if status == 'NOT_READY':
-                    store.defer(db, operation, version, 0, 'NOT_FOUND', self.absence_interval)
+                    store.defer_absence(db, operation, version, job, self.absence_interval)
                     fields['code'] = 'NOT_FOUND'
                 elif status is None:
                     payload = response.content['payload']

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cafi.test/bench/manifest.schema.json",
+  "title": "CAFI pilot run manifest (preparation, not results)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "runId", "revision", "environment", "seed", "scenario", "sampling", "load", "network", "security", "financialClock", "sources", "restarts"],
+  "allOf": [
+    {"if": {"properties": {"scenario": {"properties": {"kind": {"const": "migration"}}}}},
+     "then": {"required": ["transition"]}}
+  ],
+  "properties": {
+    "schema": {"const": "cafi-bench-manifest/1"},
+    "runId": {"type": "string", "pattern": "^[a-zA-Z0-9_-]{1,64}$"},
+    "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["host", "os", "runtime", "images", "cpu", "libraries"],
+      "properties": {
+        "host": {"type": "string", "minLength": 1}, "os": {"type": "string", "minLength": 1},
+        "runtime": {"type": "string", "minLength": 1}, "cpu": {"type": "string", "minLength": 1},
+        "images": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+        "libraries": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
+      }
+    },
+    "seed": {"type": "integer", "minimum": 0},
+    "scenario": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "protocol", "cell", "connection", "operation"],
+      "properties": {
+        "kind": {"enum": ["equivalent", "financial-cycle", "primitives", "tls", "migration"]},
+        "protocol": {"enum": ["REST", "SOAP", "both"]},
+        "cell": {"enum": ["C1", "C2", "C3", "C4", "C5", "C6"]},
+        "connection": {"enum": ["new", "persistent", "not-applicable"]},
+        "operation": {"type": "string", "minLength": 1}
+      }
+    },
+    "sampling": {
+      "type": "object", "additionalProperties": false,
+      "required": ["independentRuns", "primitiveSamples", "tlsConnections", "flowCycles", "warmupPrimitiveIterations", "warmupPrimitiveSeconds", "warmupTlsConnections", "warmupFlowCycles", "interleaveSeed"],
+      "properties": {
+        "independentRuns": {"type": "integer", "minimum": 1},
+        "primitiveSamples": {"type": "integer", "minimum": 1},
+        "tlsConnections": {"type": "integer", "minimum": 1},
+        "flowCycles": {"type": "integer", "minimum": 1},
+        "warmupPrimitiveIterations": {"type": "integer", "minimum": 0},
+        "warmupPrimitiveSeconds": {"type": "number", "minimum": 0},
+        "warmupTlsConnections": {"type": "integer", "minimum": 0},
+        "warmupFlowCycles": {"type": "integer", "minimum": 0},
+        "interleaveSeed": {"type": "integer", "minimum": 0}
+      }
+    },
+    "load": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ratePerSecond", "durationSeconds", "clients", "queueLimit", "timeoutSeconds", "drainSeconds", "ramp"],
+      "properties": {
+        "ratePerSecond": {"type": "number", "exclusiveMinimum": 0},
+        "durationSeconds": {"type": "number", "exclusiveMinimum": 0},
+        "clients": {"enum": [1, 8, 32]},
+        "queueLimit": {"type": "integer", "minimum": 0},
+        "timeoutSeconds": {"type": "number", "exclusiveMinimum": 0},
+        "drainSeconds": {"type": "number", "minimum": 0},
+        "ramp": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["ratePerSecond", "durationSeconds"],
+          "properties": {"ratePerSecond": {"type": "number", "exclusiveMinimum": 0},
+                         "durationSeconds": {"type": "number", "exclusiveMinimum": 0}}}}
+      }
+    },
+    "network": {
+      "type": "object", "additionalProperties": false, "required": ["mode", "rttMs", "parameters"],
+      "properties": {"mode": {"enum": ["loopback", "emulated"]}, "rttMs": {"enum": [0, 20, 80]},
+                     "parameters": {"type": "object"}}
+    },
+    "security": {
+      "type": "object", "additionalProperties": false,
+      "required": ["binding", "profile", "tlsGroup", "tlsSuite", "policyVersion", "keyIds"],
+      "properties": {
+        "binding": {"enum": ["jws", "wsse", "v1"]},
+        "profile": {"enum": ["ECDSA", "ML_DSA", "DUAL"]},
+        "tlsGroup": {"enum": ["X25519", "X25519MLKEM768"]},
+        "tlsSuite": {"const": "TLS_AES_256_GCM_SHA384"},
+        "policyVersion": {"type": "integer", "minimum": 1},
+        "keyIds": {"type": "array", "minItems": 1, "uniqueItems": true,
+                   "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "financialClock": {"type": "string", "minLength": 1},
+    "transition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fromCell", "toCell", "activateAfterSeconds", "acceptPreviousSeconds", "drainDeadlineSeconds"],
+      "properties": {
+        "fromCell": {"enum": ["C1", "C2", "C3", "C4", "C5", "C6"]},
+        "toCell": {"enum": ["C1", "C2", "C3", "C4", "C5", "C6"]},
+        "activateAfterSeconds": {"type": "number", "minimum": 0},
+        "acceptPreviousSeconds": {"type": "number", "exclusiveMinimum": 0},
+        "drainDeadlineSeconds": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "sources": {
+      "type": "object", "additionalProperties": false, "required": ["metricsSchema", "tcpInfoRequired", "pairTlsBytes"],
+      "properties": {"metricsSchema": {"const": "cafi-s3-07-measures/1"},
+                     "tcpInfoRequired": {"type": "boolean"}, "pairTlsBytes": {"const": true}}
+    },
+    "restarts": {"type": "object", "additionalProperties": false, "required": ["betweenRuns", "procedure"],
+                 "properties": {"betweenRuns": {"const": true}, "procedure": {"type": "string", "minLength": 1}}}
+  }
+}

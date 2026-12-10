@@ -1,0 +1,10 @@
+services:
+  platform:
+    command: [python, -m, tests.platform.activation_peer, platform]
+    tmpfs: [/tmp]
+  custodian:
+    command: [python, -m, tests.platform.activation_peer, custodian]
+    tmpfs: [/tmp]
+  administrator:
+    command: [python, -m, tests.platform.activation_peer, administrator]
+    tmpfs: [/tmp]
