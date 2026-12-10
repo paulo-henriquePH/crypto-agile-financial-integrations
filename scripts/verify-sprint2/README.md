@@ -86,5 +86,5 @@ Não há alegação de C2–C6, migração de política ou MVP completo. No runn
 compartilhado sem Docker Linux/Compose e imagem-base fixada, CI é bloqueada:
 não cadastrar job que passe com skip nem usar serviço simulado como substituto.
 O [resumo sanitizado desta execução](../../docs/sprint-2/evidence/s2-14.json)
-identifica a revisão, a árvore suja, os exits, as falhas anteriores e os
+identifica a revisão, alterações não commitadas, os exits, as falhas anteriores e os
 limites; a revisão independente em checkout limpo continua pendente.

@@ -9,8 +9,7 @@ Host macOS 26.7.3 ARM64, Docker Engine 29.4.0 Linux aarch64 no OrbStack, Compose
 | Comando ou observação | Resultado |
 |---|---|
 | `git fetch --prune origin`, `git rev-parse origin/feature/sprint-4-migracao origin/feature/s4-02-policy origin/feature/s4-04-delivery` | As revisões conferem com os três identificadores acima. |
-| `python3 -B deploy/persistence/lab.py up s407-focus-local-1209` em Downloads | O Docker falhou ao abrir o bind mount de `/lab/start.sh`, com `Operation not permitted`. Saída 1. O cenário foi removido. |
-| Cópia dos mesmos fontes em `/private/tmp/cafi-s407-candidate`, seguida de `python3 -B deploy/persistence/lab.py up s407-focus-local-1209b` | O banco iniciou. `SHOW server_version` retornou 17.7. As migrações 009 e 010 constavam de `schema_migration` na base da plataforma. |
+| Cópia dos fontes num diretório legível pelo Docker, seguida de `python3 -B deploy/persistence/lab.py up s407-focus-local-1209b` | O banco iniciou. `SHOW server_version` retornou 17.7. As migrações 009 e 010 constavam de `schema_migration` na base da plataforma. |
 | `SELECT apply_delivery_resumes('custodian'),apply_delivery_resumes('administrator')` com as filas vazias | Resultado `0\|0`. Ao chamar `resolve_link_policy` com a credencial financeira, o PostgreSQL devolveu `42501`. |
 | Inserção de um pedido administrativo para a última tentativa bloqueada em cada fila, seguida de duas chamadas a `apply_delivery_resumes` com o login da plataforma | A primeira chamada aplicou o pedido uma vez. A segunda retornou zero. As duas filas passaram a `UNKNOWN`, com uma tentativa e sem autorização de reenvio. Usou registros sintéticos no banco. |
 | `python3 -B -m unittest discover -s scripts/verify-sprint4 -p test_continuity.py -q` | Sete testes focados do oráculo passaram. O comando só usou fixtures. |
@@ -48,13 +47,13 @@ A revisão independente identificou três falhas na candidata inicial. Uma respo
 
 ## Repetição da candidata revisada
 
-A cópia em `/private/tmp/cafi-s407-reviewed` correspondeu byte a byte aos 334 arquivos de implementação, contratos, fixtures e verificadores da árvore sobre `b55c58a`. SHA-256 do inventário: `4deb04e50e28085157337709a08fa23e3f747cb7e8caf8ed13a4a2a773536880`. O cálculo ordenou os caminhos de `git ls-files -co --exclude-standard` sob `c1`, `services`, `deploy`, `tests`, `contracts`, `scripts`, `spikes` e `fixtures`, excluiu Markdown e PDF, e acumulou cada caminho UTF-8 seguido de NUL e do SHA-256 binário do arquivo. Imagens das três pontas financeiras, IDs SHA-256 locais:
+A cópia de revisão correspondeu byte a byte aos 334 arquivos de implementação, contratos, fixtures e verificadores da árvore sobre `b55c58a`. SHA-256 do inventário: `4deb04e50e28085157337709a08fa23e3f747cb7e8caf8ed13a4a2a773536880`. O cálculo ordenou os caminhos de `git ls-files -co --exclude-standard` sob `c1`, `services`, `deploy`, `tests`, `contracts`, `scripts`, `spikes` e `fixtures`, excluiu Markdown e PDF, e acumulou cada caminho UTF-8 seguido de NUL e do SHA-256 binário do arquivo. Imagens das três pontas financeiras, IDs SHA-256 locais:
 
 | Plataforma | Custodiante | Administrador |
 |---|---|---|
 | `34f635687148abfb49938a7419736947aa15e67671c9b969cb82f8133ec27015` | `e0948d6f6397ee3aebba3f4a185c4825b7f0f6ee3e0ad801c6458d353fc156b9` | `d873704296d15c2ac8468883f1650207ea0cdd70611e6df14916d955995163fb` |
 
-O revisor repetiu 20 testes em contêiner isolado sem rede em 5,968 s, zero skips, e aprovou as três correções. O cenário `--delayed` (`s407-delayed-14e7709a`, operação `67caa58a-d1ab-4543-b55b-80e16351997a`) observou a resposta v1 emitida antes de A nos três enlaces e autenticada pelo cliente após A. Os prazos monotônicos restantes foram 5,137 s na gestora, 4,990 s na custódia e 5,493 s no administrador. Portas, IDs, assinaturas, recibos, efeito financeiro e conciliação conferiram. Saída 0, zero skips; SHA-256 do log `e9a235280bb890c4209238ff3015916114f12479a0c079eb1e87ff412c562f1b`.
+A revisão independente repetiu 20 testes em contêiner isolado sem rede em 5,968 s, zero skips, e aprovou as três correções. O cenário `--delayed` (`s407-delayed-14e7709a`, operação `67caa58a-d1ab-4543-b55b-80e16351997a`) observou a resposta v1 emitida antes de A nos três enlaces e autenticada pelo cliente após A. Os prazos monotônicos restantes foram 5,137 s na gestora, 4,990 s na custódia e 5,493 s no administrador. Portas, IDs, assinaturas, recibos, efeito financeiro e conciliação conferiram. Saída 0, zero skips; SHA-256 do log `e9a235280bb890c4209238ff3015916114f12479a0c079eb1e87ff412c562f1b`.
 
 | Rodada na mesma candidata | Operação | Saída | SHA-256 do log |
 |---|---|---|---|

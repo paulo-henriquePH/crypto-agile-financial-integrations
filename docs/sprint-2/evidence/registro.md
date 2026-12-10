@@ -9,7 +9,7 @@ Registro técnico da sprint: revisões, comandos, ambientes, hashes e evidência
 | Etapa | Demonstrado / pendente |
 |---|---|
 | [Sprint 1](../../sprint-1/README.md) | Contratos congelados, vetores e provas **isoladas** de assinatura, canonicalização e TLS; não executou os serviços financeiros. |
-| Sprint 2, C1 | API da gestora, plataforma com PostgreSQL, custodiante REST, administrador SOAP 1.2, outbox/inbox, recuperação e conciliação em laboratório com dados sintéticos. A [execução S2-14](s2-14.json) registrou saída 0 e sete suítes sem skips, porém sobre árvore suja antes do commit. A repetição limpa S2-15 é a referência para encerrar o aceite. |
+| Sprint 2, C1 | API da gestora, plataforma com PostgreSQL, custodiante REST, administrador SOAP 1.2, outbox/inbox, recuperação e conciliação em laboratório com dados sintéticos. A [execução S2-14](s2-14.json) registrou saída 0 e sete suítes sem skips, porém sobre árvore com alterações não commitadas antes do commit. A repetição limpa S2-15 é a referência para encerrar o aceite. |
 | MVP | **Pendente:** C2–C6 em ambos os adaptadores, ML-DSA/assinatura dupla operacionais, TLS híbrido no negócio, controle de políticas, migração e rotação sob carga (T06/T10/T11), T05/T14 integrais, piloto/benchmarks e avaliação completa T01–T14. A prova isolada de grupo híbrido não constitui fluxo híbrido. |
 
 ## Reprodução
@@ -36,7 +36,7 @@ O [manual do verificador](../../../scripts/verify-sprint2/README.md) descreve ve
 | S2-09–10, plataforma REST | [Envio e projeção](s2-09.json), [recuperação, reinício e lacunas](s2-10.json); sem SOAP/conciliação nessas rodadas. |
 | S2-11–12, SOAP | [Serviço, Faults e limites](s2-11.json), [publicação, consulta, retomada](s2-12.json); S2-12 não comparou três registros. |
 | S2-13, conciliação | [MATCHED, NOT_READY, DIVERGENT](s2-13.json); escopo C1. |
-| S2-14, integração | [Sete suítes, três enlaces na mesma operação, cenários e contraprova](s2-14.json); **árvore suja** antes do commit S2-14. |
+| S2-14, integração | [Sete suítes, três enlaces na mesma operação, cenários e contraprova](s2-14.json); **árvore com alterações não commitadas** antes do commit S2-14. |
 | S2-15, repetição limpa | [Resultado, revisão, estado antes/depois, exits e limites](s2-15.json); usar esta rodada para o fechamento documental. |
 
 ### Matriz de encerramento → testemunho
