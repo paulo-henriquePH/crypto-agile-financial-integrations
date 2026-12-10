@@ -31,8 +31,8 @@ def validate(manifest):
         raise ValueError("REST cannot use WS-Security")
     if scenario["kind"] == "migration":
         transition = manifest["transition"]
-        if transition["toCell"] != cell or transition["fromCell"] == cell:
-            raise ValueError("transition must target the configured cell from a distinct cell")
+        if transition["toCell"] != cell or (transition["fromCell"] == cell) != scenario["operation"].startswith("rotate-"):
+            raise ValueError("only rotation preserves the cell; target must equal configured cell")
         if scenario["protocol"] in ("SOAP", "both") and transition["fromCell"] not in ("C1", "C4"):
             raise ValueError("SOAP transition from PQ/DUAL is blocked")
         if transition["activateAfterSeconds"] >= manifest["load"]["durationSeconds"]:

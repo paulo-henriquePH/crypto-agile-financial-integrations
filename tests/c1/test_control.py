@@ -97,6 +97,27 @@ class ControlTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'validity'):
             new._direction_time(dict(p, issuedAt=stamp(self.now+timedelta(milliseconds=1))), self.now)
 
+    def test_emission_rejects_snapshot_that_crossed_scheduled_activation(self):
+        from c1.security import Boundary, EmissionPolicyChanged
+
+        candidate = self.policy(2, 1, 'jws-es256')
+        self.control.prepare(candidate)
+        self.control.schedule('platform', 2)
+        lookup = ('platform', 'response', 'PLATFORM')
+        snapshot = self.control.resolve(*lookup)
+        activation = datetime.fromisoformat(candidate['activateAt'])
+        self.assertEqual(snapshot.emission_until, activation)
+        boundary = Boundary(snapshot.emission, snapshot.keys, resolve=lambda: snapshot,
+                            clock=lambda: self.now)
+        self.now = activation - timedelta(microseconds=1)
+        self.assertIs(boundary.require_current_emission(), snapshot)
+        self.now = activation
+        with self.assertRaises(EmissionPolicyChanged):
+            boundary.require_current_emission()
+        current = self.control.resolve(*lookup)
+        self.assertEqual(current.emission.version, 2)
+        self.assertIsNone(current.emission_until)
+
     def test_delayed_response_must_reference_admitted_or_current_version(self):
         from time import monotonic
         from types import SimpleNamespace

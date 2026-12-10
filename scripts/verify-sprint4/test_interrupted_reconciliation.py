@@ -95,6 +95,18 @@ class IndependentRead(unittest.TestCase):
                 with self.assertRaises((ValueError, KeyError)):
                     reconciliation_stop(*changed)
 
+    def test_unsigned_candidate_can_have_the_same_client_teardown_counters(self):
+        args = fixture()
+        counters = args[1][0]['metrics']['tls']['final']
+        counters.update(tcpBytesAcked=1250, tcpBytesReceived=901)
+        result = reconciliation_stop(*args)
+        self.assertIs(result['candidateSigned'], False)
+        self.assertEqual(result['encryptedResponseBytes'], 0)
+        self.assertEqual(result['clientAckBeyondReceiverRead'], 24)
+        counters.update(tcpBytesReceived=902)
+        with self.assertRaises(ValueError):
+            reconciliation_stop(*args)
+
     def test_signed_candidate_stopped_at_guard_before_write(self):
         base = fixture()
         event, clients, _, _, _, _, _, docs = base
@@ -155,6 +167,15 @@ class IndependentRead(unittest.TestCase):
         args.append(([row],[dict(digest=sha,operation_id=op)],[dict(snapshot=deepcopy(snap),operation_id=op)]))
         result=reconciliation_stop(*args)
         self.assertEqual((result['candidateStatus'],result['candidateCode'],result['registrationRequestId']),(200,None,req))
+        recovered = deepcopy(args)
+        recovered[2].pop(req)
+        recovered[3].pop(req)
+        recovered[5].pop(reply)
+        recovered[8][0][0].update(outcome='RETRY', code='CONNECTION_LOST', response_id=None, response_hash=None)
+        stop = dict(operationId=op, action='REGISTER_OPERATION', requestHash='7'*64)
+        self.assertEqual(reconciliation_stop(*recovered, delivery_stops={req:stop})['registrationRequestId'], req)
+        with self.assertRaisesRegex(ValueError, 'lacks independently verified v2 recovery'):
+            reconciliation_stop(*recovered)
         for n,mutate in enumerate([
                 lambda a: a[8][0][0].update(operation_id=req),
                 lambda a: a[4][first].update(status=400),

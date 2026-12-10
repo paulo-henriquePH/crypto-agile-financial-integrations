@@ -77,6 +77,8 @@ class Decision:
     skew_seconds: int
     max_age_seconds: int
 
+    emission_until: datetime | None = None
+
     def accepts_previous(self, *, issued_at, now, admitted_at, expires_at, revoked=False):
         """U exclusive, no new old admissions, and no extension by clock skew."""
         a, u = self.activate_at, self.previous_until
@@ -262,7 +264,13 @@ class Control:
                     self._audit('advance', link, current[0], 'OK', step)
                 self.db.commit()
         state = target if current != rows[0] else current[2]
-        return decision_from_rows(link, direction, identity, now, rows, current, state, self._keys())
+        emission_until = min(
+            (utc(json.loads(row[1])['activateAt']) for row in rows
+             if row[0] > current[0] and row[2] == 'SCHEDULED'),
+            default=None,
+        )
+        return decision_from_rows(link, direction, identity, now, rows, current, state, self._keys(),
+                                  emission_until=emission_until)
 
     def resume(self, link, attempt_id, resume_adapter=None):
         """Queue an audited operator request, not a financial state transition."""
@@ -279,7 +287,7 @@ class Control:
         return self._run('resume', link, None, action, attempt_id)
 
 
-def decision_from_rows(link, direction, identity, now, rows, current, state, keys):
+def decision_from_rows(link, direction, identity, now, rows, current, state, keys, *, emission_until=None):
     doc = json.loads(current[1])
     require(identity == doc['directions'][direction]['senderId'], 'authenticated integration identity')
     def build(item):
@@ -312,4 +320,4 @@ def decision_from_rows(link, direction, identity, now, rows, current, state, key
             keys = {kid: replace(key, state='VERIFY_ONLY') if kid in retired
                     and key.state == 'ACTIVE' else key for kid, key in keys.items()}
     return Decision(emission, (emission,) + previous, keys, state, a, u,
-                    doc['clockSkewSeconds'], doc['maxMessageAgeSeconds'])
+                    doc['clockSkewSeconds'], doc['maxMessageAgeSeconds'], emission_until)

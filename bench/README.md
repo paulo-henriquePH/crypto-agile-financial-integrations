@@ -1,4 +1,6 @@
-# Preparação do piloto S4-06 — sem execução de benchmark
+# Preparação do piloto S4-06
+
+O [roteiro S4-09](PILOTO.md) descreve o driver autenticado, a execução e as fontes das conexões persistentes. O material abaixo registra a preparação anterior, em S4-06.
 
 `manifest.schema.json` é JSON Schema Draft 2020-12; `example-manifest.json` é **modelo**, não manifesto de execução: a revisão ali é a base S4-01, não identifica uma execução desta árvore; substitua revisão, ambiente, bibliotecas, IDs de chave públicos, capacidade de TCP_INFO e parâmetros pela configuração real. Não publique resultados nem use `runId: preparation-only` para coleta. Validação requer `jsonschema` instalado no ambiente de testes; não instala nem inicia serviços.
 

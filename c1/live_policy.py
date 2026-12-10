@@ -41,6 +41,7 @@ def resolve(directory, link, response=False):
         current,
         current[2],
         registry(snapshot['keys']),
+        emission_until=(datetime.fromisoformat(snapshot['emissionUntil']) if snapshot.get('emissionUntil') else None),
     )
 
 

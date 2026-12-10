@@ -1095,7 +1095,10 @@ def run_checks(trace, report):
             "response-stopped-by-activation", "registration-headers-refused","create-headers-refused","create-response-stopped")]
         idle_errors = [e for e in peer_events if e.get("event") == "exchange_failed"
                        and isinstance(e.get("readDiagnostic"), dict) and e["readDiagnostic"].get("socketStatus") == "locally-closed"]
-        servers = server_exchanges(link, [e for e in peer_events if e not in idle_errors], report, peer_stops, activation, by_service)
+        custody_refusals = [e for e in idle_errors if link == "custodian" and e.get("errorType") == "AdmissionRefused"]
+        idle_errors = [e for e in idle_errors if e not in custody_refusals]
+        servers = server_exchanges(link, [e for e in peer_events if e not in idle_errors + custody_refusals],
+                                   report, peer_stops, activation, by_service)
         server_by_request = index(servers, "correlationId", link + " server request")
         finished = [r for r in by_service if r.get("messageId")]
         endpoint = index(finished, "correlationId", link + " completed request")
@@ -1134,25 +1137,34 @@ def run_checks(trace, report):
         if interruptions:
             from interrupted_response import delivery_stop, reconciliation_stop
             journal_ids = {row["request_id"] for row in pp[link+"_attempts"]}
+            delivery_stops = {
+                event["requestId"]: delivery_stop(link, event, pp[link+"_attempts"], by_service, endpoint, receipts,
+                                                  local_receipts, docs[link])
+                for event in interruptions if event["requestId"] in journal_ids
+            }
             for event in interruptions:
                 if link == "administrator" and event["action"] == "QUERY_ADMIN_RECORD" and event["requestId"] not in journal_ids:
                     evidence = reconciliation_stop(event, by_service, endpoint, server_by_request, receipts,
                                                    local_receipts, pp["reconciliations"], docs[link],
-                                                   (pp["administrator_attempts"], remote["inbox"], remote["snapshots"]))
+                                                   (pp["administrator_attempts"], remote["inbox"], remote["snapshots"]),
+                                                   delivery_stops=delivery_stops)
                     client_socket = evidence["clientConnectionId"]
                     require(client_socket not in stopped_reads, "two interrupted reads mapped to one closed socket")
                     stopped_reads[client_socket] = evidence
                 else:
-                    evidence = delivery_stop(link, event, pp[link+"_attempts"], by_service, endpoint, receipts,
-                                             local_receipts, docs[link])
+                    evidence = delivery_stops[event["requestId"]]
                 ids = {event["requestId"],event["candidateResponseId"]}
                 require(not ids.intersection(all_requests | all_responses), "interrupted message ID reused")
                 all_requests.add(event["requestId"])
                 all_responses.add(event["candidateResponseId"])  # Reserve the unsent candidate ID against reuse.
                 report["interruptedResponses"].append(evidence)
-        from refused_headers import refused_registration
-        rejected = index((refused_registration(event, servers, by_service, pp["administrator_attempts"], docs[link])
-                          for event in header_refusals), "requestId", "refused request")
+        from refused_headers import refused_custody_query, refused_registration
+        rejected = index([
+            *(refused_registration(event, servers, by_service, pp["administrator_attempts"], docs[link])
+              for event in header_refusals),
+            *(refused_custody_query(event, servers, by_service, pp["custodian_attempts"], docs[link])
+              for event in custody_refusals),
+        ], "requestId", "refused request")
         require(not set(rejected).intersection(set(receipts) | refused_ids), "refused request was received or reused")
         refused_ids.update(rejected)
         report["refusedRegistrations"].extend(rejected.values())

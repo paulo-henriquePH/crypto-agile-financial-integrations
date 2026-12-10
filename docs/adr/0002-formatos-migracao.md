@@ -86,6 +86,8 @@ O [escopo](../sprint-3/scope.md#limites-e-decisões-em-aberto) deixou para a S3-
 
 ## Ativação operacional e resposta em troca antiga — S4-01
 
+A leitura local devolve também o instante da próxima ativação agendada para o enlace. O emissor confere o relógio após receber a decisão. Se o relógio já alcançou esse limite, a resposta preparada com a versão anterior é recusada, mesmo que o banco tenha lido a versão vigente antes da ativação. A migração 011 acrescenta somente esse instante ao resultado do leitor autorizado.
+
 **Status:** decisão de desenho para implementação; não validada em carga. **Base:** `1d86a1b818efdebd2aad39092474f49504e76c6d` (`develop`, 2026-12-07). A [SPEC §5](../../SPEC.md#migração-e-rotação) e as [interfaces S4-01](../sprint-4/scope.md#interfaces-e-responsabilidades-s4-01) fixam os critérios.
 
 **Problema e alternativas:** o C1 atual abre uma sessão por troca e a fronteira exige uma versão estática e o grupo TLS da sessão igual ao da política da mensagem. A inferência da resposta a partir da rota do pedido antigo, a ativação unilateral com fallback ou a reescrita de envelopes persistidos parecem convenientes, mas violam a separação de direções, a correlação, a janela e a proveniência. Escolhemos decisão local persistida por integração/direção e versão; transporte fixa a admissão e o grupo observado da sessão; o verificador da resposta seleciona a política de **saída atual do par**, correlaciona com o pedido original e distingue essa política do canal antigo. Se a troca não suportar a resposta atual, encerra inconclusiva e consulta de novo, sem emitir resposta antiga para salvar a conexão.

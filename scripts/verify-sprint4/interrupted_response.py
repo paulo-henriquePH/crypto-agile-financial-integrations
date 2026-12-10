@@ -86,7 +86,7 @@ def recovered_query_identity(failed,recovery):
             recovery['business_digest'],recovery['instruction_version'],recovery['recipient'])
 
 
-def reconciliation_stop(event, clients, endpoints, servers, receipts, returns, reconciliations, docs, registration=None):
+def reconciliation_stop(event, clients, endpoints, servers, receipts, returns, reconciliations, docs, registration=None, *, delivery_stops=None):
     """Join the independent read (no delivery journal) by its unique admitted TLS stream."""
     from financial_trace import check_authenticated_request, check_emission, check_exchange, digest, require, timestamp
     op, req, candidate = event['operationId'], event['requestId'], event['candidateResponseId']
@@ -148,11 +148,11 @@ def reconciliation_stop(event, clients, endpoints, servers, receipts, returns, r
             and timestamp(cc['admittedAt']) <= admitted and cc['admittedPolicyVersion'] == sc['admittedPolicyVersion'] == 1,
             'unproven interrupted reconciliation client read')
     check_authenticated_request('administrator', req, cm, sm, docs)
-    # The server consumed the request records. Client SSL teardown may write an additional alert.
+    # Client teardown can write an additional record independently of whether the server signed.
     # No application response or TLS record travelled from server to client on this admission.
     c0, c1, s0, s1 = cm['tls']['start'], cm['tls']['final'], sm['tls']['start'], sm['tls']['final']
     ack_delta = c1['tcpBytesAcked'] - s1['bytesRead']
-    require(ack_delta == 0 or (signed and ack_delta == 24 and c1['bytesWritten'] == c1['tcpBytesAcked']
+    require(ack_delta == 0 or (ack_delta == 24 and c1['bytesWritten'] == c1['tcpBytesAcked']
                                and c1['tcpBytesReceived'] == c1['bytesRead'] + 1),
             'unexpected client TCP acknowledgement beyond the committed read')
     require(0 < c0['bytesWritten'] == s0['bytesRead'] < s1['bytesRead'] <= c1['tcpBytesAcked'] <= c1['bytesWritten']
@@ -187,7 +187,7 @@ def reconciliation_stop(event, clients, endpoints, servers, receipts, returns, r
             'unbound terminal reconciliation snapshot')
     register_id = None
     if existing:
-        register_id = confirmed_snapshot(registration, op, receipts[req], endpoints, servers, receipts, returns, matches[0], docs)
+        register_id = confirmed_snapshot(registration, op, receipts[req], endpoints, servers, receipts, returns, matches[0], docs, delivery_stops or {})
     return dict(link='administrator', source='platform-reconciliation', registrationRequestId=register_id, operationId=op, action=event['action'],
                 requestId=req, requestHash=receipt['digest'], candidateResponseId=candidate, candidateStatus=receipt['status'],
                 candidateCode=receipt['fault_code'], candidateSigned=bool(signed), encryptedResponseBytes=0,
@@ -196,7 +196,7 @@ def reconciliation_stop(event, clients, endpoints, servers, receipts, returns, r
                 recoveryRequestId=query, recoveryResponseId=reply, recoveryResponseHash=answer['digest'])
 
 
-def confirmed_snapshot(registration, op, query_receipt, endpoints, servers, receipts, returns, matched, docs):
+def confirmed_snapshot(registration, op, query_receipt, endpoints, servers, receipts, returns, matched, docs, delivery_stops):
     from hashlib import sha256
     import json
     from financial_trace import check_exchange, digest, require, timestamp
@@ -205,25 +205,33 @@ def confirmed_snapshot(registration, op, query_receipt, endpoints, servers, rece
     require(len(history) == 1, 'original SOAP lookup lacks unique registration')
     row = history[0]
     req, reply = row['request_id'], row['response_id']
-    client, server = endpoints[req], servers[req]
     intent = [r for r in inbox if r['operation_id'] == op]
     snapshot = [r for r in snapshots if r['operation_id'] == op]
     # The receiver serializes registration and lookup under the same operation lock. Its durable
     # QUERY result 200 requires an existing snapshot; received_at is transaction start, not commit time.
-    require(row['outcome'] == client['result'] == 'CONFIRMED' and row['code'] is None
-            and client['service'] == 'platform-administrator' and client['action'] == 'REGISTER_OPERATION'
-            and client['operationId'] == server['operationId'] == op and client['attemptId'] == row['id']
-            and client['messageId'] == reply and row['correlation_id'] == client['correlationId'] == req
-            and client['requestWrite']['wireHash'] == row['request_hash'] == receipts[req]['digest']
-            and row['response_hash'] == returns[reply]['digest'] == server['write']['wireHash']
-            and all(digest(h) for h in (row['request_hash'], row['response_hash'], row['business_digest']))
-            and receipts[req]['status'] == server['status'] == 200 and server['code'] is None
-            and returns[reply]['kind'] == 'ADMINISTRATOR_RESPONSE' and returns[reply]['operation_id'] == op
-            and returns[reply]['correlation'] == req and timestamp(receipts[req]['received_at']) <= timestamp(query_receipt['received_at'])
+    require(digest(row['request_hash']) and digest(row['business_digest'])
+            and row['request_hash'] == receipts[req]['digest'] and receipts[req]['status'] == 200
+            and timestamp(receipts[req]['received_at']) <= timestamp(query_receipt['received_at'])
             and len(intent) == len(snapshot) == 1 and intent[0]['digest'] == row['business_digest']
-            and snapshot[0]['snapshot'] == matched['administrator_snapshot'] and snapshot[0]['snapshot']['state'] == 'SETTLED'
-            and check_exchange('administrator', client, server, docs) == 1,
+            and snapshot[0]['snapshot'] == matched['administrator_snapshot'] and snapshot[0]['snapshot']['state'] == 'SETTLED',
             'original SOAP result not bound to committed registration and terminal snapshot')
+    if row['outcome'] == 'RETRY':
+        stop = delivery_stops.get(req, {})
+        require(stop.get('operationId') == op and stop.get('action') == 'REGISTER_OPERATION'
+                and stop.get('requestHash') == row['request_hash'] and reply is None,
+                'registration without response lacks independently verified v2 recovery')
+    else:
+        client, server = endpoints[req], servers[req]
+        require(row['outcome'] == client['result'] == 'CONFIRMED' and row['code'] is None
+                and client['service'] == 'platform-administrator' and client['action'] == 'REGISTER_OPERATION'
+                and client['operationId'] == server['operationId'] == op and client['attemptId'] == row['id']
+                and client['messageId'] == reply and row['correlation_id'] == client['correlationId'] == req
+                and client['requestWrite']['wireHash'] == row['request_hash']
+                and digest(row['response_hash']) and row['response_hash'] == returns[reply]['digest'] == server['write']['wireHash']
+                and server['status'] == 200 and server['code'] is None and returns[reply]['kind'] == 'ADMINISTRATOR_RESPONSE'
+                and returns[reply]['operation_id'] == op and returns[reply]['correlation'] == req
+                and check_exchange('administrator', client, server, docs) == 1,
+                'original SOAP registration response not verified')
     snap = snapshot[0]['snapshot']
     # This SOAP snapshot contains ASCII schema keys, a boleta and string values only.
     # Within this domain Python's compact sorted UTF-8 JSON equals the receiver's JCS digest input.

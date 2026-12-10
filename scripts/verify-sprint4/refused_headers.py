@@ -65,3 +65,69 @@ def refused_registration(event, peers, clients, attempts, docs):
             and timestamp(absence['finished_at']) <= timestamp(replacement['started_at']), 'invalid recovery of refused SOAP registration')
     return dict(requestId=req, requestHash=row['request_hash'], localSocket=cc['connectionId'], remoteSocket=sc['connectionId'],
                 refusedAt=event['refusedAt'], absenceId=absence['response_id'], replacementId=replacement['request_id'])
+
+
+def refused_custody_query(event, peers, clients, attempts, docs):
+    """Prove refusal before a query body was read, and recovery without repeating submission."""
+    from financial_trace import check_emission, index, local_request_evidence, require, timestamp
+
+    d = event['readDiagnostic']
+    before, after, framing = d['beforeRead'], d['afterRead'], d['framing']
+    a = timestamp(docs[2]['activateAt'])
+    stopped = timestamp(after['at'])
+    require(event['service'] == 'custodian' and event['errorType'] == 'AdmissionRefused'
+            and [f[:2] for f in event['frames']][-2:] == [['transport.py', 'receive'], ['transport.py', 'admit']]
+            and d['connectionPolicy'] == 1 and d['socketStatus'] == 'locally-closed'
+            and before['descriptor'] >= 0 and after['descriptor'] == -1
+            and before['states'] == ['DONE', 'DONE'] and after['states'] == ['SEND_RESPONSE', 'SEND_BODY']
+            and before['active'] is after['active'] is None
+            and framing['headersParsed'] is True and framing['bodyRead'] == 0
+            and 0 < after['encryptedInput'] - before['encryptedInput'] < framing['contentLength']
+            and after['encryptedOutput'] == before['encryptedOutput']
+            and timestamp(before['at']) < a <= stopped <= timestamp(event['at']),
+            'unproven custody query header refusal')
+    prior = max((r for r in peers if r['metrics']['connection']['connectionId'] == d['connectionId']),
+                key=lambda r: timestamp(r['metrics']['connection']['admittedAt']))
+    remote = prior['metrics']['connection']
+    previous = index((c for c in clients if c.get('messageId')), 'correlationId', 'prior custody request')[prior['correlationId']]
+    local = previous['metrics']['connection']
+    require(remote['admittedAt'] == before['lastAdmittedAt'] == after['lastAdmittedAt']
+            and (before['localPort'], before['peerPort']) == (local['peerPort'], local['localPort'])
+            and (before['localPort'], before['peerPort']) == (remote['localPort'], remote['peerPort'])
+            and timestamp(prior['at']) <= timestamp(before['at'])
+            and d['observed']['verifyCode'] == 0
+            and all(d['observed'][k] == prior['metrics']['observed'][k]
+                    for k in ('protocol', 'group', 'ciphersuite', 'peerDnsSan')),
+            'unpaired previously authenticated custody connection')
+    candidates = [r for r in clients if r.get('result') == 'FAILED'
+                  and (r.get('metrics') or {}).get('connection', {}).get('connectionId') == local['connectionId']
+                  and timestamp(r['at']) >= stopped]
+    require(len(candidates) == 1, 'unpaired custody query refusal')
+    end = candidates[0]
+    row = index(attempts, 'id', 'custody attempt')[end['attemptId']]
+    req = row['request_id']
+    m = end['metrics']
+    require(row['action'] == end['action'] == 'QUERY_INSTRUCTION'
+            and row['code'] == end['code'] == 'CONNECTION_LOST' and row['outcome'] == 'RETRY'
+            and row['response_id'] is row['response_hash'] is row['authority_id'] is None
+            and req == end['correlationId'] == row['correlation_id'] == str(UUID(req))
+            and row['operation_id'] == end['operationId']
+            and row['policy_version'] == m['connection']['admittedPolicyVersion'] == m['policy']['outbound']['version'] == 1
+            and not end.get('messageId') and not m['sizes'].get('http.bodyReceived') and 'inbound' not in m['policy']
+            and m['sizes']['http.bodySent'] == [framing['contentLength']]
+            and m['tls']['start']['bytesRead'] == m['tls']['final']['bytesRead'] == before['encryptedOutput']
+            and m['tls']['start']['bytesWritten'] == before['encryptedInput'] < after['encryptedInput'] < m['tls']['final']['bytesWritten']
+            and local_request_evidence(row, end) == 'written'
+            and timestamp(end['requestWrite']['afterWrite']) < a <= stopped <= timestamp(row['finished_at']),
+            'custody query was not paired with a pre-activation write and refused header')
+    check_emission('custodian', req, 'request', m, docs)
+    later = sorted((r for r in attempts if r['operation_id'] == row['operation_id'] and r['id'] > row['id']),
+                   key=lambda r: r['id'])
+    require(len(later) == 1 and later[0]['action'] == 'QUERY_INSTRUCTION'
+            and later[0]['outcome'] == 'PROJECTED' and later[0]['authority_id'] is None
+            and later[0]['policy_version'] == later[0]['response_policy_version'] == 2
+            and later[0]['business_digest'] == row['business_digest']
+            and stopped <= timestamp(row['finished_at']) <= timestamp(later[0]['started_at']),
+            'refused custody query lacks authenticated v2 projection')
+    return dict(requestId=req, requestHash=row['request_hash'], localSocket=local['connectionId'],
+                remoteSocket=remote['connectionId'], refusedAt=after['at'], recoveryRequestId=later[0]['request_id'])

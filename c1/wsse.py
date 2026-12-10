@@ -48,15 +48,20 @@ def encode(content, sign):
 
 def _encode(content, sign):
     old = content.getroottree().getroot()
+    target = old.find(S + 'Body')
+    message = content.getparent()
+    message.getparent().replace(message, content)
+    return sign_body(target, sign)
+
+
+def sign_body(target, sign):
+    """Restricted XMLDSig for one local SOAP Body, independent of its operation."""
     root = etree.Element(S + 'Envelope', nsmap={'s': strip_namespace(S), 'c': strip_namespace(C),
                         'wsse': strip_namespace(WSSE), 'wsu': strip_namespace(WSU), 'ds': strip_namespace(DS)})
     header = child(root, S + 'Header')
     security = child(header, WSSE + 'Security', **{S + 'mustUnderstand': 'true'})
-    target = old.find(S + 'Body')
     root.append(target)
     target.set(WSU + 'Id', BODY_ID)
-    message = content.getparent()
-    message.getparent().replace(message, content)
     sig = child(security, DS + 'Signature')
     info = child(sig, DS + 'SignedInfo')
     child(info, DS + 'CanonicalizationMethod', Algorithm=EXC)
@@ -101,7 +106,7 @@ def _content_schema():
     return etree.XMLSchema(file=str(ROOT / 'contracts/schemas/xml/signed-content.xsd'))
 
 
-def decode(wire, kid):
+def read_signed_body(wire):
     root = read_envelope(wire)
     header, target = shape(root, S + 'Envelope', (S + 'Header', S + 'Body'))
     # Only this specific Body can be a signature target; no wildcard resolver.
@@ -125,6 +130,13 @@ def decode(wire, kid):
     shape(digest, DS + 'DigestValue', leaf=True)
     shape(value, DS + 'SignatureValue', leaf=True)
 
+    require(target.attrib == {WSU + 'Id': BODY_ID}, 'wrong signature target')
+    require(compare_digest(b64(digest, 32), sha256(_canonical(target)).digest()), 'invalid signature')
+    return target, _canonical(info), b64(value, 64)
+
+
+def decode(wire, kid):
+    target, signed_info, signature = read_signed_body(wire)
     fault = len(target) == 1 and target[0].tag == S + 'Fault'
     node, = shape(target, S + 'Body', (S + 'Fault' if fault else C + 'SignedContent',),
                   attrs={WSU + 'Id': BODY_ID})
@@ -143,5 +155,4 @@ def decode(wire, kid):
     require(fault == (p['messageType'] == 'ERROR'), 'SOAP Fault/type')
     require(p['signatureProfile'] == 'ECDSA' and p['signers'] == [dict(algorithm=ECDSA, keyId=kid)],
             'unexpected profile')
-    require(compare_digest(b64(digest, 32), sha256(_canonical(target)).digest()), 'invalid signature')
-    return StandardMessage(node, (_canonical(info),), 'ECDSA', ((ECDSA, kid, b64(value, 64)),)), p, payload
+    return StandardMessage(node, (signed_info,), 'ECDSA', ((ECDSA, kid, signature),)), p, payload

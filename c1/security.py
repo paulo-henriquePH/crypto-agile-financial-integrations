@@ -442,7 +442,9 @@ class Boundary:
 
     def require_current_emission(self, session=None):
         decision = self.resolve() if self.resolve else None
-        if decision is not None and decision.emission != self.policy:
+        cutoff = getattr(decision, 'emission_until', None)
+        if decision is not None and (decision.emission != self.policy or
+                                     (cutoff is not None and self.clock() >= cutoff)):
             raise EmissionPolicyChanged('emission policy changed')
         if session is not None and getattr(session.link, 'connection_version', self.policy.version) != self.policy.version:
             raise EmissionPolicyChanged('session policy differs from prepared message')

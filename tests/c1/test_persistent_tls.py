@@ -95,6 +95,41 @@ class PersistentTLS(unittest.TestCase):
         self.assertIs(raised.exception, failure)
         self.assertFalse(owner.contexts)
 
+    def test_counters_are_read_before_policy_can_drain_a_completed_exchange(self):
+        from c1 import metrics
+
+        observed = {
+            "group": "X25519",
+            "protocol": "TLSv1.3",
+            "ciphersuite": "TLS_AES_256_GCM_SHA384",
+            "sessionReused": False,
+            "sessionHasTicket": False,
+            "sessionResumable": False,
+            "earlyDataStatus": "SSL_EARLY_DATA_NOT_SENT",
+        }
+        for server in (False, True):
+            with self.subTest(server=server):
+                state = ["1"]
+                channel = Mock()
+                link = AdmissionLink(channel, observed, server=server,
+                                     policy=lambda: Decision(state[0], "X25519", None),
+                                     connection_id="synthetic", timeout=10, clock=Clock())
+                link.admit(object())
+                state[0] = "2"
+
+                def snapshot():
+                    self.assertFalse(link.drain())
+                    channel.sock.close.assert_not_called()
+
+                with patch.object(metrics, "finish_exchange", side_effect=snapshot) as final:
+                    if server:
+                        link.send(h11.Response(status_code=200, headers=[]), b"")
+                    else:
+                        link.receive(h11.Response)
+                final.assert_called_once_with()
+                self.assertTrue(link.drain())
+                channel.sock.close.assert_called_once_with()
+
     def test_same_group_version_isolation_and_expired_drain(self):
         class FakeLink:
             def __init__(self):

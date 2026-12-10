@@ -12,17 +12,14 @@ def _natural(value):
     return type(value) is int and value >= 0
 
 
-def validate_pair(client, server, security, *, persistent=False, tcp_required=True):
+def validate_pair(client, server, security, *, persistent=False, tcp_required=True, first=True, directions=None):
     """Return explicit invalidation reasons; never discard invalid samples.
 
-    Persistent connections need per-exchange counter snapshots *and* one
-    handshake per session. S3-07 only supports new-connection-per-exchange:
-    reject persistent records until a dedicated witness is integrated.
+    For persistent sessions the caller supplies the position in the observed
+    sequence, including warmup. The first sample contains the handshake.
     """
-    if persistent:
-        return ["persistent per-exchange TLS witness not implemented by S3-07"]
+    stages = (("handshake",) if first or not persistent else ()) + (("start",) if persistent else ()) + ("final",)
     problems = []
-    expected = SIGNATURES[security["profile"]]
     for side, line in (("client", client), ("server", server)):
         m = line.get("metrics")
         if not isinstance(m, dict):
@@ -30,18 +27,22 @@ def validate_pair(client, server, security, *, persistent=False, tcp_required=Tr
             continue
         if (m.get("schema"), m.get("clock")) != (SCHEMA, CLOCK):
             problems.append(f"{side}: metrics schema/clock")
-        if m.get("connection", {}).get("regime") != "new-connection-per-exchange" or m.get("connection", {}).get("role") != side:
+        if m.get("connection", {}).get("regime") != ("persistent" if persistent else "new-connection-per-exchange") or m.get("connection", {}).get("role") != side:
             problems.append(f"{side}: connection regime/role")
         observed = m.get("observed") or {}
-        if (observed.get("protocol"), observed.get("group"), observed.get("ciphersuite")) != (
-                "TLSv1.3", security["tlsGroup"], security["tlsSuite"]):
+        if (observed.get("protocol"), str(observed.get("group")).casefold(), observed.get("ciphersuite")) != (
+                "TLSv1.3", security["tlsGroup"].casefold(), security["tlsSuite"]):
             problems.append(f"{side}: TLS mismatch")
         policies = m.get("policy") or {}
-        if not policies or any(
-                (p.get("wireFormat"), p.get("signatureProfile"), p.get("version"), p.get("tlsGroup")) !=
-                (security["binding"], security["profile"], security["policyVersion"], security["tlsGroup"])
-                for p in policies.values()):
-            problems.append(f"{side}: policy mismatch")
+        configured = (directions[side] if directions is not None else
+                      {d: security for d in ("outbound","inbound")})
+        for name, decision in policies.items():
+            spec = configured.get(name, security)
+            if (decision.get("wireFormat"), decision.get("signatureProfile"), decision.get("version"), decision.get("tlsGroup")) != (
+                    spec["binding"], spec["profile"], spec["policyVersion"], spec["tlsGroup"]):
+                problems.append(f"{side}: policy mismatch")
+        if not policies or directions is not None and set(policies) != set(configured):
+            problems.append(f"{side}: missing directional policy")
         if not _natural(m.get("totalNs")):
             problems.append(f"{side}: total/clock")
         timings = m.get("timings") or {}
@@ -51,7 +52,7 @@ def validate_pair(client, server, security, *, persistent=False, tcp_required=Tr
                 (_natural(m.get("totalNs")) and sum(t.get("ns", 0) for t in timings.values()
                                                       if isinstance(t, dict)) > m["totalNs"])):
             problems.append(f"{side}: exclusive segments")
-        if timings.get("tls.handshake", {}).get("count") != 1:
+        if timings.get("tls.handshake", {}).get("count", 0) != (1 if first or not persistent else 0):
             problems.append(f"{side}: handshake count")
         sizes = m.get("sizes")
         if (not isinstance(sizes, dict) or set(sizes) != set(SIZES) or
@@ -60,16 +61,18 @@ def validate_pair(client, server, security, *, persistent=False, tcp_required=Tr
             problems.append(f"{side}: HTTP body sizes missing or invalid (bytes)")
         mechanisms = m.get("mechanisms") or {}
         for direction in ("signed", "verified"):
+            spec = configured["outbound" if direction=="signed" else "inbound"]
+            expected = SIGNATURES[spec["profile"]]
             actual = mechanisms.get(direction)
             if not isinstance(actual, list) or [(s.get("algorithm"), s.get("signatureBytes"),
                                                    s.get("publicKeyBytes")) for s in actual] != expected or any(
-                    not s.get("keyId") or s["keyId"] not in security["keyIds"] for s in actual):
+                    not s.get("keyId") or s["keyId"] not in spec["keyIds"] for s in actual):
                 problems.append(f"{side}: {direction} signatures/keys")
         tls = m.get("tls") or {}
-        if set(tls) != {"handshake", "final"}:
+        if set(tls) != set(stages):
             problems.append(f"{side}: TLS counter stages")
         else:
-            for stage in ("handshake", "final"):
+            for stage in stages:
                 snapshot = tls[stage]
                 if (not isinstance(snapshot, dict) or set(snapshot) != set(TLS_FIELDS) or
                         not all(_natural(snapshot.get(k)) for k in ("bytesRead", "bytesWritten")) or
@@ -81,10 +84,12 @@ def validate_pair(client, server, security, *, persistent=False, tcp_required=Tr
                     problems.append(f"{side}: {stage} TLS/TCP source")
                 elif tcp_required and snapshot["tcpInfo"] != "kernel":
                     problems.append(f"{side}: TCP_INFO unavailable")
-            if not any(f"{side}: {s} TLS/TCP source" in problems for s in ("handshake", "final")):
-                if any(tls["final"][k] < tls["handshake"][k] for k in ("bytesRead", "bytesWritten")):
+            if persistent and first and tls.get("handshake") != tls.get("start"):
+                problems.append(f"{side}: handshake differs from exchange start")
+            if not any(f"{side}: {s} TLS/TCP source" in problems for s in stages):
+                if any(tls["final"][k] < tls[stages[-2]][k] for k in ("bytesRead", "bytesWritten")):
                     problems.append(f"{side}: TLS counters decreased")
-                if tls["handshake"]["tcpInfo"] != tls["final"]["tcpInfo"]:
+                if tls[stages[-2]]["tcpInfo"] != tls["final"]["tcpInfo"]:
                     problems.append(f"{side}: TCP source changed")
         process = m.get("process") or {}
         if not all(_natural(process.get(k)) for k in (
@@ -95,7 +100,7 @@ def validate_pair(client, server, security, *, persistent=False, tcp_required=Tr
         if (c["connection"].get("localPort"), c["connection"].get("peerPort")) != (
                 s["connection"].get("peerPort"), s["connection"].get("localPort")):
             problems.append("connection ports do not pair")
-        for stage in ("handshake", "final"):
+        for stage in stages:
             if c["tls"][stage]["bytesWritten"] != s["tls"][stage]["bytesRead"] or s["tls"][stage]["bytesWritten"] != c["tls"][stage]["bytesRead"]:
                 problems.append(f"{stage}: TLS bytes do not pair")
         if ((c.get("sizes") or {}).get("http.bodySent") != (s.get("sizes") or {}).get("http.bodyReceived") or

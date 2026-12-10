@@ -148,7 +148,7 @@ class SourcesTests(unittest.TestCase):
                     "tlsGroup": "X25519", "tlsSuite": "TLS_AES_256_GCM_SHA384",
                     "keyIds": ["synthetic"]}
         self.assertIn("client: missing metrics", validate_pair({}, {}, security))
-        self.assertIn("persistent per-exchange TLS witness not implemented by S3-07",
+        self.assertIn("client: missing metrics",
                       validate_pair({}, {}, security, persistent=True))
 
     def test_s3_07_real_synthetic_sample_and_discrepancy(self):

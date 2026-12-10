@@ -5,6 +5,7 @@ from time import monotonic
 from threading import Condition, Event, Thread
 import h11
 
+from . import metrics
 from .security import JSON, JWS, SOAP, Route, fields, body, parse, require
 
 
@@ -97,7 +98,6 @@ class AdmissionLink:
         self.active = Admission(self.connection_id, now, decision.version, self.group,
                                 monotonic() + self.timeout)
         self.last_admission = self.active
-        from . import metrics
         metrics.admission(self.active)
         return self.active.deadline
 
@@ -107,7 +107,9 @@ class AdmissionLink:
                     'response without admitted request')
             try:
                 require(monotonic() < self.active.deadline, 'admission timeout')
-                return self.link.send(headers, data, **kwargs)
+                result = self.link.send(headers, data, **kwargs)
+                metrics.finish_exchange()
+                return result
             except BaseException:
                 self.poisoned = True
                 raise
@@ -139,7 +141,10 @@ class AdmissionLink:
         require(header_type is h11.Response and self.active is not None,
                 'response without admitted request')
         try:
-            return self.link.receive(header_type, deadline=self.active.deadline)
+            result = self.link.receive(header_type, deadline=self.active.deadline)
+            # Capture counters before policy drain can close the now-idle socket.
+            metrics.finish_exchange()
+            return result
         except BaseException:
             self.poisoned = True
             raise
