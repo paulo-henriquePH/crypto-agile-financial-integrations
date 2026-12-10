@@ -1,0 +1,84 @@
+{
+  "schema": "cafi-bench-manifest/1",
+  "runId": "equivalent-C1-REST-persistent-0-32-BENCH_ECHO",
+  "revision": "2194b77f51b493577eb2285790d8de6940e0f2fa",
+  "environment": {
+    "host": "cafi-piloto-cpu",
+    "os": "Linux-7.0.14-orbstack-00380-ga7e0a2dc9535-aarch64-with-glibc2.39",
+    "runtime": "{\"affinity\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], \"compose\": \"2.40.3+ds1-0ubuntu1~24.04.1\", \"docker\": \"29.1.3\", \"engineArchitecture\": \"aarch64\", \"engineCPUs\": \"12\", \"memoryBytes\": \"12599844864\"}",
+    "cpu": "{\"Architecture:\": \"aarch64\", \"CPU max MHz:\": \"2000.0000\", \"CPU min MHz:\": \"2000.0000\", \"CPU(s):\": \"12\", \"Model name:\": \"-\", \"On-line CPU(s) list:\": \"0-11\", \"Socket(s):\": \"-\", \"Thread(s) per core:\": \"1\", \"Vendor ID:\": \"Apple\"}",
+    "images": {
+      "cafi-migration-peer:v2": "sha256:f3f3e55eadf0955c6558182628a63091c7765c73bd4cce321afca80b1d6ff601",
+      "cafi-platform:s4-live": "sha256:e3061ad234645bee2e27cd432bb18e706725ab42a0d187d291f974f6ea9ceffa",
+      "cafi-custodian:s4-live": "sha256:ab0d9be924802fed8d8da1f13758d2ac2e99b360f96dee137983c8cb9ef8bdee",
+      "cafi-administrator:s4-live": "sha256:ea7a6585841983527618189796f32d0edb7b79654472eb2dddf6358fe1226948"
+    },
+    "libraries": {
+      "python": "3.13.11 (main, Feb  3 2026, 05:49:53) [GCC 12.2.0]",
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+      "h11": "0.16.0",
+      "lxml": "6.1.3",
+      "jsonschema": "4.23.0",
+      "rfc8785": "0.1.4"
+    }
+  },
+  "seed": 409,
+  "scenario": {
+    "kind": "equivalent",
+    "cell": "C1",
+    "protocol": "REST",
+    "connection": "persistent",
+    "operation": "BENCH_ECHO"
+  },
+  "sampling": {
+    "independentRuns": 3,
+    "primitiveSamples": 100,
+    "tlsConnections": 24,
+    "flowCycles": 24,
+    "warmupPrimitiveIterations": 100,
+    "warmupPrimitiveSeconds": 1,
+    "warmupTlsConnections": 4,
+    "warmupFlowCycles": 4,
+    "interleaveSeed": 410
+  },
+  "load": {
+    "ratePerSecond": 8,
+    "durationSeconds": 3,
+    "clients": 32,
+    "queueLimit": 32,
+    "timeoutSeconds": 10,
+    "drainSeconds": 10,
+    "ramp": [
+      {
+        "ratePerSecond": 2,
+        "durationSeconds": 1
+      }
+    ]
+  },
+  "network": {
+    "mode": "loopback",
+    "rttMs": 0,
+    "parameters": {}
+  },
+  "security": {
+    "binding": "jws",
+    "profile": "ECDSA",
+    "tlsGroup": "X25519",
+    "tlsSuite": "TLS_AES_256_GCM_SHA384",
+    "policyVersion": 1,
+    "keyIds": [
+      "client-ec",
+      "server-ec"
+    ]
+  },
+  "financialClock": "synthetic-clock-not-used-in-equivalent-operation",
+  "sources": {
+    "metricsSchema": "cafi-s3-07-measures/1",
+    "tcpInfoRequired": true,
+    "pairTlsBytes": true
+  },
+  "restarts": {
+    "betweenRuns": true,
+    "procedure": "Fresh generator and peer processes, PKI and TCP sessions per repetition."
+  }
+}

@@ -9,8 +9,9 @@ from uuid import UUID
 import h11
 import psycopg
 
+from c1.financial_transport import serve_socket
 from c1 import metrics
-from c1.runtime import connect, body
+from c1.runtime import body
 from c1.security import Absent, Forbidden, InvalidRoute, Request, Route
 from c1.transport import send_response
 from .messages import CREDENTIAL, SECRET, boundary, envelope
@@ -25,7 +26,7 @@ def empty(session, status, service='platform', error=None):
                           error=type(error).__name__ if error else None, metrics=metrics.take())), flush=True)
 
 
-def error_context(wire, route, session, code):
+def error_context(wire, route, session, code, incoming):
     """Recover only error correlation, never a grant or business content."""
     parsed, p, _ = incoming.parse_wire(wire, route, validate=False)
     action, op = p['messageType'], p.get('operationId')
@@ -41,9 +42,10 @@ def error_context(wire, route, session, code):
 
 def handle(session):
     head, wire = session.link.receive(h11.Request)
+    incoming = boundary(False, 'platform', admission=getattr(session.link, 'active', None))
     route = Route.from_request(head)
     try:
-        ctx, outcome = transact(wire, route, session)
+        ctx, outcome = transact(wire, route, session, incoming)
     except InvalidRoute as exc:
         # No scope resolver has run. Sign for the authenticated attempt, not
         # for the UUID supplied in the HTTP path.
@@ -51,12 +53,12 @@ def handle(session):
         outcome = store.error(ctx, 400, 'INVALID_SCHEMA')
     except psycopg.Error:
         # Includes permission lookup, final receipt INSERT, and commit failures.
-        ctx = error_context(wire, route, session, 'UNAVAILABLE')
+        ctx = error_context(wire, route, session, 'UNAVAILABLE', incoming)
         outcome = store.error(ctx, 503, 'UNAVAILABLE')
     except (ValueError, KeyError, TypeError, OverflowError) as exc:
         if str(exc) == 'envelope schema':
             try:
-                ctx = error_context(wire, route, session, 'INVALID_SCHEMA')
+                ctx = error_context(wire, route, session, 'INVALID_SCHEMA', incoming)
             except (ValueError, KeyError, TypeError, AttributeError) as error:
                 empty(session, 400, error=error)
                 return
@@ -65,14 +67,16 @@ def handle(session):
             auth = str(exc) in ('invalid signature', 'validity', 'direction', 'unauthorized key', 'inactive key')
             empty(session, 401 if auth else 400, error=exc)
             return
+    outgoing = boundary(True, 'platform')
     status, op, payload = outcome
     typ = 'ERROR' if status >= 400 else ctx.action + '_RESULT'
     template = envelope(outgoing.policy, typ, payload, op, ctx.message)
-    response_wire = send_response(session, outgoing, route, ctx, template, SECRET, status)
+    response_route = outgoing.route(ctx.action, ctx.operation)
+    response_wire = send_response(session, outgoing, response_route, ctx, template, SECRET, status)
     protected = json.loads(template)['protected']
     print(json.dumps(dict(service='platform', at=store.stamp(), correlationId=ctx.message,
         messageId=protected['messageId'], operationId=op, instructionVersion=1, sender=ctx.sender,
-         action=ctx.action, policyVersion=1, keyId=outgoing.policy.signers[0][1],
+         action=ctx.action, policyVersion=outgoing.policy.version, keyId=outgoing.policy.signers[0][1],
          keyIds=[kid for _, kid in outgoing.policy.signers], requestBytes=len(wire), responseBytes=len(response_wire),
          group=session.observation['group'], protocol=session.observation['protocol'],
          ciphersuite=session.observation['ciphersuite'], wireFormat=outgoing.policy.wire,
@@ -80,7 +84,7 @@ def handle(session):
          metrics=metrics.take())), flush=True)
 
 
-def transact(wire, route, session):
+def transact(wire, route, session, incoming):
     with ExitStack() as stack:
         db = None
         def lookup(ref):
@@ -111,8 +115,7 @@ def transact(wire, route, session):
 
 class Handler(socketserver.BaseRequestHandler):
     def handle(self):
-        with connect(CREDENTIAL, 'platform', self.request, server=True, peer_dns='manager.cafi.test') as session:
-            handle(session)
+        serve_socket(CREDENTIAL, 'platform', self.request, 'manager.cafi.test', handle)
 
 
 class Server(socketserver.ThreadingTCPServer):
@@ -122,6 +125,5 @@ class Server(socketserver.ThreadingTCPServer):
 
 
 if __name__ == '__main__':
-    incoming, outgoing = boundary(False), boundary(True)
     with Server(('0.0.0.0', 8443), Handler) as server:
         server.serve_forever()

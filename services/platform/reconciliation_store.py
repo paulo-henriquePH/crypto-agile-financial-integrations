@@ -32,6 +32,7 @@ class Job(NamedTuple):
     custody: dict
     revision: int
     failures: int
+    publication_confirmed: bool
 
     @property
     def scope(self):
@@ -52,7 +53,10 @@ def reserve(db, operation, version):
 
 
 def due(db, operation, version, recipient):
-    row = db.execute("""SELECT o.manager_id,o.boleta,o.digest,s.snapshot,j.custody_revision,j.failures
+    row = db.execute("""SELECT o.manager_id,o.boleta,o.digest,s.snapshot,j.custody_revision,j.failures,
+        EXISTS(SELECT FROM outbox q WHERE (q.operation_id,q.instruction_version)=(j.operation_id,j.instruction_version)
+               AND q.recipient=o.boleta->>'administratorId' AND q.message_type='REGISTER_OPERATION'
+               AND q.administrator_status='CONFIRMED')
         FROM reconciliation_jobs j JOIN operations o
           ON o.id=j.operation_id AND o.instruction_version=j.instruction_version
         JOIN custody_snapshots s ON (s.operation_id,s.instruction_version,s.revision)=
@@ -68,6 +72,19 @@ def defer(db, operation, version, failures, code, delay, *, blocked=False):
         next_attempt_at=clock_timestamp()+%s*interval '1 second'
         WHERE {KEY} AND work_status='PENDING'""",
         (failures, code, 'BLOCKED' if blocked else 'PENDING', delay, operation, version))
+
+
+def defer_absence(db, operation, version, job, delay):
+    # When publication was still pending at dispatch, serialize the scheduling decision
+    # with its confirmation. Both paths lock the publication before updating the job.
+    if not job.publication_confirmed:
+        row = db.execute("""SELECT administrator_status FROM outbox
+            WHERE operation_id=%s AND instruction_version=%s AND recipient=%s
+              AND message_type='REGISTER_OPERATION' FOR NO KEY UPDATE""",
+            (operation, version, job.boleta['administratorId'])).fetchone()
+        if row == ('CONFIRMED',):
+            delay = 0
+    defer(db, operation, version, 0, 'NOT_FOUND', delay)
 
 
 def record(db, operation, version, job, response):

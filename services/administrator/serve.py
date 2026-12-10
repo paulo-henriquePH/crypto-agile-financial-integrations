@@ -9,8 +9,9 @@ from uuid import uuid4
 import h11
 import psycopg
 
+from c1.financial_transport import serve_socket
 from c1 import metrics
-from c1.runtime import body, connect, require
+from c1.runtime import body, require
 from c1.security import Absent, Forbidden, InvalidRoute, Request, Route, fields
 from c1.transport import send_response
 from services.platform.messages import CREDENTIAL, SECRET, boundary
@@ -64,12 +65,13 @@ def unavailable_context(incoming, wire, route, session):
                    None, error_only='UNAVAILABLE')
 
 
-def handle(session, incoming, outgoing):
+def handle(session):
     head, wire = session.link.receive(h11.Request)
+    incoming = boundary(False, 'administrator', admission=getattr(session.link, 'active', None))
     try:
         require(not any(k == b'soapaction' for k, _ in head.headers), 'SOAP 1.1 action header')
         route = Route.from_request(head)
-        ctx, (status, payload) = transact(incoming, outgoing, wire, route, session)
+        ctx, (status, payload) = transact(incoming, boundary(True, 'administrator'), wire, route, session)
     except InvalidRoute as exc:
         ctx, route = exc.request, exc.protected_route
         status, payload = store.fault(ctx, 'INVALID_SCHEMA')
@@ -88,12 +90,13 @@ def handle(session, incoming, outgoing):
         return
 
     kind, mid = ('ERROR' if status >= 400 else ctx.action + '_RESULT'), str(uuid4())
+    outgoing = boundary(True, 'administrator')
     template = response_template(outgoing.policy, kind, ctx.operation, payload, correlation=ctx.message,
                                  receiver_fault=status == 500, message_id=mid)
-    response_wire = send_response(session, outgoing, route, ctx, template, SECRET, status)
+    response_wire = send_response(session, outgoing, outgoing.route(ctx.action, ctx.operation), ctx, template, SECRET, status)
     obs = session.observation
     print(json.dumps(dict(service='administrator', at=stamp(), correlationId=ctx.message, messageId=mid,
-        operationId=ctx.operation, instructionVersion=1, sender=ctx.sender, action=ctx.action, policyVersion=1,
+        operationId=ctx.operation, instructionVersion=1, sender=ctx.sender, action=ctx.action, policyVersion=outgoing.policy.version,
          keyId=outgoing.policy.signing_key_id, keyIds=[outgoing.policy.signing_key_id],
          group=obs['group'], protocol=obs['protocol'],
         ciphersuite=obs['ciphersuite'], peerDnsSan=obs['peerDnsSan'], verifyCode=obs['verifyCode'],
@@ -104,10 +107,7 @@ def handle(session, incoming, outgoing):
 
 class Handler(socketserver.BaseRequestHandler):
     def handle(self):
-        incoming, outgoing = self.server.boundaries
-        with connect(CREDENTIAL, 'administrator', self.request, server=True,
-                     peer_dns=incoming.policy.sender_dns) as session:
-            handle(session, incoming, outgoing)
+        serve_socket(CREDENTIAL, 'administrator', self.request, 'platform.cafi.test', handle)
 
 
 class Server(socketserver.ThreadingTCPServer):
@@ -119,5 +119,4 @@ class Server(socketserver.ThreadingTCPServer):
 
 if __name__ == '__main__':
     with Server(('0.0.0.0', 8443), Handler) as server:
-        server.boundaries = boundary(False, 'administrator'), boundary(True, 'administrator')
         server.serve_forever()

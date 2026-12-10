@@ -38,10 +38,14 @@ def query(scenario, role, db, sql, reject=None):
 
 
 def migrate(scenario):
+    query(scenario, "postgres", "postgres",
+          (HERE / "provision_control.sql").read_text())
     for db in ROLES:
         # service is also passed explicitly here because maintenance uses postgres.
         query(scenario, "postgres", "postgres",
-              f"\\set service {db}\n" + (HERE / "provision.sql").read_text())
+               f"\\set service {db}\n" + (HERE / "provision.sql").read_text())
+        query(scenario, "postgres", "postgres",
+              f"GRANT CONNECT ON DATABASE {db} TO control_operator;")
         sql = """BEGIN;
             SELECT pg_advisory_xact_lock(204);
             CREATE TABLE IF NOT EXISTS schema_migration (

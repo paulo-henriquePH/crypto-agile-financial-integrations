@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 umask 077
-for role in postgres platform custodian administrator; do
+for role in postgres platform custodian administrator control_operator; do
     dir=/credentials/$role
     if [ ! -f "$dir/password" ]; then
         # Never silently replace lost credentials for an initialized cluster.
