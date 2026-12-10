@@ -93,6 +93,43 @@ class IdleWitness(unittest.TestCase):
             finally:
                 helper.doCleanups()
 
+    def test_completed_idle_tls_deadline_can_observe_peer_eof(self):
+        from unittest.mock import patch
+        from spikes.tls import proof
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_ca(root, "lab-ca")
+            for role, kind in [("manager", "client"), ("platform", "server")]:
+                issue_leaf(root, role, "lab-ca", kind, role + ".cafi.test", role)
+            helper = baseline.PersistentTLS()
+            try:
+                client, server = helper.pair(root, baseline.Clock(), "X25519", timeout=.6)
+                client.link.send(h11.Request(method="POST", target="/echo",
+                                 headers=[("Host", "platform.cafi.test"), ("Content-Length", "1")]), b"q")
+                server.link.receive(h11.Request)
+                server.link.send(h11.Response(status_code=200, headers=[("Content-Length", "1")]), b"r")
+                client.link.receive(h11.Response)
+                system_select, rows = proof.select, []
+
+                def close_on_idle_timeout(read, write, error, timeout):
+                    result = system_select(read, write, error, timeout)
+                    if read and read[0] is server.link.sock and not any(result):
+                        client.link.sock.close()
+                    return result
+
+                with patch.object(proof, 'select', close_on_idle_timeout):
+                    observed_handle(server, lambda s: s.link.receive(h11.Request), 'platform',
+                                    emit=lambda line, **kwargs: rows.append(json.loads(line)))
+                (row,) = rows
+                self.assertEqual((row["reason"], row["newAdmission"], row["tlsInputDelta"], row["tlsOutputDelta"]),
+                                 ("peer-eof-at-idle-deadline", False, 0, 0))
+                self.assertGreaterEqual(row["socketDescriptor"], 0)
+                self.assertLessEqual(row["deadlineMonotonic"], row["checkedMonotonic"])
+                print(json.dumps(row))
+            finally:
+                helper.doCleanups()
+
     def test_actual_tcp_channel_teardown_is_logged_after_proven_peer_eof_only(self):
         from concurrent.futures import ThreadPoolExecutor
         import socket

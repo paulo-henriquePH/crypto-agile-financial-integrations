@@ -33,6 +33,19 @@ class InterruptedEmissionTest(unittest.TestCase):
                 captured=witness.interrupted(*args,12,0,'custodian')
             else:
                 self.fail('expected a real Boundary.require_current_emission exception')
+            cutoff = datetime.now(UTC)
+            signer.clock = lambda: cutoff
+            signer.resolve = lambda: SimpleNamespace(emission=signer.policy, emission_until=cutoff)
+            try:
+                signer.require_current_emission()
+            except EmissionPolicyChanged as exc:
+                stale = witness.interrupted(exc, session, signer, SimpleNamespace(soap=False),
+                                            ctx, 'template', 200, 12, 0, 'custodian')
+            else:
+                self.fail('expected the stale reading to stop emission at the cutoff')
+        self.assertEqual(stale['snapshotVersion'], 1)
+        self.assertEqual(stale['currentVersion'], 2)
+        self.assertEqual(stale['emissionCutoffAt'], cutoff.isoformat())
         self.assertEqual(captured['currentVersion'],2)
         self.assertEqual(captured['requestBytes'],8)
         self.assertEqual(captured['candidateResponseId'],'res')

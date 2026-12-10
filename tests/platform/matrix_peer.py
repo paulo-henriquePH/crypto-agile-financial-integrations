@@ -148,6 +148,11 @@ def observed_handle(session, handle, role, *, emit=print, ended=None, baseline=N
             detail.get("verifyCode"),
         ) == ("read", 0, 0):
             reason = "peer-eof"
+        elif completed and state == "peer-eof" and deadline_evidence:
+            if output_bytes(link) != baseline["encryptedOutput"]:
+                raise
+            reason = "peer-eof-at-idle-deadline"
+            deadline_evidence["tlsOutputDelta"] = 0
         elif state in ("empty", "locally-closed") and deadline_evidence:
             reason = "idle-read-deadline" if state == "empty" else "idle-deadline-after-local-close"
         elif state == "locally-closed" and (

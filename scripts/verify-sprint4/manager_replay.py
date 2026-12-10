@@ -199,6 +199,8 @@ def verify_replays(results, events, receipts, ops, docs):
         committed = event["event"] == "create-response-stopped"
         candidate = None
         if committed:
+            from interrupted_response import check_emission_cutoff
+            check_emission_cutoff(event, activation)
             receipt(req, 201, first["requestHash"])
             candidate = event["candidateResponseId"]
             sm = event["metrics"]

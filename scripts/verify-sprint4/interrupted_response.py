@@ -2,6 +2,17 @@
 from uuid import UUID
 
 
+def check_emission_cutoff(event, activation):
+    from financial_trace import require, timestamp
+
+    snapshot = event.get('snapshotVersion', event['currentVersion'])
+    cutoff = event.get('emissionCutoffAt')
+    require((snapshot == event['currentVersion'] and cutoff is None)
+            or (snapshot == event['candidateVersion'] and cutoff is not None
+                and timestamp(cutoff) == activation <= timestamp(event['stoppedAt'])),
+            'unproven emission cutoff from stale policy snapshot')
+
+
 def delivery_stop(link, event, attempts, clients, endpoints, receipts, returns, docs):
     from financial_trace import check_authenticated_request, digest, index, local_request_evidence, require, timestamp
     command, query, confirmed = {
@@ -19,6 +30,7 @@ def delivery_stop(link, event, attempts, clients, endpoints, receipts, returns, 
     action, sha = failed['action'], failed['request_hash']
     c, s = end['metrics'], event['metrics']
     a = timestamp(docs[2]['activateAt'])
+    check_emission_cutoff(event, a)
     admitted, committed, stopped = map(timestamp,(event['admittedAt'],event['committedBy'],event['stoppedAt']))
     require(event['service']==link and event['event']=='response-stopped-by-activation'
             and action in (command,query) and (event['action'],end['action'])==(action,action)
@@ -104,6 +116,7 @@ def reconciliation_stop(event, clients, endpoints, servers, receipts, returns, r
                 and receipt.get('fault_retryable') is False, 'missing confirmed NOT_FOUND in original SOAP receipt')
     admitted, committed, stopped, activation = map(timestamp, (event['admittedAt'], event['committedBy'],
                                                                event['stoppedAt'], docs[2]['activateAt']))
+    check_emission_cutoff(event, activation)
     sm = event['metrics']
     sc = sm['connection']
     input_size = event['requestBytes']
@@ -111,12 +124,13 @@ def reconciliation_stop(event, clients, endpoints, servers, receipts, returns, r
     measured_signs = sm['timings'].get('crypto.sign', {}).get('count', 0)
     require(len(signed) == measured_signs, 'unaccounted signature on interrupted reconciliation')
     if signed:
-        # In WS-Security one signature completes the whole profile. send_response's next policy check is
-        # immediately before link.send; the receiver probe requires the real signer's guard and zero calls to send.
+        # The signer may complete either legacy DER or WS-Security before the final guard rejects emission.
+        profile = docs[1]['directions']['response']['wireProfile']
+        width = signed[0]['signatureBytes']
         require(len(signed) == 1 and sm['policy']['outbound']['version'] == event['candidateVersion'] == 1
-                and docs[1]['directions']['response']['wireProfile'] == 'wsse-es256'
-                and signed[0]['signatureBytes'] == 64 and signed[0]['publicKeyBytes'] == 91
-                and sm['timings']['message.serialize']['count'] >= 1, 'incomplete local candidate signature')
+                and ((profile == 'legacy' and 8 <= width <= 72) or (profile == 'wsse-es256' and width == 64))
+                and signed[0]['publicKeyBytes'] == 91 and sm['timings']['message.serialize']['count'] >= 1,
+                'incomplete local candidate signature')
         check_emission('administrator', candidate, 'response', sm, docs)
     require(event['event'] == 'response-stopped-by-activation' and event['service'] == 'administrator'
             and event['action'] == 'QUERY_ADMIN_RECORD' and receipt['message_id'] == req

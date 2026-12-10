@@ -45,13 +45,18 @@ def interrupted(error, session, signer, route, request, template, status, before
     if frame.f_code is not Boundary.require_current_emission.__code__ or frame.f_locals['self'] is not signer:
         return None
     # Preserve the very decision that raised. No second policy lookup after the failure.
-    current = frame.f_locals['decision'].emission
+    decision = frame.f_locals['decision']
+    current = decision.emission
+    stopped = datetime.now(UTC)
+    cutoff = frame.f_locals.get('cutoff')
+    stale_snapshot = current == signer.policy and cutoff is not None and cutoff <= stopped
+    current_version = current.version + int(stale_snapshot)
     tx = getattr(session.link,'matrix_transaction',None)
     admission = session.link.active
     after = output_bytes(session.link)
     if (not tx or tx['requestId'] != request.message or tx['action'] != request.action
             or admission is None or before != after or signer.policy.version != admission.policy_version
-            or current.version != signer.policy.version + 1):
+            or current_version != signer.policy.version + 1):
         return None
     _, p, _ = parse(template, route.soap, signer.policy.version)
     if p.get('requestMessageId') != request.message or p['operationId'] != tx['operationId']:
@@ -62,8 +67,9 @@ def interrupted(error, session, signer, route, request, template, status, before
         local, peer = session.link.sock.getsockname(), session.link.sock.getpeername()
         endpoints = dict(localHost=local[0], localPort=local[1], peerHost=peer[0], peerPort=peer[1])
     return dict(service=role,event=name, **tx, **endpoints, candidateResponseId=p['messageId'],
-                candidateType=p['messageType'], candidateStatus=status, currentVersion=current.version,
+                candidateType=p['messageType'], candidateStatus=status, currentVersion=current_version,
+                snapshotVersion=current.version, emissionCutoffAt=cutoff.isoformat() if stale_snapshot else None,
                 candidateVersion=signer.policy.version, connectionId=admission.connection_id,
-                admittedAt=admission.admitted_at.isoformat(), stoppedAt=datetime.now(UTC).isoformat(),
+                admittedAt=admission.admitted_at.isoformat(), stoppedAt=stopped.isoformat(),
                 cause='Boundary.require_current_emission', reason='emission policy changed', transportCalls=calls,
                 tlsOutputBefore=before,tlsOutputAfter=after,metrics=metrics.take())

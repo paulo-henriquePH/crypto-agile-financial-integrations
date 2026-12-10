@@ -1,6 +1,6 @@
 # Sprint 4 — índice
 
-**Em integração local.** A S4-07, a S4-08 e o piloto S4-09 têm evidências locais. A repetição independente S4-10 está pendente. Consulte o [plano de desenvolvimento](../SPRINT-4.md), a [matriz de aceite](scope.md) e o [encerramento da Sprint 3](../sprint-3/README.md#encerramento-da-sprint-3) para a evidência de partida.
+**Verificações locais concluídas.** A S4-07, a S4-08, o piloto S4-09 e a repetição independente S4-10 têm evidências locais. Consulte o [plano de desenvolvimento](../SPRINT-4.md), a [matriz de aceite](scope.md) e o [encerramento da Sprint 3](../sprint-3/README.md#encerramento-da-sprint-3) para a evidência de partida.
 
 | Tasks | Artefatos esperados para o encerramento | Estado |
 |---|---|---|
@@ -8,7 +8,7 @@
 | S4-02–04, S4-07 | [Política, conexões e recuperação em PostgreSQL e TLS](evidence/s4-07-local.md) | S4-07 aprovada localmente |
 | S4-05, S4-08 | [Matriz, contraprova, regressão C1 e conciliação de IDs/efeitos](evidence/s4-08-local.md) | S4-08 aprovada localmente. O replay das nove trilhas verificou 117 ordens conciliadas. As nove contraprovas detectaram a falta do grupo TLS. A regressão S3 passou nas oito células e sete suítes C1, com zero skips. |
 | S4-06, S4-09 | [Evidência do piloto](evidence/s4-09-local.md) e [manifestos congelados](pilot-manifests/suite.json) | 111 execuções validadas na auditoria. Cinco séries exigem nova verificação de estabilidade na Sprint 5. |
-| S4-10 | Roteiro com comandos reais e evidência de repetição independente, sem edição manual do banco | Pendente |
+| S4-10 | [Repetição independente, contraprova e coleta curta](evidence/s4-10-local.md) | Nove células nominais, 117 ordens conciliadas, contraprova esperada e 37 cenários válidos na coleta curta. |
 
 ## Evidências e reprodução
 

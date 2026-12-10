@@ -95,6 +95,27 @@ class IndependentRead(unittest.TestCase):
                 with self.assertRaises((ValueError, KeyError)):
                     reconciliation_stop(*changed)
 
+    def test_stale_snapshot_uses_the_committed_activation_as_its_cutoff(self):
+        args = fixture()
+        args[0].update(snapshotVersion=1, emissionCutoffAt=args[-1][2]['activateAt'])
+        self.assertIsNotNone(reconciliation_stop(*args))
+        args[0]['emissionCutoffAt'] = stamp(14)
+        with self.assertRaisesRegex(ValueError, 'unproven emission cutoff'):
+            reconciliation_stop(*args)
+
+    def test_signed_legacy_candidate_is_valid_only_with_its_legacy_binding(self):
+        args = fixture()
+        sm = args[0]['metrics']
+        response = args[-1][1]['directions']['response']
+        response.update(wireProfile='legacy', signingKeyIds=['admin-key'])
+        sm['policy']['outbound'] = dict(wireFormat='legacy', signatureProfile='ECDSA', tlsGroup='X25519', version=1)
+        sm['timings'].update({'crypto.sign': {'count':1}, 'message.serialize': {'count':1}})
+        sm['mechanisms']['signed'] = [dict(algorithm='ECDSA-P256-SHA256', keyId='admin-key', signatureBytes=71, publicKeyBytes=91)]
+        self.assertTrue(reconciliation_stop(*args)['candidateSigned'])
+        sm['mechanisms']['signed'][0]['signatureBytes'] = 73
+        with self.assertRaisesRegex(ValueError, 'incomplete local candidate signature'):
+            reconciliation_stop(*args)
+
     def test_unsigned_candidate_can_have_the_same_client_teardown_counters(self):
         args = fixture()
         counters = args[1][0]['metrics']['tls']['final']

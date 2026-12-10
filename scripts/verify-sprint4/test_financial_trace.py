@@ -154,6 +154,25 @@ class Trace(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 server_exchanges("custodian", [server, write, bad], report)
 
+    def test_peer_eof_at_idle_deadline_requires_actual_timeout_and_no_output(self):
+        _, _, server = exchange()
+        at = "2026-12-09T15:00:11+00:00"
+        server["at"] = at
+        conn = server["metrics"]["connection"]
+        event = dict(event="idle-session-ended", service="custodian", reason="peer-eof-at-idle-deadline",
+                     socketStatus="peer-eof", tlsReadFailure=None, tlsRead={}, tlsOutputDelta=0,
+                     expiredOperation="SSL_read_ex", socketDescriptor=4, deadlineMonotonic=3, checkedMonotonic=4,
+                     at=at, connectionId=conn["connectionId"], lastAdmittedAt=conn["admittedAt"],
+                     statesBefore=["DONE", "DONE"], statesAfter=["IDLE", "IDLE"], newAdmission=False,
+                     tlsInputDelta=0, pendingTlsBytes=0, pendingHttpBytes=0)
+        write = dict(event="response-written", messageId=server["messageId"])
+        self.assertEqual(server_exchanges("custodian", [server, write, event], dict(idleSessions={})),
+                         [dict(server, write=write)])
+        for mutation in (dict(checkedMonotonic=2), dict(socketDescriptor=-1), dict(tlsOutputDelta=24),
+                         dict(socketStatus="queued-input"), dict(expiredOperation="SSL_write_ex")):
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(ValueError, "unproven peer EOF"):
+                server_exchanges("custodian", [server, write, dict(event, **mutation)], dict(idleSessions={}))
+
     def test_first_eof_requires_the_unwritten_order_on_the_same_socket(self):
         at = "2026-12-09T15:00:11+00:00"
         row = dict(

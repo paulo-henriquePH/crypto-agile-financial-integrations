@@ -829,6 +829,13 @@ def server_exchanges(link, events, report, pre_write_stops=(), activation=None, 
                 event["socketStatus"] == "locally-closed" and event["tlsReadFailure"] in (None, 5),
                 f"{link}: unexplained local close",
             )
+        elif event["reason"] == "peer-eof-at-idle-deadline":
+            require(event["socketStatus"] == "peer-eof" and event["tlsReadFailure"] is None
+                    and event["tlsRead"] == {} and event["tlsOutputDelta"] == 0
+                    and event["expiredOperation"] == "SSL_read_ex"
+                    and type(event["socketDescriptor"]) is int and event["socketDescriptor"] >= 0
+                    and 0 < event["deadlineMonotonic"] <= event["checkedMonotonic"],
+                    f"{link}: unproven peer EOF at idle timeout")
         elif event["reason"] == "idle-deadline-after-local-close":
             require(event["socketStatus"] == "locally-closed" and event["tlsReadFailure"] is None
                     and event["expiredOperation"] == "SSL_read_ex" and event["socketDescriptor"] == -1
