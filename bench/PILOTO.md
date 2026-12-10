@@ -52,8 +52,4 @@ python3 -B -m bench.pilot run --suite /var/tmp/cafi-s409-manifestos \
 
 A matriz deve sair com código 0 e zero skips. Confira que a contraprova sai com código 1 pelo diagnóstico do grupo TLS observado ausente. A coleta curta deve sair com código 0 e registrar uma repetição válida por cenário. Preserve revisão, ambiente, saídas, falhas e hashes dos relatórios. Registre qualquer diferença em relação ao piloto antes de aprovar a repetição.
 
-## Verificação local de 9 de dezembro de 2026
-
-Na base `2194b77f51b493577eb2285790d8de6940e0f2fa`, com as alterações locais do piloto, o comando de teste acima passou em 22 testes com saída 0 e zero skips. SHA-256 do log `5f560be48e669de43a79a0c8a68a0b82b1cda3246526a0159f1c1d0f0df5aa51`.
-
-O comando `prepare` acima foi executado no macOS ARM64, com saída em `/tmp/cafi-s4-local-run/s409-r17-manifestos`. Retornou 1 antes de criar o diretório. O driver requer acesso local ao namespace de rede do daemon Linux para aplicar e medir o atraso. O único daemon acessível era o OrbStack, com 22 contêineres de outros projetos em execução. A S4-09 segue sem medição, manifesto de execução ou parâmetros congelados. SHA-256 do log de preparação `67f0b4e8a2f0be00c777cd2978ea39f2e6a58194cd7f298acbff51010a63a7ca`.
+O histórico das verificações locais do piloto está na [evidência da S4-09](../docs/sprint-4/evidence/s4-09-local.md).

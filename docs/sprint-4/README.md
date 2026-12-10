@@ -1,21 +1,64 @@
-# Sprint 4 — índice
+# Sprint 4 — migração com operações em andamento
 
-**Verificações locais concluídas.** A S4-07, a S4-08, o piloto S4-09 e a repetição independente S4-10 têm evidências locais. Consulte o [plano de desenvolvimento](../SPRINT-4.md), a [matriz de aceite](scope.md) e o [encerramento da Sprint 3](../sprint-3/README.md#encerramento-da-sprint-3) para a evidência de partida.
+A Sprint 4 tratou o centro da pergunta de pesquisa: trocar a configuração criptográfica de uma integração sem parar o processamento. Cada enlace (gestora–plataforma, plataforma–custodiante e plataforma–administrador) passou a ter uma política versionada. O operador prepara a versão nova, os dois participantes provam que conseguem usá-la e só então a ativação é agendada para um instante A. A partir de A, mensagens e conexões novas usam a configuração nova. Trocas aceitas antes de A terminam na conexão antiga dentro de um prazo, e as conexões antigas são fechadas. Se uma resposta se perde no meio da troca, a plataforma consulta o destinatário sob a política nova em vez de reenviar às cegas.
 
-| Tasks | Artefatos esperados para o encerramento | Estado |
+Com isso, a migração gradual deixou de ser plano e passou a ser executada: nove transições rodaram com carga constante e operações em trânsito, sem perda e sem duplicidade. A Sprint 5 pode medir quanto essa migração custa.
+
+## O que ficou pronto
+
+**Matriz de migração.** Cada célula oferece 13 ordens, uma a cada 5 s, e ativa a política nova no meio da carga. Isso deixa pelo menos uma operação aceita antes de A e concluída depois.
+
+| Transição | O que muda | Enlaces |
 |---|---|---|
-| S4-01 | [Baseline, interfaces, donos, bordas e matriz](scope.md#ponto-de-partida-verificável--s4-01); [decisão de segurança](../adr/0002-formatos-migracao.md#ativação-operacional-e-resposta-em-troca-antiga--s4-01) e [SPEC §5](../../SPEC.md#migração-e-rotação) | Documentado nesta árvore, revisão funcional pendente |
-| S4-02–04, S4-07 | [Política, conexões e recuperação em PostgreSQL e TLS](evidence/s4-07-local.md) | S4-07 aprovada localmente |
-| S4-05, S4-08 | [Matriz, contraprova, regressão C1 e conciliação de IDs/efeitos](evidence/s4-08-local.md) | S4-08 aprovada localmente. O replay das nove trilhas verificou 117 ordens conciliadas. As nove contraprovas detectaram a falta do grupo TLS. A regressão S3 passou nas oito células e sete suítes C1, com zero skips. |
-| S4-06, S4-09 | [Evidência do piloto](evidence/s4-09-local.md) e [manifestos congelados](pilot-manifests/suite.json) | 111 execuções validadas na auditoria. Cinco séries exigem nova verificação de estabilidade na Sprint 5. |
-| S4-10 | [Repetição independente, contraprova e coleta curta](evidence/s4-10-local.md) | Nove células nominais, 117 ordens conciliadas, contraprova esperada e 37 cenários válidos na coleta curta. |
+| binding v1 → v2 | Formato: envelope próprio → JWS / WS-Security, com ECDSA e X25519 | REST e SOAP |
+| C1 → C2, C1 → C3 | Só a assinatura: ES256 → ML-DSA-65 ou perfil duplo | REST (o SOAP segue clássico) |
+| C1 → C4 | Só o TLS: X25519 → X25519MLKEM768 | REST e SOAP |
+| C1 → C5, C1 → C6 | Assinatura e TLS juntos | REST com assinatura e TLS; SOAP só com TLS |
+| rotação em C1, C2 e C3 | Chave de assinatura nova, mesmo algoritmo | REST e SOAP (SOAP só em ECDSA) |
 
-## Evidências e reprodução
+As nove células passaram com 117 ordens. Cada uma teve um débito, um crédito, registro no administrador e conciliação `MATCHED`. O verificador confere cada ordem pelo ID nas três bases, não só a contagem. Ele também exige que o grupo TLS e a política observados nas duas pontas sejam os esperados antes e depois de A. A matriz foi repetida por outra pessoa em checkout limpo e passou de novo, nove de nove. A contraprova, que apaga da trilha o grupo TLS observado, fez o verificador falhar, como esperado.
 
-Versionar apenas resumos sanitizados. Para cada rodada, vincular revisão e estado da árvore, comando, `runId`, ambiente e digests, semente e parâmetros, casos, resultado, códigos de saída, skips, limitações e SHA-256 dos relatórios locais. Manter dados brutos, relatórios não sanitizados e segredos fora do Git; preservar diagnóstico e proveniência das falhas. Identificar nominal, negativos/contraprova e piloto separadamente.
+**Recuperação durante a ativação.** Testamos separadamente os casos em que a troca cruza o instante A:
 
-O [runner da Sprint 3](../../scripts/verify-sprint3/README.md#sprint-3--matriz-integrada-e-regressão-s3-08) é a referência de regressão, não o runner da Sprint 4. Acrescentar os comandos novos apenas depois de implementados e verificados. O roteiro final deve cobrir preparo isolado do ambiente, nominal (saída 0, zero skips obrigatórios), contraprova (saída não zero pela causa esperada), piloto e execução curta da coleta com os parâmetros fixados. Indicar pré-requisitos, configuração, saídas, critérios de validade e limpeza do ambiente de teste.
+- resposta perdida depois do commit no destinatário, recuperada por consulta sob a política nova, no REST e no SOAP;
+- resposta emitida sob a política nova para um pedido aceito sob a antiga, na mesma conexão;
+- ausência confirmada por consulta assinada, que autoriza exatamente um reenvio;
+- criação da gestora com a resposta perdida durante a ativação, que pode ser repetida uma vez sob a política nova porque a gestora ainda não conhece o UUID da operação (regra na [ADR 0002](../adr/0002-formatos-migracao.md#criação-da-gestora-com-resposta-perdida-durante-a-ativação-s4-08));
+- erros autenticados emitidos durante a ativação, sem efeito financeiro.
 
-### Evidência documental S4-01
+**Controles de borda.** Um preparo que falha não cria a versão nova. Um participante atrasado não consegue fazer uma nova requisição na sessão antiga depois de A. Uma chave revogada é recusada, e a janela da versão anterior fecha no horário definido. Nenhum desses casos cai para uma configuração mais fraca.
 
-Partida: `develop` / HEAD `1d86a1b818efdebd2aad39092474f49504e76c6d`, branch `feature/sprint-4-migracao`, árvore limpa antes da edição; ambiente Windows/PowerShell no checkout local, 2026-12-07. Escopo: somente documentação em `docs/sprint-4/`, `SPEC.md` e complemento à ADR 0002. `git diff --check` terminou com saída 0 (avisos locais de normalização LF→CRLF); script documental `py -B -` conferiu existência e fragmentos de 89 referências locais nos quatro arquivos editados: 0 erros, saída 0. Não validou URLs externas. **Não** houve execução de serviços, testes T10/T11, piloto ou repetição da matriz da Sprint 3 nesta task. Resultados históricos permanecem vinculados à [evidência S3-08/09](../sprint-3/README.md#encerramento-da-sprint-3); não são resultados da presente revisão.
+**Regressão.** A matriz da Sprint 3 (C1–C6 REST, C1/C4 SOAP e as sete suítes C1) continuou passando.
+
+**Piloto de medição.** Rodamos 37 cenários, três vezes cada: operação equivalente REST/SOAP, handshakes, primitivas e duas migrações financeiras. O piloto serviu para calibrar a emulação de rede e conferir as fontes de medida. Os resultados de tempo descrevem só aquele ambiente.
+
+## O que a migração revelou
+
+Antes de passar, a matriz falhou em várias rodadas. Cada falha apontou um caso de compatibilidade que só aparece com tráfego em trânsito:
+
+- uma resposta assinada sob a política antiga antes de A, mas lida depois, era verificada só pela política nova;
+- uma mudança de política no meio da preparação de um envio podia travar a fila do custodiante ou do administrador;
+- o limite de tamanho da resposta do administrador era calculado com a política carregada na inicialização, e uma resposta WS-Security válida passava do limite;
+- a gestora que perde a resposta da criação não tem como consultar a operação, o que levou à regra de repetição única descrita acima;
+- no corte de A, a plataforma às vezes interrompe a assinatura de uma resposta já em andamento. A gestora recebe o fechamento da conexão e recupera a operação por consulta.
+
+Esses casos são parte do custo de compatibilidade da migração e entram na avaliação final, conforme a [ADR 0004](../adr/0004-recorte-coleta-final.md).
+
+## Limites
+
+- A carga é pequena: 13 ordens por célula, cerca de uma a cada 5 s. Ela prova continuidade com operações em trânsito, não comportamento sob estresse.
+- O SOAP pós-quântico continua bloqueado. Nas migrações de assinatura, o enlace com o administrador permanece em ECDSA.
+- Tudo rodou com imagens `amd64` emuladas num Mac com Apple Silicon. A coleta final deve rodar num host `amd64` nativo ([ADR 0004](../adr/0004-recorte-coleta-final.md)).
+- O verificador já calcula o tempo de convergência e as contagens de trocas interrompidas e recuperadas, mas esses números ainda não foram consolidados como resultado.
+- Duas trilhas do piloto e parte da primeira captura da matriz só passaram depois de correções no verificador offline. A repetição independente também precisou de um ajuste no verificador e de uma correção numa sonda. As correções, as trilhas originais e as tentativas interrompidas estão no registro.
+
+## Como reproduzir
+
+Em checkout limpo, com Docker e a imagem de transporte preparada conforme as [instruções da stack](../../spikes/s2-03/README.md):
+
+```sh
+python3 -B scripts/verify-sprint4/matrix.py --seed 408 --output /tmp/cafi-s4/matriz
+python3 -B scripts/verify-sprint4/matrix.py --counterproof /tmp/cafi-s4/matriz/binding-trace.json --output /tmp/cafi-s4/contraprova
+```
+
+O primeiro comando deve terminar com saída 0. O segundo deve terminar com saída 1, porque a contraprova remove de propósito um testemunho. O [plano da sprint](../SPRINT-4.md) e a [matriz de aceite](scope.md) descrevem os critérios. O [roteiro do piloto](../../bench/PILOTO.md) explica a calibração. Comandos de cada verificação, revisões, ambientes e hashes estão no [registro de evidências](evidence/registro.md) e nos relatórios de cada etapa em [`evidence/`](evidence/).

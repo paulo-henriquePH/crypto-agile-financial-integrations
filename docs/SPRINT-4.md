@@ -1,51 +1,26 @@
-# Plano de desenvolvimento da Sprint 4 — migração e piloto
+# Plano da Sprint 4 — migração e piloto
 
-**Planejado, não executado.** O objetivo é demonstrar ativação de políticas e rotação de chaves sob carga, sem perder ou duplicar efeitos, e entregar à Sprint 5 um protocolo de coleta fixado pelo piloto. A [SPEC §§5, 7 e 8](../SPEC.md#migração-e-rotação) e a [metodologia do README](../README.md#metodologia-de-avaliação) são normativas; a [matriz de aceite](sprint-4/scope.md) e o [índice da sprint](sprint-4/README.md) definem o que verificar e onde registrar.
+O objetivo da sprint era trocar políticas criptográficas e rotacionar chaves com operações em andamento, sem perder nem duplicar efeitos, e preparar a coleta da Sprint 5. O resultado está no [índice da sprint](sprint-4/README.md). Os critérios detalhados de aceite estão na [matriz](sprint-4/scope.md). A regra temporal da ativação está na [SPEC §5](../SPEC.md#migração-e-rotação).
 
 ## Ponto de partida
 
-- O [plano](SPRINT-3.md) e a [matriz de partida](sprint-3/scope.md) da Sprint 3 separavam células elegíveis e bloqueios. O [encerramento](sprint-3/README.md#encerramento-da-sprint-3) registra que C1–C6 REST e C1/C4 SOAP v2 passaram com políticas estáticas, assim como as sete suítes de regressão C1. S3-08/09 referem-se à mesma rodada limpa (`5404023`, árvore equivalente à revisão `a224d42`), não a duas repetições.
-- C1 v1 permanece a referência histórica; C1 v2, a referência clássica das séries v2. A [ADR 0002](adr/0002-formatos-migracao.md) documenta a incompatibilidade de wire e preserva v1 para reprodução, não como fallback. SOAP PQ/DUAL (C2/C3/C5/C6) segue bloqueado: não medir, imputar ou substituir pelo envelope v1. Fluxos mistos são identificados por enlace.
-- A [instrumentação S3-07](sprint-3/medidas.md) é funcional e observa uma conexão nova por troca; não demonstra conexões persistentes nem fornece resultados de desempenho. Segmentos TCP indisponíveis sob emulação `amd64` não contam como zero. Não reclassificar ensaios estáticos como migração, piloto ou aceite integral do MVP.
+A Sprint 3 terminou com C1–C6 no REST e C1/C4 no SOAP funcionando, mas com políticas estáticas: cada cenário subia já na configuração final. Faltavam a ativação de uma política nova com tráfego em andamento, a rotação de chaves, conexões persistentes e um piloto de medição. O SOAP pós-quântico continuava bloqueado e ficou fora da sprint.
 
-## Arquitetura multiagente e ondas
+## Tarefas
 
-É uma arquitetura de **execução do trabalho**, não dos serviços. Há um coordenador, um executor por task e um revisor distinto do executor; os papéis podem se repetir entre tasks. A tabela indica dependências de **commits aprovados**, não apenas de entregas anunciadas.
+| Tarefa | O que entrega | Situação |
+|---|---|---|
+| S4-01 — Interfaces e regras | Contrato interno da decisão de política por enlace e direção, regra temporal de `activateAt` e `acceptPreviousUntil` e tratamento de ativação parcial e reinício | Feita |
+| S4-02 — Política, chaves e operador | Versões imutáveis de política, confirmação dos dois pares antes de agendar, ativação persistida, janela, revogação e rotação de chaves de mensagem, com auditoria | Feita |
+| S4-03 — Conexões | Conexões persistentes separadas por política; depois de A, nenhuma requisição nova entra na conexão antiga, e as já aceitas terminam no prazo | Feita |
+| S4-04 — Recuperação de mensagens | Diário com os bytes de cada tentativa; consulta antes de reenviar e reenvio só após ausência assinada | Feita |
+| S4-05 — Verificador de continuidade | Carga com IDs determinísticos e conciliação por ID, que detecta ausência, duplicidade e testemunho faltante | Feita |
+| S4-06 — Preparação do piloto | Gerador *open-loop*, manifesto por execução e operação equivalente REST/SOAP para benchmark | Feita |
+| S4-07 — Integração nos três enlaces | Política dinâmica, conexões e recuperação ligadas aos serviços reais, nos dois sentidos | Feita |
+| S4-08 — Matriz de migração | Nove transições com carga e operações em trânsito, controles negativos, regressão da Sprint 3 e contraprova | Feita |
+| S4-09 — Piloto | 37 cenários, três repetições cada, para calibrar rede, carga e fontes de medida | Feita; cinco séries instáveis |
+| S4-10 — Repetição independente | Matriz, contraprova e coleta curta repetidas por outra pessoa em checkout limpo | Feita |
 
-| Onda | Task | Depende de | Executor / revisor | Commit planejado |
-|---|---|---|---|---|
-| 0 | S4-01 — Baseline e interfaces | Sprint 3 | Arquitetura / segurança e integração | `docs(sprint4): fixar interfaces e critérios de migração` |
-| 1 | S4-02 — Política, chaves e operador | S4-01 | Identidade / segurança | `feat(policy): preparar e ativar políticas versionadas` |
-| 1 | S4-03 — Conexões e drenagem bilateral | S4-01 | Transporte / segurança de transporte | `feat(tls): isolar e drenar conexões por política` |
-| 1 | S4-04 — Recuperação de mensagens | S4-01 | Persistência / domínio | `feat(delivery): recuperar tentativas sem alterar envelopes` |
-| 1 | S4-05 — Runner de continuidade | S4-01 | Verificação / integridade de dados | `test(migration): preparar cenários e oráculo de continuidade` |
-| 1 | S4-06 — Preparação do piloto | S4-01 | Experimentação / metodologia | `feat(bench): preparar runner e manifesto do piloto` |
-| 2 | S4-07 — Integração nos três enlaces | S4-02–04 | Integração / segurança e domínio | `feat(migration): transicionar políticas nos conectores` |
-| 3 | S4-08 — Migração sob carga e regressão | S4-05, S4-07 | Verificação integrada / reprodutibilidade | `test(sprint4): verificar continuidade e recusa de downgrade` |
-| 4 | S4-09 — Piloto e fixação dos parâmetros | S4-06, S4-08 | Operação experimental / metodologia | `docs(bench): fixar protocolo a partir do piloto` |
-| 5 | S4-10 — Repetição limpa e entrega | S4-09 | Reprodutibilidade / aceite independente | `docs(sprint4): consolidar evidências e roteiro de repetição` |
+## O que mudou no plano
 
-**Paralelismo com isolamento.** Após S4-01, o coordenador distribui as tasks independentes da onda 1 a partir do mesmo hash aprovado, em worktrees isoladas. S4-02 possui o núcleo de políticas/controle e suas migrações administrativas; S4-03, o transporte de baixo nível; S4-04, a lógica de diário/recuperação e suas migrações; S4-05, o runner e as fixtures de continuidade; S4-06, o preparo em `bench/`. A configuração dos serviços e a ligação entre módulos entram em S4-07. S4-08 liga o runner de continuidade aos serviços reais. O preparo em S4-06 roda verificações focadas; a execução do piloto fica em S4-09. Se houver sobreposição de arquivos, migrações ou interfaces, o coordenador atribui um único responsável e serializa a dependência. Testes Compose são serializados quando compartilham daemon/tags; medições do piloto não concorrem com outros jobs no mesmo host.
-
-**Passagem e revisão.** O coordenador confirma branch baseada em `develop`, status e hash, e entrega a cada executor escopo, arquivos autorizados, dependências, critérios e comandos a executar. O executor não subdelega nem commita: devolve diff, comandos, revisão/ambiente, resultados e limites. O revisor não edita; inspeciona o diff, repete as verificações pertinentes em ambiente isolado e registra `APROVADO` ou `REQUER_CORRECAO` com evidência. A correção volta ao executor. Só o coordenador integra diffs aprovados na branch da sprint: revê `git diff --cached`, repete as verificações afetadas se a base ou a integração mudou e só então cria o commit coeso. Gate obrigatório com falha, timeout, skip ou testemunho ausente bloqueia dependentes, não impede trabalho independente. Correções pós-commit têm task própria, sem reescrever histórico. A integração final em `develop` requer confirmação explícita; merge não autoriza push.
-
-## Backlog e entregáveis
-
-### Onda 0 — definir interfaces antes de dividir
-
-- **S4-01:** fixar a revisão candidata e a baseline verificável; pactuar interfaces internas para decisão por integração/direção, estado persistido do operador, marca de admissão da requisição, versão da tentativa e eventos de auditoria. Definir as fronteiras de `activateAt` e `acceptPreviousUntil` com tolerância e relógio de segurança; definir como validar uma resposta sob a política de saída atual numa troca antiga, sem confundir a política da mensagem com o grupo observado na conexão. Decidir como lidar com ativação parcial, atraso de um par e reinício. Resolver a compatibilidade de rota/tipo de mídia/ação na troca v1→v2 antes de implementar, preservando os contratos publicados. **Aceite:** interfaces, donos de arquivos, matriz e critérios de piloto revisados. Mudança de contrato, segurança ou método experimental exige atualização da SPEC e justificativa em ADR; se houver quebra, explicitar versão/migração, atualizar vetores e repetir os gates afetados.
-
-### Onda 1 — construir e verificar cada fronteira
-
-- **S4-02:** preparar política imutável e chaves públicas nos dois pares; obter confirmação e testar capacidade antes de agendar. Implementar controle autenticado e separado das APIs financeiras, com trilha de ator, alteração e resultado. Persistir ativação monotônica, janela e revogação; retomar entregas bloqueadas só pelo controle autorizado. Sem rollback automático: nova alteração requer nova versão e aprovação do operador. Rotacionar chaves **de assinatura de mensagens**, distintas das credenciais TLS, mantendo algoritmo e mudando `keyId`; antiga em `VERIFY_ONLY` apenas na janela, revogação imediata inclusive durante a janela. **Aceite:** testes de versão/escopo, confirmação ausente, ator não autorizado, antes/durante/depois da janela, revogação e reinício; falha de preparo mantém a vigente.
-- **S4-03:** implementar o regime persistente que falta na baseline. Separar conexões por política quando necessário, impedir novas admissões nas antigas em cliente **e** servidor a partir da ativação e drenar somente requisições já em execução até o timeout total. Observar TLS 1.3, mTLS tradicional, grupo e suíte reais em ambas as pontas, sem retomada ou 0-RTT. **Aceite:** comprovar nova requisição legítima antes da ativação em conexão reutilizada, conclusão de troca admitida, recusa de nova requisição na mesma conexão após ativar, fechamento no prazo e abertura no grupo-alvo, sem segunda negociação mais fraca.
-- **S4-04:** preservar bytes originais, política, correlação e desfecho de cada tentativa em inbox/outbox/diário. Em entregas inconclusivas, consultar antes de retransmitir. Uma ausência válida, assinada, correlacionada e de uso único autoriza nova tentativa sob a política vigente, com novo `messageId`, mesmo negócio e identidade lógica; nunca reencapsular tentativa persistida. **Aceite:** reinício e resposta perdida, tanto com registro encontrado quanto com ausência válida; falha de consulta não autoriza reenvio; efeitos e deduplicação seguem atômicos.
-- **S4-05:** preparar carga constante com IDs determinísticos, pontos de falha controlados, coleta de trilha e comparação dos conjuntos da [matriz](sprint-4/scope.md). **Aceite focado:** reconciliador e runner detectam ausência, multiplicidade indevida e testemunho faltante em fixtures; isso não substitui o gate real S4-08.
-- **S4-06:** preparar scripts, schema de manifesto, carga *open-loop*, reinícios, amostragem e validação das fontes S3-07. Preparar adapters de benchmark REST/SOAP com operação, payload e resposta equivalentes, separados do ciclo financeiro. **Aceite focado:** configuração validável e sementes registradas; falhas e atrasos do gerador contabilizados; nenhum número publicado como definitivo.
-
-### Ondas 2–5 — integrar, provar, calibrar e repetir
-
-- **S4-07:** conectar política dinâmica, transporte e recuperação aos dois enlaces REST e ao SOAP, nos dois sentidos. Selecionar política pela integração autenticada; `policyVersion` é apenas referência local permitida. Preservar validade, escopo, correlação, autorização antes de replay e perfis (DUAL exige ambas as assinaturas). Respostas, inclusive erros autenticados quando possíveis, usam política de saída vigente, sem mudar a correlação. **Aceite:** trocas reais com PostgreSQL e TLS observado, antes e através da ativação; sem alterar a boleta, o relógio financeiro, o significado de `202 RECEIVED` ou controles de conciliação.
-- **S4-08:** executar a matriz T10/T11 sob carga, incluindo incompatibilidade/downgrade, perda de resposta e reinício. Repetir a matriz nominal S3-08 (incluindo vetores e regressão C1) e manter contraprova separada, cuja saída não zero é esperada. **Aceite:** saída nominal 0, zero skips obrigatórios, conjuntos reconciliados e falhas explícitas sem fallback; evidência sanitizada com revisão e ambiente.
-- **S4-09:** executar o [piloto](sprint-4/scope.md#piloto-e-congelamento-da-coleta) em ambiente controlado e versionar parâmetros, critério de validade e roteiro real de execução. **Aceite:** decisões justificadas por observações do piloto; configurações e manifestos permitem repetir sem ajustes manuais; sem estatística comparativa definitiva.
-- **S4-10:** repetir de modo independente, em checkout limpo da candidata, a verificação integrada e a contraprova; rodar uma execução curta com a configuração congelada para provar o roteiro da coleta. **Aceite:** comandos, resultados, versões, hashes e limites no [índice](sprint-4/README.md). Se houver correção funcional ou alteração de parâmetro após o gate, voltar às verificações afetadas e repetir antes de encerrar.
+O plano previa levar à Sprint 5 o protocolo completo do README: 30 execuções por cenário, RTT emulado de 20 e 80 ms e concorrência de até 32 clientes. Com a migração funcionando e só uma sprint pela frente, reduzimos a coleta ao que responde à pergunta de pesquisa: primeiro a migração, depois bytes e compatibilidade, e por último os tempos, num host nativo. A justificativa está na [ADR 0004](adr/0004-recorte-coleta-final.md).

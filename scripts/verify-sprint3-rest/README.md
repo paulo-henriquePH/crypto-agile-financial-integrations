@@ -7,7 +7,7 @@ mesmo tempo: as tags locais de imagens são compartilhadas. Use apenas dados
 sintéticos e mantenha relatórios fora do checkout.
 
 ```powershell
-py -B scripts/verify-sprint3-rest/verify.py --report "$env:LOCALAPPDATA\Temp\opencode\cafi-s3-05-rest.json"
+py -B scripts/verify-sprint3-rest/verify.py --report "$env:TEMP\cafi-s3-05-rest.json"
 ```
 
 Sem argumentos posicionais, o comando executa C1–C6 REST, cada qual em projeto

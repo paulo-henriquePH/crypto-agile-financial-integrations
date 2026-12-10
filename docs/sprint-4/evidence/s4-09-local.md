@@ -10,7 +10,7 @@ A máquina `cafi-piloto` usou Ubuntu 24.04 ARM64, Docker 29.1.3 e Compose 2.40.3
 
 Os três ensaios executaram subconjuntos dos manifestos com `python3 -B -m bench.pilot run --suite <manifestos-do-ensaio> --replay --short-replay --output <diretório-novo>`. Todos retornaram 1. SOAP a 80 ms e o handshake C1 passaram nos respectivos ensaios. O REST a 20 ms registrou medianas de 25,0 ms e 23,0 ms, fora da tolerância de 2 ms. O ajuste da política de pull permitiu inicializar PostgreSQL 17.7 offline. Na rotação financeira, a primeira coleta que alcançou o banco confirmou 2 de 13 ofertas. A coleta com processos da gestora preparados confirmou 7 de 13, com seis falhas de envio. O oráculo recusou as duas trilhas. O sumário do último ensaio ficou em `/var/tmp/cafi-s409-smoke-r3/summary.json`, SHA-256 `e8597012ba44d14039de1e0dffb995efc64deb0ff649d497b1e0ea419346a6a0`.
 
-Houve limitação de CPU no cgroup da máquina durante a carga financeira e 22 contêineres de outros projetos continuaram no ambiente do Mac. A S4-09 segue em aberto. Reserve a janela de coleta, valide o perfil de 20 ms e repita os controles antes de congelar o protocolo.
+Houve limitação de CPU no cgroup da máquina durante a carga financeira, e contêineres de outros projetos continuavam rodando no mesmo host. A S4-09 segue em aberto. Reserve a janela de coleta, valide o perfil de 20 ms e repita os controles antes de congelar o protocolo.
 
 ### Repetição focada com limite de 10 CPUs
 
@@ -22,7 +22,7 @@ O ensaio confirma as correções para os dois cenários que falharam. O piloto c
 
 ### Rodadas integrais e correções do coletor
 
-Com autorização, os 22 contêineres dos outros projetos foram pausados durante cada rodada integral. O wrapper local registrou os IDs, manteve a interface externa da máquina desligada e reativou somente os contêineres que ele pausou ao encerrar cada rodada.
+Nas rodadas integrais, os contêineres de outros projetos no mesmo host foram pausados, e a interface externa da máquina ficou desligada.
 
 - Na primeira rodada, a rotação conciliou as 13 ordens. O dreno fechou a conexão da gestora entre o fim da resposta e a leitura final dos contadores. O coletor recebeu `error:OSError` no snapshot e tentou calcular um intervalo com contador ausente. A correção captura os contadores ao terminar a troca, enquanto a admissão ainda está ativa. Se uma fonte estiver ausente, o verificador registra a falha e rejeita a amostra. O replay da trilha antiga continuou registrando a fonte ausente. Os sete testes de TLS persistente passaram, incluindo o teste que força o dreno durante a medição.
 - Na segunda rodada, a rotação passou com os contadores finais. Uma célula SOAP com alvo de 80 ms mediu mediana de 90,1 ms, acima da tolerância de 8 ms. As rodadas seguintes conservaram o alvo e passaram a ajustar o atraso inicial de 80 ms.
@@ -54,7 +54,7 @@ Na r7, o verificador recusou `REGISTER_OPERATION` no enlace com o administrador.
 
 ## Aceite do piloto completo
 
-Em 10 de dezembro de 2026 UTC, a rodada r8 executou os 37 cenários, três vezes cada, em Ubuntu 24.04 ARM64 no OrbStack, Docker 29.1.3, Compose 2.40.3, PostgreSQL 17.7 e imagens amd64. A máquina teve limite de 10 CPUs e 12 GiB, com 8 GiB para os pares. A interface externa permaneceu desligada. Os 22 contêineres dos outros projetos foram pausados e depois reativados. As bibliotecas e os IDs de imagem estão nos [manifestos congelados](../pilot-manifests/suite.json). A revisão de partida foi `2194b77f51b493577eb2285790d8de6940e0f2fa`, com as alterações da candidata.
+Em 10 de dezembro de 2026 UTC, a rodada r8 executou os 37 cenários, três vezes cada, em Ubuntu 24.04 ARM64 no OrbStack, Docker 29.1.3, Compose 2.40.3, PostgreSQL 17.7 e imagens amd64. A máquina teve limite de 10 CPUs e 12 GiB, com 8 GiB para os pares. A interface externa permaneceu desligada. Os contêineres de outros projetos no host ficaram pausados durante a rodada. As bibliotecas e os IDs de imagem estão nos [manifestos congelados](../pilot-manifests/suite.json). A revisão de partida foi `2194b77f51b493577eb2285790d8de6940e0f2fa`, com as alterações da candidata.
 
 ```sh
 export CAFI_POSTGRES_PULL_POLICY=never DOCKER_DEFAULT_PLATFORM=linux/amd64
@@ -79,3 +79,9 @@ O manifesto da coleta teve SHA-256 `747562e37eeebf8534747ba1fdbe8a3a30b82da61403
 - **Fontes.** A máquina forneceu `TCP_INFO` do kernel. As seis trilhas financeiras passaram na verificação de bytes TLS pareados. A ordem pseudoaleatória, as repetições, a revisão do código, os limites de recursos e os IDs de imagem ficaram registrados. A S4-10 repete o roteiro em checkout limpo.
 
 O fingerprint original `38f850405423ff967cc34a826e53ddf1bf5306bf6c6c008e65dd783203b1dd5f` foi reproduzido ao restaurar os quatro arquivos de verificação da captura. O fingerprint auditado é `7624ac6870bacd0486238c0db568342d591276cba0e4be8d32598991ba369fbd`. A diferença está em `financial_trace.py`, `interrupted_response.py`, `refused_headers.py` e `test_interrupted_reconciliation.py`, todos em `scripts/verify-sprint4/`. A revisão independente conferiu os 1.216 hashes da captura e confirmou que alterações deliberadas de identidade, cronologia, recibo ou bytes de resposta continuam reprovando.
+
+## Preparação local de 9 de dezembro de 2026
+
+Na base `2194b77f51b493577eb2285790d8de6940e0f2fa`, com as alterações locais do piloto, o comando de testes focados do [roteiro](../../../bench/PILOTO.md) passou em 22 testes com saída 0 e zero skips. SHA-256 do log `5f560be48e669de43a79a0c8a68a0b82b1cda3246526a0159f1c1d0f0df5aa51`.
+
+O comando `prepare` do [roteiro](../../../bench/PILOTO.md) foi executado no macOS ARM64, com saída em `/tmp/cafi-s4-local-run/s409-r17-manifestos`. Retornou 1 antes de criar o diretório. O driver requer acesso local ao namespace de rede do daemon Linux para aplicar e medir o atraso. O único daemon acessível era o do OrbStack, compartilhado com outros projetos. A S4-09 segue sem medição, manifesto de execução ou parâmetros congelados. SHA-256 do log de preparação `67f0b4e8a2f0be00c777cd2978ea39f2e6a58194cd7f298acbff51010a63a7ca`.

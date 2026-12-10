@@ -4,10 +4,12 @@ O projeto investiga o custo operacional e de compatibilidade da migração gradu
 
 ## Estado do projeto
 
-- **Sprint 1:** contratos REST e SOAP, modelos de boleta, estados e mensagens, vetores canônicos e assinados e provas isoladas de assinaturas e TLS. O [índice da sprint](../docs/sprint-1/README.md) identifica a revisão verificada, as evidências e os limites. O [plano da Sprint 1](../docs/SPRINT-1.md) é histórico, não um backlog para as próximas sprints.
-- **Sprint 2:** o [C1 v1 histórico](../docs/sprint-2/README.md) executou o fluxo financeiro de laboratório e sua recuperação, no envelope próprio e em TLS 1.3/X25519.
-- **Revisão pré-Sprint 3:** a [ADR 0002](../docs/adr/0002-formatos-migracao.md) separa efeito de formato de efeito da assinatura. A referência v2 usa JWS no REST e WS-Security clássico no SOAP. Consulte o [índice](../docs/sprint-3/README.md) para casos executados e bloqueios; a lacuna SOAP PQ não deve ser preenchida com o envelope histórico.
-- **Sprint 3:** C1–C6 REST e C1/C4 SOAP v2 integrados, com instrumentação por camada (S3-07), matriz, regressão e contraprova (S3-08) reproduzidas em checkout limpo (S3-09); SOAP PQ segue bloqueado. Ver o [índice](../docs/sprint-3/README.md).
-- **MVP planejado:** completar células elegíveis, migração de política, rotação de chaves e avaliação experimental conforme a [sequência de implementação](../SPEC.md#9-organização-e-sequência-de-implementação).
+Cada sprint tem um índice curto para leitura (`docs/sprint-N/README.md`) e um registro técnico separado (`docs/sprint-N/evidence/registro.md`) com revisões, comandos e hashes. Mantenha essa separação: o índice diz o que ficou pronto e o que isso permite; o registro guarda a proveniência.
+
+- **Sprint 1:** contratos, vetores e provas isoladas de assinatura e TLS. [Índice](../docs/sprint-1/README.md).
+- **Sprint 2:** fluxo C1 clássico com recuperação e conciliação, no envelope próprio. [Índice](../docs/sprint-2/README.md).
+- **Sprint 3:** JWS e WS-Security como referência ([ADR 0002](../docs/adr/0002-formatos-migracao.md)); C1–C6 REST e C1/C4 SOAP com políticas estáticas; SOAP PQ bloqueado. [Índice](../docs/sprint-3/README.md).
+- **Sprint 4:** ativação de políticas e rotação com operações em trânsito em nove transições, recuperação na ativação e piloto. [Índice](../docs/sprint-4/README.md).
+- **Sprint 5 (planejada):** coleta reduzida da [ADR 0004](../docs/adr/0004-recorte-coleta-final.md), com a migração em primeiro lugar, custo de compatibilidade e host `amd64` nativo; análise e demonstração final.
 
 As provas isoladas não demonstram serviços funcionais, interoperabilidade de conectores, migração sob carga ou desempenho do fluxo integrado. O estado de cada entrega deve ser confirmado na documentação e nas evidências da revisão correspondente.

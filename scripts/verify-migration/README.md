@@ -3,7 +3,7 @@
 Na raiz, prepare a [imagem `cafi-transport:s2-03`](../../spikes/s2-03/README.md) e use Docker Linux `amd64`, Compose v2.24.4+ (`!override`), Git e Python 3.10+. Use um checkout confiável e não execute outro verificador Compose em paralelo. O build do par independente instala apenas wheels fixados por versão e hash. Os serviços financeiros não instalam JWCrypto, SignXML nem `cryptography`.
 
 ```powershell
-$out = "$env:LOCALAPPDATA\Temp\opencode"
+$out = "$env:TEMP\cafi"
 Invoke-WebRequest -UseBasicParsing https://www.rfc-editor.org/rfc/rfc9964.txt -OutFile "$out\cafi-rfc9964.txt"
 py -B scripts/verify-migration/verify.py --rfc9964 "$out\cafi-rfc9964.txt" --report "$out\cafi-migration-v2.json"
 ```
