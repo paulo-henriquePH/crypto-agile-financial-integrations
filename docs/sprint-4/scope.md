@@ -1,10 +1,10 @@
 # Sprint 4 — escopo e matriz de aceite
 
-**Evidências da Sprint 4 pendentes.** A [baseline funcional da Sprint 3](../sprint-3/README.md#encerramento-da-sprint-3) não demonstra ativação nem rotação. Esta matriz aplica a [SPEC](../../SPEC.md#migração-e-rotação) e a [metodologia](../../README.md#execução-e-controles) ao [plano multiagente](../SPRINT-4.md).
+**Evidências da Sprint 4 pendentes.** A [baseline funcional da Sprint 3](../sprint-3/README.md) não demonstra ativação nem rotação. Esta matriz aplica a [SPEC](../../SPEC.md#migração-e-rotação) e a [metodologia](../../README.md#execução-e-controles) ao [plano multiagente](../SPRINT-4.md).
 
 ## Ponto de partida verificável — S4-01
 
-Revisão candidata inicial `1d86a1b818efdebd2aad39092474f49504e76c6d` (`develop`, também HEAD da branch `feature/sprint-4-migracao` antes destas edições; árvore limpa). A referência funcional é a [rodada única S3-08/09](../sprint-3/README.md#encerramento-da-sprint-3), em checkout limpo de `5404023` com árvore equivalente a `a224d42`: C1–C6 REST, C1/C4 SOAP, sete suítes C1, nominal saída 0/zero skips, contraprova separada saída 1; SOAP PQ/DUAL bloqueado e TCP_INFO indisponível na emulação registrada. Para reprodução, usar o [roteiro S3-08/09](../../scripts/verify-sprint3/README.md#sprint-3--matriz-integrada-e-regressão-s3-08); esta revisão documental **não** o repetiu. Antes da onda 1, o coordenador fixa hash do commit aprovado de S4-01 e repete as verificações afetadas se houver mudança da base.
+Revisão candidata inicial `1d86a1b818efdebd2aad39092474f49504e76c6d` (`develop`, também HEAD da branch `feature/sprint-4-migracao` antes destas edições; árvore limpa). A referência funcional é a [rodada única S3-08/09](../sprint-3/README.md), em checkout limpo de `5404023` com árvore equivalente a `a224d42`: C1–C6 REST, C1/C4 SOAP, sete suítes C1, nominal saída 0/zero skips, contraprova separada saída 1; SOAP PQ/DUAL bloqueado e TCP_INFO indisponível na emulação registrada. Para reprodução, usar o [roteiro S3-08/09](../../scripts/verify-sprint3/README.md#sprint-3--matriz-integrada-e-regressão-s3-08); esta revisão documental **não** o repetiu. Antes da onda 1, o coordenador fixa hash do commit aprovado de S4-01 e repete as verificações afetadas se houver mudança da base.
 
 ## Interfaces e responsabilidades S4-01
 

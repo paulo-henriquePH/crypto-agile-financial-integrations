@@ -1,14 +1,14 @@
 # Sprint 3 — revisão de partida e matriz de aceite
 
-**Estado inicial: matriz de aceite documental; execução integral pendente.** Este documento preserva os critérios de partida; o [encerramento da Sprint 3](README.md#encerramento-da-sprint-3) registra o que passou e o que ficou bloqueado.
+**Estado inicial: matriz de aceite documental; execução integral pendente.** Este documento preserva os critérios de partida; o [encerramento da Sprint 3](README.md) registra o que passou e o que ficou bloqueado.
 
 A base do planejamento da Sprint 3 foi `develop` em `34fabca`; a revisão preparatória posterior de formatos partiu de `531e61546da5b7b9e992c336b2a01a0fbc48a854` e está na branch `feature/referencia-migracao-assinaturas` em `2e005a9270304e66fb85578cb3f65cabdaf0573b`. Há referências com alcances diferentes:
 
 | Referência | O que pode ser usado como baseline |
 |---|---|
-| [Sprint 1: congelamento e compatibilidade](../sprint-1/README.md#congelamento-e-compatibilidade), `d715c2c2980b34ddab6fe62322a6f5f569e669b1` | OpenAPI da plataforma e do custodiante, WSDL/XSD do administrador, envelopes, schemas de domínio, fixtures, bytes JCS/C14N e [corpus assinado](../../contracts/vectors/signed/). Os 27 casos do corpus cruzam três interfaces, três perfis e pedido/retorno/erro. Exemplos estruturais não são oráculos criptográficos. |
+| [Sprint 1: congelamento e compatibilidade](../sprint-1/evidence/registro.md#congelamento-e-compatibilidade), `d715c2c2980b34ddab6fe62322a6f5f569e669b1` | OpenAPI da plataforma e do custodiante, WSDL/XSD do administrador, envelopes, schemas de domínio, fixtures, bytes JCS/C14N e [corpus assinado](../../contracts/vectors/signed/). Os 27 casos do corpus cruzam três interfaces, três perfis e pedido/retorno/erro. Exemplos estruturais não são oráculos criptográficos. |
 | [Índice da Sprint 2](../sprint-2/README.md) e [S2-15](../sprint-2/evidence/s2-15.json), `db10dec4a395de2b9d82cc1b3c1ae8db8dcd5730` | `py -B scripts/verify-sprint2/verify.py`: repetição independente em checkout limpo antes/depois, saída 0, sete suítes, zero skips, Docker Linux amd64 local. C1 v1: TLS 1.3/X25519, `TLS_AES_256_GCM_SHA384`, mTLS tradicional e ECDSA. A mesma operação chegou a `SETTLED`/`MATCHED` passando pelos três enlaces. Não foi CI. |
-| [Revisão preparatória v2](README.md#revisão-preparatória--referência-de-migração) e [ADR 0002](../adr/0002-formatos-migracao.md), `2e005a9270304e66fb85578cb3f65cabdaf0573b` | Quatro fluxos em X25519 (v1 clássico, v2 clássico, v2 REST ML-DSA e v2 REST DUAL com SOAP clássico), bytes de corpo e provas cruzadas no recorte do roteiro. Relatório da execução sobre árvore modificada; não comprova TLS híbrido, negativos integrais por célula, medidas de desempenho ou conclusão de S3-05–08. |
+| [Revisão preparatória v2](evidence/registro.md#revisão-preparatória--referência-de-migração) e [ADR 0002](../adr/0002-formatos-migracao.md), `2e005a9270304e66fb85578cb3f65cabdaf0573b` | Quatro fluxos em X25519 (v1 clássico, v2 clássico, v2 REST ML-DSA e v2 REST DUAL com SOAP clássico), bytes de corpo e provas cruzadas no recorte do roteiro. Relatório da execução sobre árvore modificada; não comprova TLS híbrido, negativos integrais por célula, medidas de desempenho ou conclusão de S3-05–08. |
 
 As provas de primitivas da Sprint 1 e os gates S2-02/S2-03 (corpos e trocas mínimas nos dois grupos) sustentam a [escolha da stack](../adr/0001-stack.md). Não são execução financeira de C2–C6. A S2-14 foi executada em árvore suja; sua contraprova do runner não foi repetida na S2-15.
 

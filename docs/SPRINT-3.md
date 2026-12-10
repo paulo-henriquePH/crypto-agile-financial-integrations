@@ -87,7 +87,7 @@ Falha, timeout, skip obrigatório, mecanismo não observado, falta de recurso ou
 
 ## Matriz de encerramento — evidências esperadas
 
-No início da sprint, todas as evidências abaixo estavam pendentes. A tabela preserva os testemunhos exigidos no plano original; os resultados observados estão no [encerramento da Sprint 3](sprint-3/README.md#encerramento-da-sprint-3).
+No início da sprint, todas as evidências abaixo estavam pendentes. A tabela preserva os testemunhos exigidos no plano original; os resultados observados estão no [encerramento da Sprint 3](sprint-3/README.md).
 
 | Entrega | Tasks | SPEC | Testemunho exigido |
 |---|---|---|---|

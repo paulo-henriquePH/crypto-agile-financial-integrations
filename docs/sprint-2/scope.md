@@ -4,7 +4,7 @@
 
 ## O que entra da Sprint 1
 
-A [baseline congelada](../sprint-1/README.md#congelamento-e-compatibilidade) corresponde ao commit `d715c2c2980b34ddab6fe62322a6f5f569e669b1`. A [evidência final](../sprint-1/evidence/final-verification.json) registra checkout limpo, saída 0 e zero skips: contratos, bytes canônicos, vetores estáticos e recém-assinados nos três perfis e os dois grupos TLS observados no harness. A [ADR 0001](../adr/0001-stack.md) estabelece CPython 3.13.11, `ctypes` e OpenSSL 3.5.9 como referência de laboratório. O ACK do harness não trafegou por REST ou SOAP; a carga offline do WSDL não chamou um serviço.
+A [baseline congelada](../sprint-1/evidence/registro.md#congelamento-e-compatibilidade) corresponde ao commit `d715c2c2980b34ddab6fe62322a6f5f569e669b1`. A [evidência final](../sprint-1/evidence/final-verification.json) registra checkout limpo, saída 0 e zero skips: contratos, bytes canônicos, vetores estáticos e recém-assinados nos três perfis e os dois grupos TLS observados no harness. A [ADR 0001](../adr/0001-stack.md) estabelece CPython 3.13.11, `ctypes` e OpenSSL 3.5.9 como referência de laboratório. O ACK do harness não trafegou por REST ou SOAP; a carga offline do WSDL não chamou um serviço.
 
 | Referência congelada | Uso no fluxo |
 |---|---|
