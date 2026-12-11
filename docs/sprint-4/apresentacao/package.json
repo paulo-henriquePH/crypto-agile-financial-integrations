@@ -1,0 +1,8 @@
+{
+  "name": "cafi-apresentacao-sprint-4",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "reveal.js": "5.2.1"
+  }
+}
