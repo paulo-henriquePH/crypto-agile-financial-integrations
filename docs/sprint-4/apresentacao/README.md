@@ -1,6 +1,6 @@
 # Crypto-Agile Financial Integrations — Migre por enlace. Decida com evidência.
 
-Pitch de 9 minutos para banca técnica: 10 slides com notas cronometradas e três slides de apêndice para perguntas. A demonstração do slide 6 reconstrói a [evidência S4-07](../evidence/s4-07-local.md#resposta-perdida-na-ativação); não é preciso iniciar os serviços nem rodar a matriz.
+Pitch de 9 minutos para uma banca que ainda não conhece o projeto: 10 slides com notas cronometradas e três slides de apêndice para perguntas. Os primeiros slides apresentam os participantes, seguem a boleta ilustrativa do [README do projeto](../../../README.md#fluxo-inicial) e mostram por que migrar por enlace. O slide 6 reconstrói outra ordem sintética a partir da [evidência S4-07](../evidence/s4-07-local.md#resposta-perdida-na-ativação), sem iniciar os serviços nem rodar a matriz.
 
 [Baixar PDF 16:9, sem notas](crypto-agile-financial-integrations.pdf) (13 páginas). As fontes publicadas são links para uma revisão fixa no GitHub. O [encerramento da S4](../evidence/encerramento.md), versionado no checkout local, aparece como referência textual no PDF. As afirmações vêm dos registros versionados, não de uma nova auditoria dos dados brutos.
 
