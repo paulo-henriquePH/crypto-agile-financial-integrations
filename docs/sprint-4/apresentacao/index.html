@@ -10,420 +10,431 @@
   <link rel="stylesheet" href="slides.css">
 </head>
 <body>
+  <svg class="icon-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-order" viewBox="0 0 32 32"><path d="M8 4h11l5 5v19H8zM19 4v6h5M12 15h8m-8 5h8m-8 4h5"/></symbol>
+    <symbol id="i-arrows" viewBox="0 0 32 32"><path d="M5 10h22m-6-6 6 6-6 6M27 22H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-record" viewBox="0 0 32 32"><path d="M5 6h22v21H5zM5 12h22m-16 0v15m5-9h6m-6 5h6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 32 32"><path d="M7 13h18v15H7zm4 0V9a5 5 0 0 1 10 0v4m-5 6v4"/></symbol>
+    <symbol id="i-sign" viewBox="0 0 32 32"><path d="m8 21 14-14 4 4-14 14-6 2zM20 9l4 4m-7 15h10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 32 32"><path d="m6 16 7 7L26 9"/></symbol>
+  </svg>
   <div class="reveal">
     <main class="slides" aria-label="Crypto-Agile Financial Integrations">
-      <section aria-labelledby="abertura" data-background-color="#202328">
-        <div class="scene bookend opening">
-          <header>
-            <p class="kicker">Crypto-Agile Financial Integrations</p>
-            <h1 id="abertura">Da boleta à conciliação,<br><em>uma plataforma de integração.</em></h1>
-            <p class="product-definition">Conecta gestora, custodiante e administrador<br>para registrar, acompanhar e conciliar operações financeiras.</p>
+      <section aria-labelledby="abertura">
+        <div class="scene cover">
+          <header class="mast">
+            <p class="wordmark">Crypto-Agile <span>Financial Integrations</span></p>
+            <p class="badge">Projeto experimental</p>
           </header>
-          <figure class="opening-map">
-            <svg viewBox="0 0 1280 270" role="img" aria-labelledby="rota-titulo rota-desc">
-              <title id="rota-titulo">Quem faz o quê no caminho da boleta</title>
-              <desc id="rota-desc">A gestora envia a boleta e acompanha a ordem. A plataforma valida a boleta, encaminha a instrução ao custodiante e consulta o andamento. O custodiante simula a liquidação. A plataforma publica o registro no administrador, que mantém os registros do fundo, e compara os dados das três partes para conciliar a operação.</desc>
-              <path class="map-route" d="M142 100 H1095 M560 100 V143 L602 185 H1095"/>
-              <path class="map-chevron" d="M341 92 l9 8 -9 8 M812 92 l9 8 -9 8 M812 177 l9 8 -9 8"/>
-              <g class="stations">
-                <circle cx="142" cy="100" r="13"/><circle cx="560" cy="100" r="17"/>
-                <circle cx="1095" cy="100" r="13"/><circle cx="1095" cy="185" r="13"/>
-              </g>
-              <g class="map-name" text-anchor="middle">
-                <text x="142" y="37">Gestora</text><text x="560" y="37">Plataforma</text>
-                <text x="1095" y="37">Custodiante</text><text x="1095" y="225">Administrador</text>
-              </g>
-              <g class="map-role" text-anchor="middle">
-                <text x="142" y="69">Envia e acompanha</text>
-                <text x="560" y="69">Valida, encaminha e concilia</text>
-                <text x="1095" y="69">Simula a liquidação</text>
-                <text x="1095" y="257">Mantém o registro do fundo</text>
-              </g>
-              <g class="map-label" text-anchor="middle">
-                <text x="350" y="135">Boleta</text>
-                <text x="821" y="135">Instrução e status</text>
-                <text x="821" y="171">Registro da operação</text>
-              </g>
-            </svg>
-            <figcaption>A negociação ocorre fora da plataforma. Não há movimentação financeira real.</figcaption>
-          </figure>
+          <div class="hero">
+            <div>
+              <p class="kicker">01 / O desafio</p>
+              <h1 id="abertura">Como modernizar a segurança <em>sem parar a operação?</em></h1>
+              <p class="intro">Uma ordem depende de três instituições. A proteção precisa evoluir, mas cada uma tem seu próprio calendário.</p>
+            </div>
+            <figure class="order-ticket">
+              <figcaption><span>Ordem ilustrativa</span><code>OP-000001</code></figcaption>
+              <h3>Compra de debêntures</h3>
+              <ol>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-order"/></svg><div><strong>Gestora</strong><span>Envia a ordem</span></div></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-arrows"/></svg><div><strong>Custodiante</strong><span>Simula a liquidação</span></div></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-record"/></svg><div><strong>Administrador</strong><span>Registra a operação</span></div></li>
+              </ol>
+            </figure>
+          </div>
           <footer class="sources">
-            <a href="../../../README.md#cenário">README · participantes</a>
-            <a href="../../../README.md#fluxo-inicial">README · fluxo da operação</a>
-            <a href="../../../README.md#escopo-do-mvp">README · escopo do MVP</a>
+            <a href="../../../README.md#cenário">Cenário e participantes</a>
+            <a href="../../../README.md#visão-geral">Questão de pesquisa</a>
           </footer>
         </div>
         <aside class="notes">
-          <p><strong>0:50 · 0:00–0:50</strong> · Comece pela gestora e siga os dois ramos do mapa.</p>
-          <p>A Crypto-Agile Financial Integrations conecta gestora, custodiante e administrador para registrar, acompanhar e conciliar operações financeiras. Nosso ponto de partida é uma negociação já fechada fora da plataforma. A gestora envia a boleta, que é o registro do que foi negociado, e pode acompanhar o andamento da ordem.</p>
-          <p>A plataforma valida e encaminha a instrução. O custodiante simula a liquidação, e o administrador mantém o registro do fundo. A plataforma compara os dados dessas três partes e sinaliza se algo não bate. É um protótipo de laboratório, com participantes simulados e dados sintéticos, sem movimentação real. Vamos seguir uma boleta para ver o que cada ligação entrega.</p>
+          <p><strong>0:50 · 0:00–0:50</strong> · Abra pela ordem, não pela tecnologia.</p>
+          <p>Imagine que uma gestora comprou debêntures para um fundo. Com a negociação fechada, ela envia a boleta, que é o registro do que foi negociado. A plataforma encaminha a instrução ao custodiante, que simula a liquidação. Depois, o administrador recebe o registro. Para acompanhar a ordem, essas instituições precisam trocar informações confiáveis e seguras.</p>
+          <p>Agora imagine que o custodiante está pronto para atualizar sua proteção, mas o administrador ainda não. Ainda há ordens em andamento. Como atualizar a segurança sem ter de esperar que todos estejam prontos, nem deixar uma ordem sem desfecho? Antes de falar de criptografia, vamos mostrar onde a plataforma entra nesse fluxo.</p>
         </aside>
       </section>
 
-      <section aria-labelledby="boleta">
+      <section aria-labelledby="produto">
         <div class="scene">
           <header>
-            <p class="kicker">O produto em ação</p>
-            <h2 id="boleta">Liquidar a ordem é um passo.<br>Conciliar é outro.</h2>
+            <p class="kicker">02 / O produto</p>
+            <h2 id="produto">Uma plataforma acompanha a ordem<br><em>do envio à conciliação.</em></h2>
           </header>
-          <figure class="order-map visual">
-            <figcaption><strong>Exemplo do README · <code>OP-000001</code></strong><span>Compra de debênture · Fundo Alfa · 100 títulos × R$ 980,50 = R$ 98.050,00</span></figcaption>
-            <ol class="order-stops">
-              <li><span>01 · Entrada (REST)</span><strong>Gestora → Plataforma</strong><p>A gestora envia a boleta. A plataforma valida e atribui um identificador.</p></li>
-              <li><span>02 · Custódia (REST)</span><strong>Plataforma ↔ Custodiante</strong><p>A plataforma envia a instrução e consulta o resultado da liquidação.</p></li>
-              <li><span>03 · Registro (SOAP)</span><strong>Plataforma ↔ Administrador</strong><p>A plataforma publica o registro e faz uma leitura independente para conciliar.</p></li>
-            </ol>
-            <dl class="order-states">
-              <div><dt>Liquidação simulada <code>SETTLED</code></dt><dd>O custodiante debitou caixa e creditou títulos na simulação.</dd></div>
-              <div><dt>Registros conferem <code>MATCHED</code></dt><dd>A boleta, o retorno do custodiante e o registro do administrador batem.</dd></div>
+          <figure class="visual flow">
+            <figcaption><code>OP-000001</code><span>Exemplo do README · Fundo Alfa · 100 debêntures · R$ 98.050,00</span></figcaption>
+            <div class="flow-map">
+              <svg class="flow-wires" viewBox="0 0 1296 236" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M317 118h113m448 0h59V54h46m-46 64v64h46"/>
+                <path class="heads" d="m420 111 10 7-10 7m554-78 9 7-9 7m0 114 9 7-9 7"/>
+              </svg>
+              <div class="actor manager"><p class="tag">Origem</p><h3>Gestora</h3><p>Envia a boleta e acompanha a ordem.</p></div>
+              <div class="actor platform"><p class="tag">Integração</p><h3>Nossa plataforma</h3><p>Valida, registra e encaminha. Acompanha por ID e compara os registros.</p></div>
+              <div class="actor custodian"><h3>Custodiante</h3><p>Executa a liquidação simulada.</p></div>
+              <div class="actor admin"><h3>Administrador</h3><p>Mantém os registros do fundo.</p></div>
+            </div>
+            <dl class="outcomes">
+              <div><dt>Liquidação simulada <code>SETTLED</code></dt><dd>Débito de caixa e crédito de títulos na simulação.</dd></div>
+              <div><dt>Conciliação <code>MATCHED</code></dt><dd>Boleta, retorno da custódia e registro do fundo conferem.</dd></div>
             </dl>
+            <p class="fine">A negociação acontece fora da plataforma. O protótipo não movimenta dinheiro real.</p>
           </figure>
           <footer class="sources">
-            <a href="../../../README.md#fluxo-inicial">README · exemplo e fluxo da boleta</a>
+            <a href="../../../README.md#fluxo-inicial">README · exemplo e fluxo</a>
             <a href="../../../SPEC.md#6-simulação-e-conciliação">SPEC · liquidação e conciliação</a>
           </footer>
         </div>
         <aside class="notes">
-          <p><strong>0:55 · 0:50–1:45</strong> · Percorra as três integrações e compare os dois resultados.</p>
-          <p>Este é o exemplo do README: o Fundo Alfa comprou cem títulos de uma debênture fictícia. A plataforma valida a boleta e atribui um identificador à ordem. Com ele, a gestora acompanha o processamento. A plataforma envia a instrução ao custodiante por REST e consulta o andamento. Aceitar a instrução não é liquidá-la. Quando a simulação tira dinheiro do caixa e põe os títulos na carteira, temos SETTLED.</p>
-          <p>A plataforma publica o registro no administrador via SOAP e consulta esse registro separadamente. Só marca MATCHED quando a boleta, o resultado da custódia e o registro do administrador conferem. Uma ordem pode estar liquidada e ainda ter divergência. São esses desfechos, e não só a entrega de uma mensagem, que queremos preservar durante uma mudança.</p>
+          <p><strong>0:55 · 0:50–1:45</strong> · Mostre a plataforma no meio, depois os dois resultados.</p>
+          <p>Este é o exemplo ilustrativo do projeto: cem debêntures para o Fundo Alfa. Nossa plataforma recebe a boleta da gestora, valida os dados, salva a ordem e devolve um identificador. A gestora consegue acompanhar com o mesmo identificador. O custodiante recebe a instrução e simula a saída de caixa e a entrada dos títulos. Esse é o primeiro resultado: liquidação simulada.</p>
+          <p>A plataforma publica a operação no administrador e depois consulta o registro de forma independente. Quando a boleta e os dois registros remotos batem, a ordem está conciliada. Uma ordem liquidada pode ter divergência, por isso os dois resultados aparecem separados. Nada aqui negocia o ativo ou movimenta dinheiro real. É esse fluxo que queremos preservar quando a proteção mudar.</p>
         </aside>
       </section>
 
-      <section aria-labelledby="valor">
+      <section aria-labelledby="calendario">
         <div class="scene">
           <header>
-            <p class="kicker">O problema · parceiros prontos em momentos diferentes</p>
-            <h2 id="valor">Os participantes não precisam<br>migrar todos juntos.</h2>
+            <p class="kicker">03 / Por que é difícil?</p>
+            <h2 id="calendario">A proteção precisa evoluir.<br><em>Os parceiros não têm o mesmo calendário.</em></h2>
           </header>
-          <figure class="link-plan visual">
-            <figcaption>Cenário de adoção · há ordens em andamento</figcaption>
-            <dl>
-              <div><dt>Gestora <span>↔</span> Plataforma</dt><dd>A gestora segue enviando boletas.</dd></div>
-              <div class="selected"><dt>Plataforma <span>↔</span> Custodiante</dt><dd>Custodiante pronto: as duas pontas confirmam e agendam a mudança.</dd></div>
-              <div><dt>Plataforma <span>↔</span> Administrador</dt><dd>Administrador ainda não está pronto: mantém a proteção atual.</dd></div>
-            </dl>
-            <p class="takeaway">Mude a proteção de um enlace por vez, sem reescrever a lógica financeira.</p>
-          </figure>
-          <footer class="sources">
-            <a href="../../../README.md#visão-geral">README · problema da migração</a>
-            <a href="../../../README.md#escopo-do-mvp">MVP · política por integração</a>
-            <a href="../../../SPEC.md#migração-e-rotação">SPEC · preparo bilateral</a>
-          </footer>
-        </div>
-        <aside class="notes">
-          <p><strong>0:40 · 1:45–2:25</strong> · Volte ao caminho da boleta e destaque o custodiante.</p>
-          <p>Imagine que a boleta que acabamos de seguir ainda está em processamento. O custodiante está pronto para adotar uma nova proteção, por exemplo, uma assinatura pós-quântica onde houver suporte. O administrador ainda não, e a gestora segue enviando boletas.</p>
-          <p>Chamamos de enlace a ligação entre duas pontas. Aqui, a plataforma e o custodiante confirmam que suportam a nova configuração e combinam a data. Os outros enlaces ficam como estão. Não é uma troca unilateral nem um calendário único para todos. E as regras de liquidação e conciliação continuam as mesmas. Como separamos essas duas coisas?</p>
-        </aside>
-      </section>
-
-      <section aria-labelledby="arquitetura">
-        <div class="scene">
-          <header>
-            <p class="kicker">O que muda e o que fica?</p>
-            <h2 id="arquitetura">A política muda.<br>A lógica financeira continua a mesma.</h2>
-          </header>
-          <figure class="architecture visual" aria-label="Separação entre lógica financeira e proteção das integrações">
-            <div class="layer business">
-              <p class="eyebrow">01 · Negócio e persistência</p>
-              <h3>Uma boleta, um estado persistido</h3>
-              <p>Valida, guarda o histórico, evita efeitos duplicados e acompanha a liquidação e a conciliação.</p>
+          <figure class="visual clocks">
+            <div class="rationale">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              <h3>Por que mudar?</h3>
+              <p>Computadores quânticos suficientemente capazes poderiam comprometer alguns mecanismos clássicos. A proteção pós-quântica prepara a transição.</p>
             </div>
-            <div class="layer connectors">
-              <p class="eyebrow">02 · Conectores e políticas versionadas por enlace e direção</p>
-              <h3>REST/JWS <span>e</span> SOAP/WS-Security</h3>
-              <dl class="security-layers">
-                <div><dt>Assinatura da mensagem</dt><dd>Protege o conteúdo e o contexto, independentemente da conexão.</dd></div>
-                <div><dt>Estabelecimento de chaves TLS</dt><dd>Forma os segredos do canal: grupo clássico ou híbrido.</dd></div>
-                <div><dt>Autenticação do canal</dt><dd>Certificados mútuos clássicos, inclusive com TLS híbrido.</dd></div>
+            <div class="readiness">
+              <figcaption>Cenário ilustrativo · ordens em andamento</figcaption>
+              <dl>
+                <div><dt>Gestora</dt><dd>Continua enviando boletas</dd></div>
+                <div><dt>Custodiante</dt><dd class="ready">Pronto para atualizar</dd></div>
+                <div><dt>Administrador</dt><dd>Ainda usa a proteção atual</dd></div>
               </dl>
             </div>
           </figure>
           <footer class="sources">
-            <a href="../../../README.md#criptoagilidade">README · camadas criptográficas</a>
-            <a href="../../../SPEC.md#5-proteção-criptográfica">SPEC · proteção e política</a>
+            <a href="../../../README.md#visão-geral">README · problema e motivação</a>
+            <a href="../../../README.md#criptoagilidade">README · adoção gradual</a>
           </footer>
         </div>
         <aside class="notes">
-          <p><strong>0:55 · 2:25–3:20</strong></p>
-          <p>Volte à boleta: as regras para validar, guardar o estado e conciliar não dependem da assinatura usada. Quem adapta a mensagem ao contrato de cada parceiro é o conector. A política é versionada por enlace, com regras para cada direção: quem pode assinar o pedido e quem pode assinar a resposta. O parceiro pode precisar adaptar o conector ou o contrato; isso é diferente de reescrever a lógica da operação.</p>
-          <p>A assinatura verifica a mensagem. O grupo TLS estabelece os segredos que protegem a conexão. Os certificados autenticam as duas pontas. Trocar para TLS híbrido muda o estabelecimento de chaves, não torna pós-quântica a autenticação do canal. Resta combinar quando a nova proteção entra em vigor.</p>
+          <p><strong>0:45 · 1:45–2:30</strong></p>
+          <p>Por que trocar uma proteção que funciona hoje? Alguns mecanismos clássicos podem perder segurança diante de computadores quânticos suficientemente capazes. Tecnologias pós-quânticas foram projetadas para resistir a esse tipo de ataque. Isso não quer dizer que todo parceiro consiga adotá-las no mesmo dia.</p>
+          <p>Volte ao exemplo: o custodiante está pronto, o administrador ainda não e a gestora segue enviando boletas. Cada parceiro pode ter software e prazos diferentes. Se a troca exigir um corte único, o último parceiro define o cronograma de todos. E não se pode simplesmente falar um formato que a outra ponta ainda não entende. A unidade de mudança precisa ser menor.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="solucao">
+        <div class="scene">
+          <header>
+            <p class="kicker">04 / A proposta</p>
+            <h2 id="solucao">Mude a proteção de uma ligação,<br><em>não a lógica da operação.</em></h2>
+          </header>
+          <figure class="visual switches">
+            <div class="core"><svg class="icon" aria-hidden="true"><use href="#i-record"/></svg><strong>Mesmo fluxo financeiro</strong><span>Registrar → acompanhar → conciliar</span></div>
+            <div class="switch-head"><span>Ligação com a plataforma</span><span>Antes</span><span aria-hidden="true"></span><span>Depois</span></div>
+            <dl>
+              <div><dt>Gestora</dt><dd>Proteção atual</dd><dd aria-hidden="true">→</dd><dd>Proteção mantida</dd></div>
+              <div class="chosen"><dt>Custodiante</dt><dd>Proteção atual</dd><dd aria-hidden="true">→</dd><dd>Nova proteção</dd></div>
+              <div><dt>Administrador</dt><dd>Proteção atual</dd><dd aria-hidden="true">→</dd><dd>Proteção mantida</dd></div>
+            </dl>
+            <figcaption>É como trocar uma fechadura por vez. Aqui, as duas pontas da ligação precisam estar prontas.</figcaption>
+          </figure>
+          <footer class="sources">
+            <a href="../../../README.md#escopo-do-mvp">README · regras de negócio e proteção</a>
+            <a href="../../../SPEC.md#migração-e-rotação">SPEC · política por enlace</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:50 · 2:30–3:20</strong> · Aponte só a linha que muda e retome a faixa de negócio.</p>
+          <p>Pense em trocar uma fechadura sem precisar trocar as outras. Cada ligação entre a plataforma e um participante tem suas próprias regras de proteção. Chamamos essa ligação de enlace. No exemplo, a plataforma e o custodiante confirmam que conseguem usar a nova configuração. Os outros enlaces mantêm a proteção atual.</p>
+          <p>O conector cuida da comunicação e da segurança daquele parceiro. O que fica acima dele — como a plataforma registra o histórico, acompanha a liquidação e confere os registros — não é reescrito. Isso não elimina possíveis adaptações no sistema ou no contrato do parceiro. Para entender que adaptações são essas, precisamos separar a conexão da mensagem que passa por ela.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="camadas">
+        <div class="scene">
+          <header>
+            <p class="kicker">05 / O que muda por baixo?</p>
+            <h2 id="camadas">A conexão é protegida.<br><em>A mensagem é assinada.</em></h2>
+          </header>
+          <figure class="visual security">
+            <div class="channel">
+              <div class="layer-copy">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><h3>Conexão <code>TLS</code></h3>
+                <p>Protege os dados no trânsito. No modo híbrido, <b>ML-KEM</b> contribui para estabelecer as chaves.</p>
+              </div>
+              <div class="message">
+                <svg class="icon" aria-hidden="true"><use href="#i-sign"/></svg><h3>Mensagem assinada</h3>
+                <p>A assinatura permite conferir autoria e integridade da boleta e das respostas.</p>
+              </div>
+              <p class="fine">No híbrido, os certificados de ambas as pontas continuam clássicos.</p>
+            </div>
+            <div class="bindings">
+              <p class="tag">Duas formas de comunicação</p>
+              <div><h3>REST <span>· gestora e custodiante</span></h3><p><b>JWS</b> carrega a assinatura: <b>ECDSA</b> (clássica), <b>ML-DSA</b> (pós-quântica) ou ambas.</p></div>
+              <div><h3>SOAP <span>· administrador</span></h3><p><b>WS-Security</b> com ECDSA. A assinatura pós-quântica ficou bloqueada no ambiente testado. TLS híbrido funciona no enlace.</p></div>
+            </div>
+          </figure>
+          <footer class="sources">
+            <a href="../../../README.md#criptoagilidade">README · camadas de proteção</a>
+            <a href="../../sprint-3/README.md#o-que-ficou-pronto">S3 · implementação e limites</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>1:00 · 3:20–4:20</strong> · Percorra o contorno da conexão antes de apontar a mensagem.</p>
+          <p>REST e SOAP são duas maneiras de sistemas trocarem informações. No nosso produto, gestora e custodiante usam REST; o administrador usa SOAP. Em ambos, TLS protege a conexão. No estabelecimento de chaves híbrido, combinamos um mecanismo clássico com ML-KEM. Os certificados que identificam as pontas continuam clássicos. Portanto, TLS híbrido não significa autenticação pós-quântica do canal.</p>
+          <p>Dentro da conexão está a boleta ou a resposta. A assinatura digital permite verificar quem a emitiu e se ela foi alterada. No REST, JWS é o formato que carrega ECDSA, ML-DSA ou as duas assinaturas obrigatórias no perfil duplo. No SOAP, usamos WS-Security com ECDSA. As bibliotecas testadas não aceitaram a assinatura pós-quântica em XML, embora o TLS híbrido tenha funcionado. Sabendo o que cada ponta suporta, como fazemos o corte?</p>
         </aside>
       </section>
 
       <section aria-labelledby="ativacao">
         <div class="scene">
           <header>
-            <p class="kicker">Quando muda a proteção?</p>
-            <h2 id="ativacao">A mudança tem hora marcada.</h2>
+            <p class="kicker">06 / A mudança em operação</p>
+            <h2 id="ativacao">A mudança tem hora marcada<br><em>e regra para o que já começou.</em></h2>
           </header>
-          <figure class="activation visual">
-            <ol class="milestones" aria-label="Sequência da ativação">
-              <li><strong>Confirmar</strong><span>As duas pontas comprovam capacidade.</span></li>
-              <li><strong>Agendar</strong><span>Versão e horário ficam registrados.</span></li>
-              <li class="point-a"><strong>A · ativar</strong><span>Novos pedidos e conexões na política-alvo.</span></li>
-              <li><strong>U · encerrar</strong><span>Fecha a janela de verificação da versão anterior.</span></li>
+          <figure class="visual cutover">
+            <ol class="milestones">
+              <li><span>01</span><h3>Confirmar</h3><p>As duas pontas provam que suportam a nova proteção.</p></li>
+              <li><span>02</span><h3>Agendar</h3><p>A plataforma registra a versão e o horário.</p></li>
+              <li class="cut"><span>A</span><h3>Ativar</h3><p>Novas trocas e conexões usam a nova proteção.</p></li>
+              <li><span>U</span><h3>Encerrar</h3><p>Fecha a janela de verificação da versão anterior.</p></li>
             </ol>
-            <dl class="activation-lanes">
-              <div><dt>Novos pedidos</dt><dd class="before">Política vigente antes de A</dd><dd class="after">Só política-alvo a partir de A</dd></div>
-              <div><dt>Já admitidos antes de A</dt><dd class="before">Troca em andamento</dd><dd class="drain">Pode concluir na sessão antiga até o prazo original</dd></div>
+            <dl class="lanes">
+              <div><dt>Novas trocas</dt><dd>Proteção anterior</dd><dd>Só a nova, a partir de A</dd></div>
+              <div><dt>Já admitidas</dt><dd>Sessão em andamento</dd><dd>Podem terminar na sessão antiga até seu prazo original</dd></div>
             </dl>
-            <figcaption>Antes de U, só se verificam mensagens anteriores elegíveis. <strong>Nenhum pedido novo na sessão antiga após o corte.</strong><br>Sem downgrade automático.</figcaption>
+            <figcaption>Antes de U, só se verificam mensagens anteriores elegíveis. Após o corte, não entram pedidos novos na sessão antiga. Sem retorno automático à proteção anterior.</figcaption>
           </figure>
           <footer class="sources">
-            <a href="../../../SPEC.md#migração-e-rotação">SPEC · A, U e prazo da troca</a>
+            <a href="../../../SPEC.md#migração-e-rotação">SPEC · confirmação, A e U</a>
             <a href="../evidence/s4-08-local.md#controles-da-candidata-r17">S4-08 · controles de ativação</a>
           </footer>
         </div>
         <aside class="notes">
-          <p><strong>1:00 · 3:20–4:20</strong> · Faça uma pausa no A e aponte as duas faixas.</p>
-          <p>No enlace escolhido, as duas pontas confirmam capacidade e chaves. Só então agendam A, o instante a partir do qual novos pedidos e conexões usam a política-alvo. Uma sessão antiga não recebe pedido novo, mesmo se ainda estiver aberta. O que já foi admitido tem apenas o próprio prazo original para concluir. Se emitir uma resposta, usa a política de saída vigente na emissão.</p>
-          <p>U marca outra coisa: a partir dele a verificação da versão anterior está fechada. Antes de U, por exemplo, ainda se pode verificar uma resposta antiga já emitida, se for válida, correlacionada à troca e estiver dentro do prazo. A janela não prolonga a sessão. Se uma ponta não conseguir concluir a troca, a plataforma não volta automaticamente à proteção anterior. Vejamos o que acontece quando a resposta não chega.</p>
+          <p><strong>0:55 · 4:20–5:15</strong> · Pause no corte A; aponte as duas faixas.</p>
+          <p>As duas pontas comprovam capacidade e chaves antes do agendamento. A é o instante do corte: dali em diante, pedido novo e conexão nova usam a política alvo. Uma troca já admitida pode terminar na sessão antiga, dentro do prazo original. Se uma resposta for emitida, ela usa a política de saída vigente no momento da emissão.</p>
+          <p>U tem outra função. Antes de U, pode-se verificar uma resposta antiga elegível, por exemplo, se ela já foi emitida, ainda é válida e corresponde a uma troca que já havia começado. Isso não reabre a sessão para pedidos novos nem estende o prazo dessa troca. Se houver incompatibilidade, o sistema recusa em vez de reduzir automaticamente a proteção. E se o problema for só a resposta que não chegou?</p>
         </aside>
       </section>
 
       <section aria-labelledby="recuperacao">
         <div class="scene">
           <header>
-            <p class="kicker">Teste de laboratório · reconstrução da evidência S4-07</p>
-            <h2 id="recuperacao">A resposta se perdeu. <em>A operação, não.</em></h2>
+            <p class="kicker">07 / Ensaio de recuperação</p>
+            <h2 id="recuperacao">A resposta se perdeu.<br><em>A ordem não precisou ser reenviada.</em></h2>
           </header>
-          <figure class="recovery visual">
-            <ol class="recovery-track">
-              <li><span>01 · antes de A</span><strong>Instrução v1</strong><p>O custodiante grava a ordem.</p></li>
-              <li class="warning"><span>02 · após a gravação</span><strong>Resposta perdida</strong><p>A plataforma fica sem confirmação.</p></li>
-              <li class="cut"><span>03 · corte</span><strong>A</strong><p>Política-alvo ativada.</p></li>
-              <li><span>04 · depois de A</span><strong>Consulta JWS v2</strong><p>Recupera o estado da ordem original, sem reenviar a instrução.</p></li>
+          <figure class="visual replay">
+            <ol class="trace">
+              <li><span>Antes do corte</span><h3>Gravou</h3><p>A instrução v1 foi gravada no custodiante.</p></li>
+              <li class="uncertain"><span>Após a gravação</span><h3>Resposta perdida</h3><p>A plataforma não recebeu confirmação.</p></li>
+              <li><span>A · ativação</span><h3>Mudou</h3><p>Entrou em vigor a nova política.</p></li>
+              <li><span>Após o corte</span><h3>Consultou</h3><p>Em JWS v2, recuperou a ordem original.</p></li>
             </ol>
-            <div class="receipt">
-              <div class="receipt-head"><span>Ordem sintética recuperada</span><code>caede44a-ecfa-4ce2-af4d-ef21f3bdbe5e</code></div>
-              <dl>
-                <div><dt><code>SETTLED</code></dt><dd>Liquidação recuperada</dd></div>
-                <div><dt>1 débito</dt><dd>de caixa</dd></div>
-                <div><dt>1 crédito</dt><dd>de ativos</dd></div>
-                <div><dt><code>MATCHED</code></dt><dd>Conciliação confirmada</dd></div>
-              </dl>
+            <div class="verified-slip">
+              <div><p class="tag">Extrato verificado</p><h3>Registros conferem</h3><code>MATCHED</code></div>
+              <div><strong>1</strong><span>débito de caixa</span></div>
+              <div><strong>1</strong><span>crédito de ativos</span></div>
             </div>
-            <figcaption>Outra ordem sintética, de um ensaio registrado. Não é um log nem execução ao vivo.</figcaption>
+            <figcaption>Reconstrução da S4-07 · outra ordem sintética, não a boleta ilustrativa do início.</figcaption>
           </figure>
           <footer class="sources">
-            <a href="../evidence/s4-07-local.md#resposta-perdida-na-ativação">S4-07 · resposta perdida, recibos e conciliação</a>
+            <a href="../evidence/s4-07-local.md#resposta-perdida-na-ativação">S4-07 · consulta, recibos e conciliação</a>
           </footer>
         </div>
         <aside class="notes">
-          <p><strong>1:10 · 4:20–5:30</strong> · Mostre os quatro passos e pare no extrato.</p>
-          <p>Agora saímos da boleta ilustrativa do README e olhamos outra ordem sintética, de um teste registrado. A plataforma enviou a instrução no formato anterior, v1. O custodiante gravou a instrução, mas a confirmação não chegou. Silêncio não significava que a instrução havia falhado. A política mudou enquanto a plataforma ainda aguardava a confirmação.</p>
-          <p>Depois do timeout e do reinício do custodiante, a plataforma fez uma consulta autenticada em JWS v2. A consulta encontrou o histórico da instrução original até SETTLED. O diário mostra duas tentativas: a instrução inicial e a consulta, não duas instruções. Na mesma ordem sintética, a publicação no administrador também foi recuperada por consulta sob o novo formato. No fim, os recibos e o diário conferiram, e o extrato mostrou um débito de caixa, um crédito de ativos e MATCHED. A troca de mensagens falhou; a ordem não precisou ser refeita.</p>
+          <p><strong>0:55 · 5:15–6:10</strong> · Pare no extrato e contraste tentativa com ordem.</p>
+          <p>Este é um caso registrado no laboratório, diferente da boleta ilustrativa. O custodiante gravou a instrução no formato anterior, mas a resposta não chegou. Para quem enviou, silêncio não prova sucesso nem falha. Depois da ativação e do reinício do custodiante, a plataforma consultou em JWS v2. A consulta encontrou o histórico da ordem original até a liquidação simulada.</p>
+          <p>O diário mostra um envio e uma consulta, não dois envios da instrução. O registro no administrador também foi recuperado por consulta autenticada no teste. A evidência final foi um débito de caixa, um crédito de ativos e os registros conciliados. É uma confirmação do efeito financeiro simulado, não só de que chegou uma resposta. O passo seguinte foi testar a continuidade em vários tipos de mudança.</p>
         </aside>
       </section>
 
-      <section aria-labelledby="matriz">
+      <section aria-labelledby="resultados">
         <div class="scene">
           <header>
-            <p class="kicker">Da recuperação de uma ordem à prova de continuidade</p>
-            <h2 id="matriz"><em>9</em> transições aprovadas.<br><em>117</em> ordens conciliadas por rodada.</h2>
+            <p class="kicker">08 / Resultados de laboratório</p>
+            <h2 id="resultados">A continuidade passou no teste.<br><em>Mudar a proteção tem custo.</em></h2>
           </header>
-          <figure class="matrix-proof visual">
-            <table class="runs">
-              <caption class="sr-only">As mesmas nove transições em duas rodadas distintas</caption>
-              <thead><tr><th scope="col">Rodada aprovada</th><th scope="col">Troca de formato</th><th scope="col">Troca de assinatura e/ou TLS</th><th scope="col">Rotação de chaves</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">S4-08 · captura r17<br><small>Aprovada em auditoria offline</small></th><td>1 de 1</td><td>5 de 5</td><td>3 de 3</td></tr>
-                <tr><th scope="row">S4-10 · nova execução<br><small>Repetição independente aprovada</small></th><td>1 de 1</td><td>5 de 5</td><td>3 de 3</td></tr>
-              </tbody>
-            </table>
-            <div class="matrix-check">
-              <p><strong>Por ID, nas três bases</strong><span>Plataforma ↔ Custodiante ↔ Administrador<br>Uma ordem, dois lançamentos, registro e <code>MATCHED</code>.</span></p>
-              <p><strong>Contraprova TLS</strong><span>Se faltar o grupo TLS observado em uma ponta, <b>reprova</b>.</span></p>
-            </div>
-            <figcaption>13 ordens por célula · dados sintéticos · ambiente emulado.<br>Zero perdas ou duplicidades observadas ≠ zero trocas interrompidas.</figcaption>
-          </figure>
-          <footer class="sources">
-            <a href="../evidence/s4-08-local.md#matriz-aceita-da-s4-08">S4-08 · auditoria r17</a>
-            <a href="../evidence/s4-10-local.md#matriz-nominal-e-contraprova-aprovadas">S4-10 · nova execução e contraprova</a>
-          </footer>
-        </div>
-        <aside class="notes">
-          <p><strong>1:05 · 5:30–6:35</strong> · Mostre primeiro as duas linhas, depois o que o verificador exige.</p>
-          <p>O que aconteceu com as ordens quando repetimos a mudança em outros cenários? Para cada transição, o teste ofereceu treze ordens, uma a cada cinco segundos, com pelo menos uma em andamento no corte. A captura original da r17 reprovou; depois da correção do verificador, a auditoria offline aprovou as mesmas nove trilhas, sem alterá-las. Outra pessoa rodou os testes de novo, a partir de um checkout inicialmente limpo com um patch de sondas, verificadores e testes. A execução também passou.</p>
-          <p>Nas duas rodadas, o verificador seguiu cada ordem pelo ID nas três bases e conferiu os dois lançamentos, o registro e a conciliação. Também exigiu o grupo TLS observado nas duas pontas antes e depois do corte. Sem esse testemunho, a contraprova reprovou. As 117 ordens por rodada chegaram a MATCHED, sem perda ou duplicidade observada, mas houve troca interrompida e recuperada. Não foi um teste de escala.</p>
-        </aside>
-      </section>
-
-      <section aria-labelledby="custo">
-        <div class="scene">
-          <header>
-            <p class="kicker">Custo operacional e custo de compatibilidade</p>
-            <h2 id="custo">Migrar tem custo —<br>e nem todo custo é latência.</h2>
-          </header>
-          <figure class="cost visual">
-            <div class="chart">
-              <h3>Mesmo pedido REST à plataforma</h3>
-              <p class="measure">Corpo HTTP em JWS · TLS X25519</p>
-              <ul aria-label="Tamanho do corpo em bytes por perfil">
-                <li><span>ES256</span><div class="bar-track"><i style="--bytes: 1456"></i></div><strong>1.456</strong></li>
-                <li><span>ML-DSA-65</span><div class="bar-track"><i style="--bytes: 5786"></i></div><strong>5.786</strong></li>
-                <li><span>Perfil duplo</span><div class="bar-track"><i style="--bytes: 6058"></i></div><strong>6.058</strong></li>
+          <div class="visual evidence">
+            <figure class="proof">
+              <figcaption>Matriz de migração · duas rodadas aprovadas</figcaption>
+              <div class="metrics">
+                <p><strong>9</strong><span>transições aprovadas</span></p>
+                <p><strong>117</strong><span>ordens conciliadas por rodada</span></p>
+              </div>
+              <div class="audit">
+                <p><b>r17</b> · aprovada em auditoria offline</p>
+                <p><b>Nova execução</b> · repetição independente</p>
+              </div>
+              <p class="fine">13 ordens por cenário, conferidas por ID nas três bases. Dados sintéticos e ambiente emulado. Houve interrupção de troca, mas não se observou perda nem duplicidade de ordens.</p>
+            </figure>
+            <figure class="chart">
+              <figcaption>Mesmo pedido REST/JWS à plataforma<span>O que mudou: a assinatura da mensagem</span></figcaption>
+              <ul aria-label="Tamanho do corpo do pedido, em bytes">
+                <li><span>Clássica</span><div class="bar-track"><i style="--bytes: 1456"></i></div><strong>1.456</strong></li>
+                <li><span>Pós-quântica</span><div class="bar-track"><i style="--bytes: 5786"></i></div><strong>5.786</strong></li>
+                <li><span>Duas assinaturas</span><div class="bar-track"><i style="--bytes: 6058"></i></div><strong>6.058</strong></li>
               </ul>
               <div class="scale" aria-hidden="true"><span>0</span><span>2.000</span><span>4.000</span><span>6.000</span></div>
-              <p class="measure">Bytes do corpo; sem cabeçalhos HTTP nem tráfego TLS.</p>
-            </div>
-            <div class="soap-block">
-              <p class="eyebrow">SOAP na stack testada</p>
-              <h3>Assinatura pós-quântica bloqueada</h3>
-              <p>O verificador XML não reconheceu o identificador de ML-DSA.</p>
-              <p><strong>O enlace opera com ECDSA e admite TLS híbrido.</strong></p>
-            </div>
-          </figure>
+              <p class="fine">Bytes do corpo HTTP; sem cabeçalhos nem tráfego TLS. Não mede latência.</p>
+            </figure>
+          </div>
           <footer class="sources">
-            <a href="../../sprint-3/README.md#bytes-do-corpo-http-por-configuração">S3 · tabela de bytes do corpo</a>
-            <a href="../../sprint-3/evidence/s3-08.json">S3-08 · pedidos REST C1/C2/C3</a>
-            <a href="../../sprint-3/evidence/s3-06.json">S3-06 · bloqueio XML</a>
+            <a href="../evidence/s4-08-local.md#matriz-aceita-da-s4-08">S4-08 · auditoria r17</a>
+            <a href="../evidence/s4-10-local.md#matriz-nominal-e-contraprova-aprovadas">S4-10 · repetição</a>
+            <a href="../../sprint-3/evidence/s3-08.json">S3-08 · bytes por perfil</a>
           </footer>
         </div>
         <aside class="notes">
-          <p><strong>0:50 · 6:35–7:25</strong></p>
-          <p>Fazer a ordem chegar ao fim é só uma parte da decisão. Para ver o custo em tamanho, comparamos o mesmo pedido de registro da gestora à plataforma, no mesmo formato JWS e com o mesmo grupo TLS. O corpo passa de 1.456 bytes com ES256 para 5.786 com ML-DSA-65 e 6.058 com as duas assinaturas. Não contamos cabeçalhos ou tráfego TLS e não medimos latência com esse gráfico.</p>
-          <p>Há outro custo, que nem aparece no cronômetro: no SOAP da stack testada, o verificador XML não reconheceu o identificador da assinatura pós-quântica. O enlace opera com ECDSA, inclusive quando troca o estabelecimento de chaves para TLS híbrido. O bloqueio de assinatura não é uma medida zero nem obriga a parar o SOAP.</p>
+          <p><strong>1:15 · 6:10–7:25</strong> · Explique o que os números contam antes de apontar o gráfico.</p>
+          <p>Foram nove cenários: troca de formato, mudanças na assinatura, na conexão ou em ambas, e rotação de chaves. Cada cenário recebeu treze ordens, uma a cada cinco segundos, com operações em andamento no corte. Nas duas rodadas aprovadas, 117 chegaram à conciliação. A r17 foi aprovada em auditoria offline das mesmas trilhas, após corrigir o verificador. A outra é uma nova execução, por outra pessoa, com ajuste de instrumentação e verificação.</p>
+          <p>Não bastava contar ordens. O teste cruzou cada identificador nas três bases, conferiu os lançamentos e o resultado. Se faltasse o registro do grupo de chaves TLS observado em uma ponta, a contraprova reprovava. Não vimos perda ou duplicidade de ordens, mas houve troca interrompida e recuperada.</p>
+          <p>Com a mesma mensagem em formato JWS e o mesmo grupo TLS, o corpo passa de 1.456 bytes na assinatura clássica a 5.786 na pós-quântica e 6.058 no perfil duplo. Isso mede tamanho, não tráfego total nem tempo.</p>
         </aside>
       </section>
 
-      <section aria-labelledby="adocao">
+      <section aria-labelledby="experimentos">
         <div class="scene">
           <header>
-            <p class="kicker">A próxima decisão · por onde começar?</p>
-            <h2 id="adocao">O teste mostrou continuidade.<br>Escolher o enlace exige mais evidência.</h2>
+            <p class="kicker">09 / Da prova à decisão</p>
+            <h2 id="experimentos">O laboratório mostrou continuidade.<br><em>Escolher por onde começar exige mais testes.</em></h2>
           </header>
-          <figure class="decision visual">
-            <div class="demonstrated">
-              <h3>Já demonstrado <span>· Sprint 4</span></h3>
-              <p><strong>Continuidade no recorte testado:</strong> nove transições em duas rodadas qualificadas, recuperação por consulta e checagem financeira por ID.</p>
-              <p><strong>O piloto calibrou o método.</strong> Não é resultado definitivo.</p>
-              <p class="gap">Convergência por enlace e contagens completas de atrito ainda não foram publicadas nas evidências da S4.</p>
+          <figure class="visual research">
+            <div class="limits">
+              <p class="tag">O que ainda não podemos afirmar</p>
+              <h3>Escala e prontidão para produção</h3>
+              <p>Carga pequena, participantes simulados e tempos sob emulação.</p>
+              <h3>Compatibilidade completa</h3>
+              <p>Assinatura pós-quântica bloqueada no SOAP testado.</p>
+              <p class="gap">Convergência por enlace e contagens completas de atrito ainda não publicadas na S4.</p>
             </div>
             <div>
-              <h3>Previsto <span>· Sprint 5, nesta ordem</span></h3>
-              <ol>
-                <li><strong>5 repetições da matriz</strong><span>Continuidade, convergência e atrito da ativação.</span></li>
-                <li><strong>Bytes e compatibilidade</strong><span>Mudanças de contrato, interoperabilidade e bloqueios.</span></li>
-                <li><strong>Tempos em Linux amd64 nativo</strong><span>Operação equivalente REST/SOAP, primitivas e handshake.</span></li>
+              <p class="tag">Sprint 5 · coleta prevista, nesta ordem</p>
+              <ol class="roadmap">
+                <li><h3>5 repetições da matriz</h3><p>Continuidade, tempo de convergência e trocas recusadas, interrompidas ou recuperadas.</p></li>
+                <li><h3>Bytes e compatibilidade</h3><p>Mudanças de contrato, interoperabilidade e bloqueios.</p></li>
+                <li><h3>Tempos em Linux amd64 nativo</h3><p>Operação equivalente, primitivas e início da conexão.</p></li>
               </ol>
             </div>
-            <figcaption>Qual enlace primeiro? O que cada parceiro precisa mudar? Quanto custa a transição?</figcaption>
           </figure>
           <footer class="sources">
-            <a href="../../adr/0004-recorte-coleta-final.md#decisão">ADR 0004 · ordem da coleta</a>
-            <a href="../../../README.md#execução-e-controles">README · metodologia</a>
-            <a href="../evidence/s4-09-local.md#aceite-do-piloto-completo">S4-09 · piloto</a>
-            <a href="../evidence/encerramento.md#t10--convergência" data-local-only>Encerramento S4 · lacunas de medição</a>
+            <a href="../../adr/0004-recorte-coleta-final.md#decisão">ADR 0004 · ordem e ambiente</a>
+            <a href="../evidence/s4-09-local.md#aceite-do-piloto-completo">S4-09 · calibração</a>
+            <a href="../evidence/encerramento.md#t10--convergência" data-local-only>Encerramento S4 · lacunas</a>
           </footer>
         </div>
         <aside class="notes">
-          <p><strong>0:55 · 7:25–8:20</strong></p>
-          <p>Já demonstramos continuidade no recorte testado. Mas, para escolher onde começar, precisamos saber quanto tempo leva até as trocas de um enlace convergirem para a nova configuração e quantas são interrompidas, recusadas ou recuperadas. Os tempos e as contagens completas ainda não foram publicados na Sprint 4. O piloto em ambiente emulado calibrou o método, não fechou a comparação.</p>
-          <p>Primeiro, cinco repetições da matriz para medir continuidade, convergência e atrito. Depois, bytes e compatibilidade: o que muda no contrato, o que funciona com outras bibliotecas e onde falta suporte. Por fim, tempos em Linux amd64 nativo. Com isso, podemos comparar o risco e o esforço da transição antes de recomendar um enlace.</p>
+          <p><strong>1:00 · 7:25–8:25</strong></p>
+          <p>Este teste não mostra como a plataforma se comporta sob estresse ou em produção. O piloto em ambiente emulado calibrou o método; não é um resultado comparativo definitivo. Além disso, a assinatura pós-quântica no SOAP ficou bloqueada. E os registros não publicam o tempo de convergência por enlace nem as contagens completas de atrito.</p>
+          <p>Na Sprint 5, primeiro queremos repetir a matriz cinco vezes. Além da continuidade, vamos medir o tempo até o uso consistente da configuração-alvo em cada ligação e contar recusas, interrupções e recuperações. Depois medimos bytes e o que cada parceiro precisa mudar: contrato, bibliotecas e suporte que falta. Por fim, medimos tempos em Linux amd64 nativo para comparar sem o efeito da emulação. Esses dados devem ajudar a decidir qual ligação validar primeiro.</p>
         </aside>
       </section>
 
-      <section aria-labelledby="fecho" data-background-color="#202328">
-        <div class="scene bookend closing">
-          <header>
-            <p class="kicker">Crypto-Agile Financial Integrations</p>
-            <h2 id="fecho">Migre por enlace.<br><em>Decida com evidência.</em></h2>
+      <section aria-labelledby="fecho">
+        <div class="scene closing">
+          <header class="mast">
+            <p class="wordmark">Crypto-Agile <span>Financial Integrations</span></p>
+            <p class="badge">Próximo passo proposto</p>
           </header>
-          <figure class="next-step visual">
-            <div class="link-symbol" aria-hidden="true"><i></i><i></i></div>
+          <div class="hero">
             <div>
-              <figcaption>Proposta para a banca</figcaption>
-              <p>Escolher um primeiro enlace para validar em homologação, com dados sintéticos.</p>
+              <p class="kicker">10 / A proposta à banca</p>
+              <h2 id="fecho">Migre por enlace.<br><em>Decida com evidência.</em></h2>
+              <p class="intro">Escolher uma ligação. Validá-la em homologação com dados sintéticos e ordens em andamento.</p>
             </div>
-          </figure>
+            <figure class="trial">
+              <figcaption>O que conferir na homologação</figcaption>
+              <ol>
+                <li><span>01</span> O parceiro suporta a configuração?</li>
+                <li><span>02</span> Os registros de cada ordem conferem?</li>
+                <li><span>03</span> Qual foi o custo da mudança?</li>
+              </ol>
+            </figure>
+          </div>
           <footer class="sources">
-            <a href="../../../README.md#escopo-do-mvp">README · recorte e limites do MVP</a>
+            <a href="../../../README.md#escopo-do-mvp">README · recorte do MVP</a>
             <a href="../../adr/0004-recorte-coleta-final.md">ADR 0004 · evidência para decidir</a>
           </footer>
         </div>
         <aside class="notes">
-          <p><strong>0:40 · 8:20–9:00</strong></p>
+          <p><strong>0:35 · 8:25–9:00</strong></p>
           <p>A criptografia pós-quântica é um desafio tecnológico. Migrar integrações financeiras é um desafio operacional. Nosso projeto conecta essas duas dimensões: permite mudar a proteção de cada integração, conferir se cada ordem foi processada sem perda nem duplicidade e usar essa evidência para decidir qual enlace migrar a seguir.</p>
-          <p>O próximo passo que propomos é pequeno: escolher um enlace e validar a transição em homologação, com dados sintéticos, antes de pensar em produção.</p>
+          <p>Propomos escolher uma ligação e validar a mudança em homologação, com dados sintéticos e ordens em andamento. Esse é o próximo passo, não uma implantação em produção.</p>
         </aside>
+      </section>
+
+      <section aria-labelledby="glossario">
+        <div class="scene appendix">
+          <header><p class="kicker">Apêndice A / Protocolos e mecanismos</p><h2 id="glossario">Comunicação, conexão e mensagem<br><em>são decisões distintas.</em></h2></header>
+          <dl class="visual glossary">
+            <div><dt>Forma de comunicação</dt><dd><b>REST/JSON</b> na entrada e na custódia. <b>SOAP/XML</b> liga a plataforma ao administrador.</dd></div>
+            <div><dt>Proteção da conexão</dt><dd><b>TLS 1.3 mútuo:</b> estabelece chaves e protege o tráfego. O grupo híbrido combina X25519 e ML-KEM-768. Certificados e autenticação continuam clássicos.</dd></div>
+            <div><dt>Proteção da mensagem</dt><dd><b>JWS General JSON:</b> ES256 (ECDSA P-256), ML-DSA-65 ou ambas. <b>WS-Security:</b> assinatura XML com ECDSA P-256; o verificador XML testado não reconheceu o identificador de ML-DSA.</dd></div>
+            <div><dt>Controle por enlace</dt><dd>Versão, formato, perfil de assinatura, chaves e grupo TLS; regras locais de identidade e autorização por direção de pedido e resposta.</dd></div>
+          </dl>
+          <footer class="sources">
+            <a href="../../../SPEC.md#5-proteção-criptográfica">SPEC · política e identidade</a>
+            <a href="../../sprint-3/evidence/s3-06.json">S3-06 · bloqueio XML</a>
+          </footer>
+        </div>
+        <aside class="notes"><p><strong>Apêndice · fora dos 9 minutos.</strong> O estabelecimento de chaves híbrido não converte o algoritmo dos certificados. A assinatura verifica autenticidade e integridade do conteúdo e do contexto; não cifra a mensagem. O bloqueio no SOAP não foi tratado como medição zero ou feito com fallback para o formato antigo.</p></aside>
       </section>
 
       <section aria-labelledby="perfis">
         <div class="scene appendix">
-          <header>
-            <p class="kicker">Apêndice A · não entra nos 9 minutos</p>
-            <h2 id="perfis">C1–C6: seis perfis REST,<br>dois elegíveis em SOAP.</h2>
-          </header>
-          <figure class="visual appendix-matrix">
+          <header><p class="kicker">Apêndice B / Matriz de compatibilidade</p><h2 id="perfis">Seis configurações REST.<br><em>Duas elegíveis em SOAP.</em></h2></header>
+          <figure class="visual matrix">
             <table>
-              <caption class="sr-only">Grupo TLS por assinatura de mensagem, com elegibilidade REST e SOAP</caption>
-              <thead><tr><th scope="col">TLS 1.3</th><th scope="col">Clássica (ECDSA)</th><th scope="col">ML-DSA-65</th><th scope="col">Dupla</th></tr></thead>
+              <caption class="sr-only">Grupo TLS e perfil de assinatura por configuração</caption>
+              <thead><tr><th scope="col">Grupo TLS 1.3</th><th scope="col">Clássica</th><th scope="col">Pós-quântica</th><th scope="col">Dupla</th></tr></thead>
               <tbody>
                 <tr><th scope="row">Clássico<br><code>X25519</code></th><td><b>C1</b><span>REST + SOAP</span></td><td><b>C2</b><span>REST · <em>SOAP bloqueado</em></span></td><td><b>C3</b><span>REST · <em>SOAP bloqueado</em></span></td></tr>
                 <tr><th scope="row">Híbrido<br><code>X25519MLKEM768</code></th><td><b>C4</b><span>REST + SOAP</span></td><td><b>C5</b><span>REST · <em>SOAP bloqueado</em></span></td><td><b>C6</b><span>REST · <em>SOAP bloqueado</em></span></td></tr>
               </tbody>
             </table>
-            <figcaption>C1 v2 é a referência (ES256 no REST). Nas migrações mistas, SOAP mantém ECDSA; em C1→C4/C5/C6 muda apenas o grupo TLS do SOAP.<br><strong>As 9 transições:</strong> formato v1→v2, C1→C2/C3/C4/C5/C6 e rotação em C1/C2/C3.</figcaption>
+            <figcaption>C1 v2 é a referência. Nas migrações mistas, SOAP mantém ECDSA. Em C1→C4/C5/C6, só muda o grupo TLS do SOAP.<br><b>9 transições:</b> formato v1→v2, C1→C2/C3/C4/C5/C6 e rotação em C1/C2/C3.</figcaption>
           </figure>
           <footer class="sources">
-            <a href="../../../README.md#configurações-e-medidas">Metodologia · configurações C1–C6</a>
-            <a href="../evidence/s4-08-local.md#critérios-da-matriz">S4-08 · critérios da matriz de transição</a>
+            <a href="../../../README.md#configurações-e-medidas">Metodologia · C1–C6</a>
+            <a href="../evidence/s4-08-local.md#critérios-da-matriz">S4-08 · transições</a>
           </footer>
         </div>
-        <aside class="notes"><p><strong>Apêndice · sem tempo no pitch.</strong> As seis configurações não são as nove transições. A matriz da ativação parte de C1 para C2 a C6, mais uma troca de formato e três rotações. As quatro células de SOAP pós-quântico são bloqueios de compatibilidade, não medidas zero.</p></aside>
+        <aside class="notes"><p><strong>Apêndice · fora dos 9 minutos.</strong> São configurações por enlace, não uma migração integral do fluxo para assinatura pós-quântica. No gráfico, o mesmo corpo de criação em JWS foi comparado sob X25519: ES256 1.456 bytes, ML-DSA-65 5.786, perfil duplo 6.058. Não inclui cabeçalhos HTTP ou tráfego TLS.</p></aside>
       </section>
 
       <section aria-labelledby="duplo">
         <div class="scene appendix">
-          <header>
-            <p class="kicker">Apêndice B · não entra nos 9 minutos</p>
-            <h2 id="duplo">No perfil duplo, as duas<br>assinaturas são obrigatórias.</h2>
-          </header>
-          <figure class="dual visual">
-            <div class="dual-payload">
-              <p class="eyebrow">JWS General JSON · C3 e C6</p>
-              <h3>Um payload assinado</h3>
-              <p><code>signatureProfile: DUAL</code><br><code>signers</code> declara os signatários.</p>
-              <p class="signatures"><b>ES256</b><b>ML-DSA-65</b></p>
-            </div>
+          <header><p class="kicker">Apêndice C / Perfil duplo</p><h2 id="duplo">O perfil duplo exige<br><em>as duas assinaturas.</em></h2></header>
+          <figure class="visual dual">
+            <div class="payload"><p class="tag">Um conteúdo · C3 e C6</p><h3>JWS General JSON</h3><p><code>signatureProfile: DUAL</code><br>A lista <code>signers</code> está no conteúdo assinado.</p><p class="signatures"><b>ES256</b><b>ML-DSA-65</b></p></div>
             <dl>
-              <div><dt>Verificação JWS genérica</dt><dd>A ES256 remanescente ainda verifica isoladamente.</dd></div>
-              <div><dt>Receptor do projeto</dt><dd>Em DUAL, rejeita se faltar uma assinatura; em ES256, rejeita o perfil DUAL declarado.</dd></div>
+              <div><dt>Verificador JWS genérico</dt><dd>A assinatura ES256 restante ainda verifica isoladamente.</dd></div>
+              <div><dt>Receptor do projeto</dt><dd>Em DUAL, recusa se faltar uma assinatura. Em ES256, recusa uma mensagem que declara DUAL.</dd></div>
             </dl>
-            <figcaption>Não separabilidade fraca, não forte. Depende da política do enlace e da leitura do perfil no payload; não é assinatura composta.</figcaption>
+            <figcaption>Não separabilidade fraca, não forte. A proteção depende da política do enlace e do perfil declarado no conteúdo; não é assinatura composta.</figcaption>
           </figure>
-          <footer class="sources">
-            <a href="../../adr/0005-separabilidade-perfil-duplo.md#o-que-o-nosso-formato-faz">ADR 0005 · teste e decisão do laboratório</a>
-          </footer>
+          <footer class="sources"><a href="../../adr/0005-separabilidade-perfil-duplo.md#o-que-o-nosso-formato-faz">ADR 0005 · teste e decisão</a></footer>
         </div>
-        <aside class="notes"><p><strong>Apêndice · sem tempo no pitch.</strong> As duas assinaturas são independentes sobre o mesmo payload. Alterar o perfil declarado de DUAL para ECDSA invalida a assinatura remanescente, porque o campo é assinado. O perfil não fica em um cabeçalho protegido marcado como <code>crit</code>; uma biblioteca JOSE genérica não impõe essa regra. O projeto não adotou a assinatura composta nesta etapa.</p></aside>
+        <aside class="notes"><p><strong>Apêndice · fora dos 9 minutos.</strong> As assinaturas são independentes sobre o mesmo payload. Trocar o perfil declarado no payload de DUAL para ECDSA invalida a assinatura que restou. JOSE genérico não impõe a regra de negócio; a declaração não está em um cabeçalho marcado como <code>crit</code>.</p></aside>
       </section>
 
-      <section aria-labelledby="cobertura">
+      <section aria-labelledby="proveniencia">
         <div class="scene appendix">
-          <header>
-            <p class="kicker">Apêndice C · não entra nos 9 minutos</p>
-            <h2 id="cobertura">O que os registros permitem afirmar.</h2>
-          </header>
-          <figure class="provenance visual">
-            <dl>
-              <div><dt>Proveniência das duas rodadas</dt><dd><strong>S4-08:</strong> r17 sobre <code>d2d313d</code> com mudanças locais. A captura saiu 1; o replay passou após correções no verificador offline e testes, sem edição das trilhas.<br><strong>S4-10:</strong> nova captura a partir de <code>f92c270</code> com patch de sondas, verificadores e testes. Matriz saiu 0; coleta curta do piloto é outra execução.</dd></div>
-              <div><dt>S4-01 · cobertura parcial</dt><dd>Definição documental concluída; testes posteriores cobriram parte das regras. Faltam testemunhos focados em A+ε e U+ε (envelope ainda válido em U+ε), reinícios em ambas as pontas nos estados previstos e reparo com nova versão e aprovação auditada.</dd></div>
-              <div><dt>T10 · convergência indisponível</dt><dd>Os registros sustentam 9 células e 117 ordens por rodada. Sem os JSONs originais aprovados, não há tempos de convergência por enlace nem totais de atrito publicados. Drenagem financeira não é convergência.</dd></div>
-            </dl>
-            <figcaption>Leitura dos registros versionados; não foi feita nova auditoria de dados brutos.</figcaption>
-          </figure>
+          <header><p class="kicker">Apêndice D / Proveniência e cobertura</p><h2 id="proveniencia">O que foi aprovado<br><em>e o que ainda falta comprovar.</em></h2></header>
+          <dl class="visual glossary provenance">
+            <div><dt>Rodadas aprovadas</dt><dd><b>S4-08 r17:</b> captura local sobre <code>d2d313d</code> reprovou; as mesmas trilhas passaram após correção do verificador offline e testes. <b>S4-10:</b> nova captura sobre <code>f92c270</code> com patch de sondas, verificação e testes. Coleta curta do piloto é outra execução.</dd></div>
+            <div><dt>Verificação por ordem</dt><dd>Uma ordem, um débito, um crédito, registro e <code>MATCHED</code> nas três bases. Remover da trilha o grupo TLS observado pelo custodiante fez a contraprova reprovar.</dd></div>
+            <div><dt>S4-01 · cobertura parcial</dt><dd>Definição concluída. Faltam testemunhos focados em A+ε e U+ε (envelope ainda válido em U+ε), reinícios em ambas as pontas nos estados previstos e reparo com nova versão e aprovação auditada.</dd></div>
+            <div><dt>T10 · lacuna de publicação</dt><dd>Sem os JSONs originais aprovados, faltam tempos de convergência por enlace e totais de atrito. Drenagem financeira não substitui convergência.</dd></div>
+          </dl>
           <footer class="sources">
-            <a href="../evidence/encerramento.md" data-local-only>Fonte local: evidence/encerramento.md</a>
-            <a href="../../../SPEC.md#8-verificação-e-critérios-de-entrega">SPEC · T10</a>
             <a href="../evidence/s4-08-local.md#matriz-aceita-da-s4-08">S4-08</a>
             <a href="../evidence/s4-10-local.md#matriz-nominal-e-contraprova-aprovadas">S4-10</a>
+            <a href="../../../SPEC.md#8-verificação-e-critérios-de-entrega">SPEC · T10</a>
+            <a href="../evidence/encerramento.md" data-local-only>Fonte local: evidence/encerramento.md</a>
           </footer>
         </div>
-        <aside class="notes"><p><strong>Apêndice · sem tempo no pitch.</strong> Os hashes foram confrontados com os registros versionados no encerramento, não recalculados sobre os JSONs ausentes. Convergência usa o sufixo de trocas concluídas na configuração-alvo após o corte e a última escrita antiga observada; não equivale ao primeiro sucesso ou ao tempo até a última ordem conciliar. Recusas, interrupções e recuperações podem referir-se à mesma troca.</p></aside>
+        <aside class="notes"><p><strong>Apêndice · fora dos 9 minutos.</strong> O extrato reconstruído no slide 7 se refere à operação sintética <code>caede44a-ecfa-4ce2-af4d-ef21f3bdbe5e</code> da S4-07. A apresentação usa registros versionados, sem nova auditoria dos dados brutos. A convergência considera o sufixo de trocas concluídas na política-alvo após o corte e a última escrita antiga observada. Recusas, interrupções e recuperações podem contar a mesma troca.</p></aside>
       </section>
     </main>
   </div>

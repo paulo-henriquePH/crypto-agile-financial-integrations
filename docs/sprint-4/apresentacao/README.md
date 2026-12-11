@@ -1,8 +1,8 @@
 # Crypto-Agile Financial Integrations — Migre por enlace. Decida com evidência.
 
-Pitch de 9 minutos para uma banca que ainda não conhece o projeto: 10 slides com notas cronometradas e três slides de apêndice para perguntas. Os primeiros slides apresentam os participantes, seguem a boleta ilustrativa do [README do projeto](../../../README.md#fluxo-inicial) e mostram por que migrar por enlace. O slide 6 reconstrói outra ordem sintética a partir da [evidência S4-07](../evidence/s4-07-local.md#resposta-perdida-na-ativação), sem iniciar os serviços nem rodar a matriz.
+Pitch de 9 minutos para quem ainda não conhece o projeto: 10 slides com notas cronometradas e quatro apêndices para perguntas da banca. Os primeiros slides seguem a boleta ilustrativa do [README do projeto](../../../README.md#fluxo-inicial) e explicam por que migrar uma ligação por vez. O slide 7 reconstrói outro caso sintético a partir da [evidência S4-07](../evidence/s4-07-local.md#resposta-perdida-na-ativação), sem demonstração ao vivo.
 
-[Baixar PDF 16:9, sem notas](crypto-agile-financial-integrations.pdf) (13 páginas). As fontes publicadas são links para uma revisão fixa no GitHub. O [encerramento da S4](../evidence/encerramento.md), versionado no checkout local, aparece como referência textual no PDF. As afirmações vêm dos registros versionados, não de uma nova auditoria dos dados brutos.
+[Baixar PDF 16:9, sem notas](crypto-agile-financial-integrations.pdf) (14 páginas). As fontes publicadas são links para uma revisão fixa no GitHub. O [encerramento da S4](../evidence/encerramento.md), versionado no checkout local, aparece como referência textual no PDF. As afirmações vêm dos registros versionados, não de uma nova auditoria dos dados brutos.
 
 ## Apresentar
 
@@ -17,4 +17,4 @@ Abra <http://127.0.0.1:8000/docs/sprint-4/apresentacao/>. Use as **setas** para 
 
 ## Exportar
 
-Abra <http://127.0.0.1:8000/docs/sprint-4/apresentacao/?print-pdf> no Chrome ou Edge. Na impressão, escolha **Salvar como PDF**, escala padrão, sem margens, com gráficos de plano de fundo e sem cabeçalhos/rodapés do navegador. Salve como `crypto-agile-financial-integrations.pdf` e confira 13 páginas em 16:9, sem notas.
+Abra <http://127.0.0.1:8000/docs/sprint-4/apresentacao/?print-pdf> no Chrome ou Edge. Na impressão, escolha **Salvar como PDF**, escala padrão, sem margens, com gráficos de plano de fundo e sem cabeçalhos/rodapés do navegador. Salve como `crypto-agile-financial-integrations.pdf` e confira 14 páginas em 16:9, sem notas.
