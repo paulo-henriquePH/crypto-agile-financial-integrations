@@ -48,8 +48,8 @@ Esses casos são parte do custo de compatibilidade da migração e entram na ava
 
 - A carga é pequena: 13 ordens por célula, cerca de uma a cada 5 s. Ela prova continuidade com operações em trânsito, não comportamento sob estresse.
 - O SOAP pós-quântico continua bloqueado. Nas migrações de assinatura, o enlace com o administrador permanece em ECDSA.
-- Tudo rodou com imagens `amd64` emuladas num Mac com Apple Silicon. A coleta final deve rodar num host `amd64` nativo ([ADR 0004](../adr/0004-recorte-coleta-final.md)).
-- O verificador já calcula o tempo de convergência e as contagens de trocas interrompidas e recuperadas, mas esses números ainda não foram consolidados como resultado.
+- As rodadas usaram imagens `amd64` emuladas. A coleta final deve rodar num host `amd64` nativo ([ADR 0004](../adr/0004-recorte-coleta-final.md)).
+- A definição da S4-01 foi concluída; os testes posteriores cobriram parte das regras. A publicação dos tempos de convergência do T10 segue pendente de recuperar os relatórios aprovados. O [resumo técnico](evidence/encerramento.md) distingue a cobertura, as lacunas e a origem de cada rodada.
 - Duas trilhas do piloto e parte da primeira captura da matriz só passaram depois de correções no verificador offline. A repetição independente também precisou de um ajuste no verificador e de uma correção numa sonda. As correções, as trilhas originais e as tentativas interrompidas estão no registro.
 
 ## Como reproduzir

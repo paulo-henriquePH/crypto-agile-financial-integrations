@@ -10,7 +10,7 @@ A Sprint 3 terminou com C1–C6 no REST e C1/C4 no SOAP funcionando, mas com pol
 
 | Tarefa | O que entrega | Situação |
 |---|---|---|
-| S4-01 — Interfaces e regras | Contrato interno da decisão de política por enlace e direção, regra temporal de `activateAt` e `acceptPreviousUntil` e tratamento de ativação parcial e reinício | Feita |
+| S4-01 — Interfaces e regras | Contrato interno da decisão de política por enlace e direção, regra temporal de `activateAt` e `acceptPreviousUntil` e tratamento de ativação parcial e reinício | Definição documental concluída; [validação funcional posterior parcial](sprint-4/evidence/encerramento.md#s4-01--definição-e-cobertura-funcional) |
 | S4-02 — Política, chaves e operador | Versões imutáveis de política, confirmação dos dois pares antes de agendar, ativação persistida, janela, revogação e rotação de chaves de mensagem, com auditoria | Feita |
 | S4-03 — Conexões | Conexões persistentes separadas por política; depois de A, nenhuma requisição nova entra na conexão antiga, e as já aceitas terminam no prazo | Feita |
 | S4-04 — Recuperação de mensagens | Diário com os bytes de cada tentativa; consulta antes de reenviar e reenvio só após ausência assinada | Feita |

@@ -6,11 +6,13 @@ Registro técnico da sprint: revisões, comandos, ambientes, hashes e evidência
 
 | Tasks | Artefatos esperados para o encerramento | Estado |
 |---|---|---|
-| S4-01 | [Baseline, interfaces, donos, bordas e matriz](../scope.md#ponto-de-partida-verificável--s4-01); [decisão de segurança](../../adr/0002-formatos-migracao.md#ativação-operacional-e-resposta-em-troca-antiga--s4-01) e [SPEC §5](../../../SPEC.md#migração-e-rotação) | Documentado nesta árvore, revisão funcional pendente |
+| S4-01 | [Baseline, interfaces, donos, bordas e matriz](../scope.md#ponto-de-partida-verificável--s4-01); [decisão de segurança](../../adr/0002-formatos-migracao.md#ativação-operacional-e-resposta-em-troca-antiga--s4-01) e [SPEC §5](../../../SPEC.md#migração-e-rotação) | Definição documental concluída; [cobertura funcional posterior e pendências](encerramento.md#s4-01--definição-e-cobertura-funcional). |
 | S4-02–04, S4-07 | [Política, conexões e recuperação em PostgreSQL e TLS](s4-07-local.md) | S4-07 aprovada localmente |
 | S4-05, S4-08 | [Matriz, contraprova, regressão C1 e conciliação de IDs/efeitos](s4-08-local.md) | S4-08 aprovada localmente. O replay das nove trilhas verificou 117 ordens conciliadas. As nove contraprovas detectaram a falta do grupo TLS. A regressão S3 passou nas oito células e sete suítes C1, com zero skips. |
 | S4-06, S4-09 | [Evidência do piloto](s4-09-local.md) e [manifestos congelados](../pilot-manifests/suite.json) | 111 execuções validadas na auditoria. Cinco séries exigem nova verificação de estabilidade na Sprint 5. |
 | S4-10 | [Repetição independente, contraprova e coleta curta](s4-10-local.md) | Nove células nominais, 117 ordens conciliadas, contraprova esperada e 37 cenários válidos na coleta curta. |
+
+**T10 — convergência:** [definição do oráculo, proveniência e artefatos a recuperar](encerramento.md#t10--convergência). Sem os relatórios aprovados, os tempos por transição e enlace e as contagens completas continuam sem publicação.
 
 ## Evidências e reprodução
 
