@@ -76,15 +76,25 @@ body, body.reveal-viewport { background: var(--white); }
 .operation b { color: var(--navy); }
 .operation span { color: var(--muted); }
 .operation strong { margin-left: auto; color: var(--navy); font-size: 30px; }
-.business .participants { margin-top: 26px; }
+.business .participants { margin-top: 26px; gap: 75px; }
+.participants > li:not(:last-child)::after {
+  top: 10px;
+  right: -58px;
+  width: 43px;
+  height: 16px;
+  background: var(--teal);
+  clip-path: polygon(0 42%, 89% 42%, 76% 10%, 80% 0, 100% 50%, 80% 100%, 76% 90%, 89% 58%, 0 58%);
+}
 .business .takeaway { margin-top: 30px; padding-top: 15px; border-top: 1px solid var(--line); }
 .business .comparison { margin-top: 5px; color: var(--muted); font-size: 24px; }
 .business .context-note { margin-top: 6px; }
+.business .transition { margin-top: 15px; color: var(--navy); font-size: 22px; font-weight: 600; }
 
 .states { border-top: 1px solid var(--line); }
 .states > div { display: grid; grid-template-columns: 345px 1fr; align-items: center; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .states dd.accent { color: var(--teal); font-weight: 690; }
-.readiness .takeaway { max-width: 1090px; margin-top: 24px; }
+.readiness .takeaway { max-width: 1110px; margin-top: 24px; color: var(--teal); text-wrap: balance; }
+.readiness .scope-contrast { margin-top: 6px; color: var(--muted); font-size: 23px; }
 
 /* The only green connector is the one that changes in the example. */
 .product-map { position: relative; height: 316px; }
@@ -113,11 +123,13 @@ body, body.reveal-viewport { background: var(--white); }
 .wire-label.left { top: 101px; left: 24.23%; }
 .wire-label.top { top: 22px; left: 78.09%; color: var(--teal); }
 .wire-label.bottom { top: 255px; left: 78.09%; }
-.product .takeaway { margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--line); }
+.product .takeaway { margin-top: 17px; padding-left: 15px; border-left: 3px solid var(--teal); font-size: 28px; }
 
 .lane { padding: 19px 23px 23px; background: var(--wash); }
-.lane + .lane { margin-top: 20px; background: var(--white); border: 1px solid var(--line); }
-.lane h3 { margin-bottom: 20px; }
+.lane + .lane { margin-top: 20px; background: var(--white); border: 1px solid var(--line); border-left: 3px solid var(--teal); }
+.lane header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.lane header span { color: var(--muted); font-size: 18px; font-weight: 600; }
+.lane.protection header span { color: var(--teal); }
 .lane .sequence > li { font-size: 25px; }
 .protection .sequence > li { padding-top: 10px; border-top: 1px solid var(--line); }
 .protection .sequence > li::after { top: 18px; }
@@ -131,16 +143,19 @@ body, body.reveal-viewport { background: var(--white); }
 .timeline .lost p { font-weight: 690; }
 .timeline .recovered { border-color: var(--teal); }
 .timeline .recovered span { color: var(--teal); }
+.timeline .recovered p { color: var(--navy); font-weight: 700; }
 .finding { margin-top: 27px; padding: 17px 21px; background: var(--wash); }
 .finding h3 { margin-bottom: 9px; font-size: 25px; }
 .finding ul { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 24px; }
 .finding li + li { padding-left: 22px; border-left: 1px solid var(--line); }
+.finding strong { color: var(--teal); }
 
 .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .metrics > div { padding: 3px 26px 0; }
 .metrics > div:first-child { padding-left: 0; }
 .metrics > div + div { border-left: 1px solid var(--line); }
-.metrics dt { color: var(--teal); font-size: 91px; font-weight: 800; line-height: 1; letter-spacing: -.05em; }
+.results .context-label { margin-bottom: 18px; color: var(--navy); font-size: 22px; font-weight: 700; }
+.metrics dt { color: var(--teal); font-size: 96px; font-weight: 800; line-height: 1; letter-spacing: -.05em; }
 .metrics dd { max-width: 310px; margin-top: 11px; font-size: 27px; }
 .results .verification { margin-top: 32px; padding-top: 15px; border-top: 1px solid var(--line); }
 .results .context-note { margin-top: 11px; }
@@ -155,7 +170,7 @@ body, body.reveal-viewport { background: var(--white); }
 .track span { display: block; width: calc(var(--bytes) * 100% / 6200); height: 100%; background: var(--teal); }
 .bars li:first-child .track span { background: var(--navy); }
 .chart .ratio { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 13px; line-height: 1.12; }
-.ratio strong { color: var(--teal); font-size: 75px; font-weight: 750; letter-spacing: -.05em; }
+.ratio strong { color: var(--teal); font-size: 90px; font-weight: 800; letter-spacing: -.05em; }
 .ratio span { font-size: 24px; }
 .chart .context-note { margin-top: 8px; }
 .compatibility { padding-left: 39px; border-left: 1px solid var(--line); }
@@ -167,10 +182,12 @@ body, body.reveal-viewport { background: var(--white); }
 .roadmap .step { color: var(--teal); font-size: 27px; font-weight: 700; }
 .roadmap h3 { font-size: 27px; }
 .roadmap li p { font-size: 25px; }
-.roadmap .takeaway { margin-top: 21px; }
+.roadmap .takeaway { margin-top: 21px; padding-left: 14px; border-left: 3px solid var(--teal); font-weight: 600; }
+.roadmap .takeaway strong { color: var(--teal); }
 
 .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
-.pillars > div { padding-top: 17px; border-top: 1px solid var(--line); }
+.pillars > div { padding-top: 17px; border-top: 2px solid var(--navy); }
+.pillars dt { font-size: 30px; }
 .pillars dd { margin-top: 8px; }
 .closing .next { max-width: 1120px; margin-top: 42px; padding-left: 19px; border-left: 3px solid var(--teal); color: var(--navy); font-size: 31px; line-height: 1.26; }
 .next strong { color: var(--teal); }
