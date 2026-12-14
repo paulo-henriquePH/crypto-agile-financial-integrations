@@ -1,6 +1,6 @@
 # Plano da Sprint 5 — coleta final e encerramento
 
-**Estado: planejada.** Este plano não registra resultados, testes aprovados nem disponibilidade confirmada das pessoas ou do host.
+**Estado: planejada.** Este plano não registra resultados, testes aprovados nem disponibilidade confirmada do host.
 
 ## Objetivo e ponto de partida
 
@@ -10,29 +10,29 @@ Responder à pergunta de pesquisa: qual é o custo operacional e de compatibilid
 - A [ADR 0004](adr/0004-recorte-coleta-final.md) fixa a ordem da coleta: **migração → bytes e compatibilidade → tempos de `BENCH_ECHO` → primitivas e handshake**. A série seguinte começa somente depois do aceite da anterior. O [runner do piloto](../bench/PILOTO.md) ainda descreve outro recorte e não é o protocolo final.
 - A [SPEC](../SPEC.md#8-verificação-e-critérios-de-entrega) define o aceite do MVP. Preservar contratos e vetores v1/v2, os invariantes financeiros e a regra de não reduzir a proteção automaticamente. A [ADR 0005](adr/0005-separabilidade-perfil-duplo.md) delimita o DUAL; não adotar assinatura composta nem alterar o binding nesta sprint.
 
-## Backlog e responsáveis
+## Backlog e agentes
 
-**Alocação proposta, a confirmar no início da sprint.** PH = Paulo Henrique; Bernardo = Bernardo de Figueiredo Meirelles; Otávio = `otaviovasc-inteli`. O executor entrega o artefato e registra a evidência; o revisor, sempre outra pessoa, confere o critério de aceite e registra aprovação ou bloqueio. Dependência significa entrega revisada. Preparação, documentação e verificações funcionais podem avançar em paralelo, mas não podem disputar recursos com o host durante uma coleta.
+As colunas identificam **papéis de agentes**, não membros da equipe nem perfis já configurados. O agente executor produz a entrega e registra revisão, comandos e evidências. O agente revisor trabalha em sessão separada, confere a entrega contra os critérios de aceite e registra aprovação ou bloqueio com justificativa, sem editar o trabalho que está revisando. Se houver ajustes, o executor corrige e encaminha para nova revisão. A aprovação de um agente não substitui autorizações humanas para acesso ao host, publicação ou integração de branches.
 
-As tarefas de curadoria e higiene usam os IDs S5-14 e S5-15 sem renumerar o backlog. A ordem de execução é a das dependências, não a dos IDs.
+Dependência significa entrega revisada. Preparação, documentação e verificações funcionais podem avançar em paralelo, mas não podem disputar recursos com o host durante uma coleta. As tarefas de curadoria e higiene usam os IDs S5-14 e S5-15 sem renumerar o backlog: a ordem de execução é a das dependências, não a dos IDs.
 
-| Tarefa | Depende de | Executor | Revisor |
+| Tarefa | Depende de | Agente executor | Agente revisor |
 |---|---|---|---|
-| S5-01 — Reservar e qualificar o host nativo | — | Bernardo | PH |
-| S5-02 — Preparar o runner e congelar o protocolo final | S5-01 para o ensaio no host; ajustes da S5-15 que afetam a execução ou os hashes de entrada, antes do congelamento | PH | Bernardo |
-| S5-03 — Resolver a proveniência histórica da Sprint 4 | — | PH | Otávio |
-| S5-04 — Completar os controles de ativação | — | Bernardo | PH |
-| S5-05 — Coletar a matriz de migração | S5-01, S5-02 e controles S5-04 | Bernardo | Otávio |
-| S5-06 — Medir bytes e custo de compatibilidade | S5-05 | Otávio | PH |
-| S5-07 — Medir a operação equivalente | S5-06 | Bernardo | Otávio |
-| S5-08 — Medir primitivas e handshakes | S5-07 | PH | Bernardo |
-| S5-09 — Verificar T01–T14 e a CI do MVP | S5-04, S5-05 e S5-06 para o aceite final | PH | Bernardo |
-| S5-10 — Analisar e responder à pergunta de pesquisa | S5-05 a S5-08 para a versão final | Bernardo | PH |
-| S5-11 — Entregar guia operacional e roteiro de demonstração | S5-02 para os comandos; S5-09 e S5-10 para a versão final | PH | Otávio |
-| S5-12 — Reproduzir a entrega de forma independente | S5-09 a S5-11, S5-14 e S5-15 | Otávio | Bernardo |
-| S5-13 — Fechar a entrega e o status do MVP | S5-03 e revisão da S5-12 | Bernardo | PH |
-| S5-14 — Arquivar as sprints e consolidar a documentação final | S5-03, S5-09 a S5-11 e S5-15 | PH | Otávio |
-| S5-15 — Fazer a higiene do repositório | — | Bernardo | PH |
+| S5-01 — Reservar e qualificar o host nativo | — | Infraestrutura | Metodologia experimental |
+| S5-02 — Preparar o runner e congelar o protocolo final | S5-01 para o ensaio no host; ajustes da S5-15 que afetam a execução ou os hashes de entrada, antes do congelamento | Ferramentas de coleta | Metodologia experimental |
+| S5-03 — Resolver a proveniência histórica da Sprint 4 | — | Evidências históricas | Rastreabilidade |
+| S5-04 — Completar os controles de ativação | — | Integração | Segurança |
+| S5-05 — Coletar a matriz de migração | S5-01, S5-02 e controles S5-04 | Experimentos | Continuidade financeira |
+| S5-06 — Medir bytes e custo de compatibilidade | S5-05 | Compatibilidade REST/SOAP | Segurança |
+| S5-07 — Medir a operação equivalente | S5-06 | Experimentos | Metodologia experimental |
+| S5-08 — Medir primitivas e handshakes | S5-07 | Experimentos | Criptografia e TLS |
+| S5-09 — Verificar T01–T14 e a CI do MVP | S5-04, S5-05 e S5-06 para o aceite final | Verificação | Aceite técnico |
+| S5-10 — Analisar e responder à pergunta de pesquisa | S5-05 a S5-08 para a versão final | Análise de dados | Revisão estatística |
+| S5-11 — Entregar guia operacional e roteiro de demonstração | S5-02 para os comandos; S5-09 e S5-10 para a versão final | Documentação | Reprodutibilidade |
+| S5-12 — Reproduzir a entrega de forma independente | S5-09 a S5-11, S5-14 e S5-15 | Reprodução independente | Rastreabilidade |
+| S5-13 — Fechar a entrega e o status do MVP | S5-03 e revisão da S5-12 | Encerramento | Aceite técnico |
+| S5-14 — Arquivar as sprints e consolidar a documentação final | S5-03, S5-09 a S5-11 e S5-15 | Curadoria documental | Rastreabilidade |
+| S5-15 — Fazer a higiene do repositório | — | Manutenção do repositório | Verificação |
 
 ### S5-01 — Reservar e qualificar o host nativo
 
@@ -91,7 +91,7 @@ As tarefas de curadoria e higiene usam os IDs S5-14 e S5-15 sem renumerar o back
 
 ### S5-12 — Reproduzir a entrega de forma independente
 
-- **Entrega:** Otávio, que não implementou o runner nem a análise e não executou a matriz oficial, parte apenas do README em um checkout limpo da candidata após a curadoria e a higiene. Sem ajuda do autor, executa os testes afetados pela limpeza e a demo, roda um recorte declarado da coleta no host qualificado — incluindo uma transição e sua contraprova — e regenera as tabelas oficiais a partir dos dados arquivados, sem repetir a campanha inteira.
+- **Entrega:** o agente de Reprodução independente, que não implementou o runner ou a análise, não escreveu o guia nem executou a matriz oficial, parte apenas do README em um checkout limpo da candidata após a curadoria e a higiene. Sem ajuda dos agentes autores, executa os testes afetados pela limpeza e a demo, roda um recorte declarado da coleta no host qualificado — incluindo uma transição e sua contraprova — e regenera as tabelas oficiais a partir dos dados arquivados, sem repetir a campanha inteira.
 - **Aceite:** registrar revisão antes/depois, comandos, ambiente, códigos de saída, `runId`, hashes e diferenças. Distinguir a revisão medida da revisão de entrega; usar a revisão congelada quando a reprodução de um manifesto oficial exigir as entradas originais. Conferir links, acesso ao pacote de evidências, ausência de artefatos locais ou segredos versionados e a regeneração dos mesmos valores com as entradas e sementes entregues. Se houver correção, repetir a parte afetada antes de aprovar.
 
 ### S5-13 — Fechar a entrega e o status do MVP
@@ -114,7 +114,7 @@ As tarefas de curadoria e higiene usam os IDs S5-14 e S5-15 sem renumerar o back
 
 | Janela | Prioridade |
 |---|---|
-| Dia 1 | Confirmar duplas e host; inventariar arquivos e mover a fixture antes de congelar as entradas; ensaiar o modo final; buscar evidência histórica; iniciar verificações focadas, regressões e guias. |
+| Dia 1 | Definir as sessões dos agentes e confirmar acesso ao host; inventariar arquivos e mover a fixture antes de congelar as entradas; ensaiar o modo final; buscar evidência histórica; iniciar verificações focadas, regressões e guias. |
 | Dia 2 | Concluir os controles focados e rodar/revisar a matriz de migração. Não liberar bytes/compatibilidade antes da aprovação. |
 | Dia 3 | Fechar bytes/compatibilidade e iniciar `BENCH_ECHO`; reservar janela contínua sem tarefas concorrentes no host. |
 | Dia 4 | Concluir os tempos e analisar; fechar o mapa T01–T14, preparar a apresentação final e consolidar o pacote de evidências. |
