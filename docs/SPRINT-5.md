@@ -10,6 +10,16 @@ Responder à pergunta de pesquisa: qual é o custo operacional e de compatibilid
 - A [ADR 0004](adr/0004-recorte-coleta-final.md) fixa a ordem da coleta: **migração → bytes e compatibilidade → tempos de `BENCH_ECHO` → primitivas e handshake**. A série seguinte começa somente depois do aceite da anterior. O [runner do piloto](../bench/PILOTO.md) ainda descreve outro recorte e não é o protocolo final.
 - A [SPEC](../SPEC.md#8-verificação-e-critérios-de-entrega) define o aceite do MVP. Preservar contratos e vetores v1/v2, os invariantes financeiros e a regra de não reduzir a proteção automaticamente. A [ADR 0005](adr/0005-separabilidade-perfil-duplo.md) delimita o DUAL; não adotar assinatura composta nem alterar o binding nesta sprint.
 
+## Coordenação dos agentes
+
+O **agente coordenador** é um papel transversal, não uma tarefa adicional. Mantém um registro curto por tarefa (ID, estado, executor, revisor, dependência ou bloqueio e referência à evidência). Encaminha o trabalho, mas não executa nem aprova as entregas. Libera tarefas dependentes só após aprovação do revisor. Pode encaminhar tarefas independentes em paralelo, sem disputar o host de medição nem alterar a ordem da ADR 0004. Falta de acesso, evidência ou decisão de escopo vira bloqueio explícito, não suposição nem autorização implícita.
+
+- **Para o executor:** enviar apenas ID, objetivo, escopo e limites, arquivos ou seções relevantes, critérios de aceite e formato de retorno. Referenciar diffs, logs e evidências por caminho, revisão ou `runId`; não repassar o plano inteiro nem copiar o histórico. Incluir as restrições que afetam a tarefa e ampliar o contexto só se faltar algo para executá-la com segurança.
+- **Para o revisor:** enviar os critérios originais, a revisão ou o diff e as evidências verificáveis, não apenas o resumo do executor. O agente revisor decide em sessão separada.
+- **Para o retorno:** o executor informa o que mudou, as verificações feitas, as evidências e os bloqueios. O revisor devolve **aprovado**, **ajustes necessários** ou **bloqueado**, com justificativa verificável. Em nova rodada, o coordenador repassa só os ajustes pendentes e as referências que mudaram.
+
+**Exemplo de instrução — recorte da S5-15:** “Mova `docs/sprint-3/evidence/s3-07.json` para `fixtures/` e ajuste a referência em `bench/test_preparation.py`. Preserve os bytes e o SHA-256. Não remova a documentação das sprints nesta etapa. Retorne os caminhos alterados, o SHA-256 e o resultado do teste afetado. A revisão deve ocorrer antes do congelamento da coleta.”
+
 ## Backlog e agentes
 
 As colunas identificam **papéis de agentes**, não membros da equipe nem perfis já configurados. O agente executor produz a entrega e registra revisão, comandos e evidências. O agente revisor trabalha em sessão separada, confere a entrega contra os critérios de aceite e registra aprovação ou bloqueio com justificativa, sem editar o trabalho que está revisando. Se houver ajustes, o executor corrige e encaminha para nova revisão. A aprovação de um agente não substitui autorizações humanas para acesso ao host, publicação ou integração de branches.
@@ -114,7 +124,7 @@ Dependência significa entrega revisada. Preparação, documentação e verifica
 
 | Janela | Prioridade |
 |---|---|
-| Dia 1 | Definir as sessões dos agentes e confirmar acesso ao host; inventariar arquivos e mover a fixture antes de congelar as entradas; ensaiar o modo final; buscar evidência histórica; iniciar verificações focadas, regressões e guias. |
+| Dia 1 | O coordenador abre o registro de tarefas, define as sessões dos agentes e confirma o acesso ao host. Inventariar arquivos e mover a fixture antes de congelar as entradas; ensaiar o modo final; buscar evidência histórica; iniciar verificações focadas, regressões e guias. |
 | Dia 2 | Concluir os controles focados e rodar/revisar a matriz de migração. Não liberar bytes/compatibilidade antes da aprovação. |
 | Dia 3 | Fechar bytes/compatibilidade e iniciar `BENCH_ECHO`; reservar janela contínua sem tarefas concorrentes no host. |
 | Dia 4 | Concluir os tempos e analisar; fechar o mapa T01–T14, preparar a apresentação final e consolidar o pacote de evidências. |
