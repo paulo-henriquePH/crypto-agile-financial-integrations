@@ -14,10 +14,12 @@ Responder à pergunta de pesquisa: qual é o custo operacional e de compatibilid
 
 **Alocação proposta, a confirmar no início da sprint.** PH = Paulo Henrique; Bernardo = Bernardo de Figueiredo Meirelles; Otávio = `otaviovasc-inteli`. O executor entrega o artefato e registra a evidência; o revisor, sempre outra pessoa, confere o critério de aceite e registra aprovação ou bloqueio. Dependência significa entrega revisada. Preparação, documentação e verificações funcionais podem avançar em paralelo, mas não podem disputar recursos com o host durante uma coleta.
 
+As tarefas de curadoria e higiene usam os IDs S5-14 e S5-15 sem renumerar o backlog. A ordem de execução é a das dependências, não a dos IDs.
+
 | Tarefa | Depende de | Executor | Revisor |
 |---|---|---|---|
 | S5-01 — Reservar e qualificar o host nativo | — | Bernardo | PH |
-| S5-02 — Preparar o runner e congelar o protocolo final | S5-01 para o ensaio no host | PH | Bernardo |
+| S5-02 — Preparar o runner e congelar o protocolo final | S5-01 para o ensaio no host; ajustes da S5-15 que afetam a execução ou os hashes de entrada, antes do congelamento | PH | Bernardo |
 | S5-03 — Resolver a proveniência histórica da Sprint 4 | — | PH | Otávio |
 | S5-04 — Completar os controles de ativação | — | Bernardo | PH |
 | S5-05 — Coletar a matriz de migração | S5-01, S5-02 e controles S5-04 | Bernardo | Otávio |
@@ -27,8 +29,10 @@ Responder à pergunta de pesquisa: qual é o custo operacional e de compatibilid
 | S5-09 — Verificar T01–T14 e a CI do MVP | S5-04, S5-05 e S5-06 para o aceite final | PH | Bernardo |
 | S5-10 — Analisar e responder à pergunta de pesquisa | S5-05 a S5-08 para a versão final | Bernardo | PH |
 | S5-11 — Entregar guia operacional e roteiro de demonstração | S5-02 para os comandos; S5-09 e S5-10 para a versão final | PH | Otávio |
-| S5-12 — Reproduzir a entrega de forma independente | S5-09 a S5-11 | Otávio | Bernardo |
+| S5-12 — Reproduzir a entrega de forma independente | S5-09 a S5-11, S5-14 e S5-15 | Otávio | Bernardo |
 | S5-13 — Fechar a entrega e o status do MVP | S5-03 e revisão da S5-12 | Bernardo | PH |
+| S5-14 — Arquivar as sprints e consolidar a documentação final | S5-03, S5-09 a S5-11 e S5-15 | PH | Otávio |
+| S5-15 — Fazer a higiene do repositório | — | Bernardo | PH |
 
 ### S5-01 — Reservar e qualificar o host nativo
 
@@ -82,28 +86,39 @@ Responder à pergunta de pesquisa: qual é o custo operacional e de compatibilid
 
 ### S5-11 — Entregar guia operacional e roteiro de demonstração
 
-- **Entrega:** instruções a partir de checkout limpo para preparar chaves/certificados e cadastros sintéticos, subir o ambiente, verificar prontidão, executar testes e demonstração, ativar política, coletar, analisar e limpar o ambiente sem edição manual de banco. Roteiro: boleta até `SETTLED`/`MATCHED`, troca com ordem em trânsito, evidência da política e do TLS por enlace, recuperação por consulta e recusa sem fallback. Encerrar com compatibilidade, resultados e limites; preparar capturas sanitizadas como alternativa à demo ao vivo, identificadas como execução anterior.
+- **Entrega:** instruções a partir de checkout limpo para preparar chaves/certificados e cadastros sintéticos, subir o ambiente, verificar prontidão, executar testes e demonstração, ativar política, coletar, analisar e limpar o ambiente sem edição manual de banco. Roteiro: boleta até `SETTLED`/`MATCHED`, troca com ordem em trânsito, evidência da política e do TLS por enlace, recuperação por consulta e recusa sem fallback. Encerrar com compatibilidade, resultados e limites; preparar capturas sanitizadas como alternativa à demo ao vivo, identificadas como execução anterior. Entregar a apresentação final em PDF com os fontes necessários para reproduzi-la.
 - **Aceite:** cada comando existe na revisão entregue e informa saída esperada e diagnóstico básico. Demonstrar a diferença entre um fluxo misto funcional e proteção pós-quântica em todos os enlaces. A demonstração não substitui o aceite técnico.
 
 ### S5-12 — Reproduzir a entrega de forma independente
 
-- **Entrega:** Otávio, que não implementou o runner nem a análise e não executou a matriz oficial, usa um checkout limpo e segue o guia sem ajuda do autor. Executa a demo, um recorte declarado da coleta no host qualificado — incluindo uma transição e sua contraprova — e regenera as tabelas oficiais a partir dos dados arquivados, sem repetir a campanha inteira.
-- **Aceite:** registrar revisão antes/depois, comandos, ambiente, códigos de saída, `runId`, hashes e diferenças. Confirmar que os arquivos necessários são recuperáveis e que a análise produz os mesmos valores com as entradas e sementes entregues. Se houver correção, repetir a parte afetada antes de aprovar.
+- **Entrega:** Otávio, que não implementou o runner nem a análise e não executou a matriz oficial, parte apenas do README em um checkout limpo da candidata após a curadoria e a higiene. Sem ajuda do autor, executa os testes afetados pela limpeza e a demo, roda um recorte declarado da coleta no host qualificado — incluindo uma transição e sua contraprova — e regenera as tabelas oficiais a partir dos dados arquivados, sem repetir a campanha inteira.
+- **Aceite:** registrar revisão antes/depois, comandos, ambiente, códigos de saída, `runId`, hashes e diferenças. Distinguir a revisão medida da revisão de entrega; usar a revisão congelada quando a reprodução de um manifesto oficial exigir as entradas originais. Conferir links, acesso ao pacote de evidências, ausência de artefatos locais ou segredos versionados e a regeneração dos mesmos valores com as entradas e sementes entregues. Se houver correção, repetir a parte afetada antes de aprovar.
 
 ### S5-13 — Fechar a entrega e o status do MVP
 
-- **Entrega:** atualizar README e o índice de `docs/sprint-5/` com resultados e limites; manter a proveniência em `docs/sprint-5/evidence/registro.md`. Consolidar em `bench/` comandos, configuração, análise e referências ao conjunto de dados. Identificar revisão de código, protocolo, manifestos, dados brutos sanitizados, tabelas, gráficos, relatório e roteiro com localização e hashes. Material local não sanitizado e segredos permanecem fora do Git.
+- **Entrega:** registrar no README o resultado do aceite, os limites e as revisões medida e entregue. Consolidar a proveniência no pacote de evidências, não em um novo diretório de sprint na árvore final. Identificar protocolo, manifestos, dados brutos sanitizados, matriz T01–T14, tabelas, gráficos, relatório e roteiro com localização e hashes. Material local não sanitizado e segredos permanecem fora do Git.
 - **Aceite:** T01–T14 aprovados no escopo elegível, migração conforme os invariantes, resultados reproduzíveis e cada item com evidência ou impedimento explícito. A revisão final distingue **MVP aceito** de **campanha completa**. Se faltar requisito obrigatório, entregar como parcial e nomear o requisito, o responsável e o impacto. Não publicar nem integrar branches sem autorização.
+
+### S5-14 — Arquivar as sprints e consolidar a documentação final
+
+- **Entrega:** manter como documentação da entrega apenas o [README](../README.md), o [modelo de ameaças](security/threat-model.md), as [ADRs](adr/) e a apresentação final em `docs/apresentacao/`. Consolidar no README os comandos indispensáveis hoje dispersos, os invariantes e critérios de aceite da SPEC, os resultados e limites e o acesso ao pacote de evidências. Preservar código, contratos, vetores, fixtures, scripts e configurações.
+- **Arquivamento:** antes de retirar `docs/SPRINT-*.md` (incluindo este plano), `docs/sprint-*/`, as apresentações intermediárias, `SPEC.md`, `AGENTS.md`, `.context/` e os guias avulsos substituídos, registrar o commit que os preserva e conferir que o revisor consegue acessar o pacote com relatório, matriz T01–T14, manifestos e dados sanitizados. Preservar o histórico Git. Redirecionar links das ADRs, do modelo de ameaças e do README para os novos destinos ou para referências fixadas ao commit histórico.
+- **Aceite:** somente as quatro peças de documentação permanecem na árvore final; os comandos necessários foram preservados e os links e âncoras foram conferidos. Não excluir a documentação se a revisão de arquivo ou o pacote necessário à reprodução estiver inacessível.
+
+### S5-15 — Fazer a higiene do repositório
+
+- **Entrega:** inventariar arquivos versionados e locais, distinguir artefatos gerados de insumos de testes e evidências, e remover da árvore só o que for comprovadamente descartável. Ajustar `.gitignore` e `.dockerignore` com caminhos específicos para caches, relatórios locais e saídas geradas, sem mascarar vetores ou outros insumos. Antes do congelamento, mover a amostra `docs/sprint-3/evidence/s3-07.json` usada por [`bench/test_preparation.py`](../bench/test_preparation.py) para `fixtures/`, atualizar o teste e manter os mesmos bytes e SHA-256.
+- **Aceite:** o inventário justifica o que saiu e o que foi preservado; os testes afetados passam e nenhum contrato, vetor ou evidência necessária à reprodução é perdido. Não usar a higiene para refatorar serviços ou reorganizar o caminho medido. Se um ajuste posterior alterar entradas da coleta, tratar a revisão e a repetição afetada conforme a regra de rodada inválida, sem misturar revisões.
 
 ## Calendário e decisões de contingência
 
 | Janela | Prioridade |
 |---|---|
-| Dia 1 | Confirmar duplas e host; ensaiar o modo final; buscar evidência histórica; iniciar verificações focadas, regressões e guias. |
+| Dia 1 | Confirmar duplas e host; inventariar arquivos e mover a fixture antes de congelar as entradas; ensaiar o modo final; buscar evidência histórica; iniciar verificações focadas, regressões e guias. |
 | Dia 2 | Concluir os controles focados e rodar/revisar a matriz de migração. Não liberar bytes/compatibilidade antes da aprovação. |
 | Dia 3 | Fechar bytes/compatibilidade e iniciar `BENCH_ECHO`; reservar janela contínua sem tarefas concorrentes no host. |
-| Dia 4 | Concluir os tempos e analisar; fechar o mapa T01–T14 e ensaiar o roteiro fora da janela de medição. |
-| Dia 5 | Reproduzir em checkout limpo, corrigir e repetir apenas verificações afetadas, ensaiar a apresentação e registrar o aceite. |
+| Dia 4 | Concluir os tempos e analisar; fechar o mapa T01–T14, preparar a apresentação final e consolidar o pacote de evidências. |
+| Dia 5 | Conferir o arquivo histórico e concluir a curadoria; reproduzir a árvore final em checkout limpo; corrigir e repetir as verificações afetadas, ensaiar a apresentação e registrar o aceite. |
 
 - **Host nativo indisponível:** aplicar a ADR 0004. Qualificar e documentar o ambiente disponível para continuidade, bytes e compatibilidade, sem aprová-lo para a série de tempos nativa. Sustentar conclusões nesses dados quando válidos; tempos em emulação descrevem apenas aquele ambiente, sem comparação inferencial ECDSA × ML-DSA. Marcar a campanha de tempos nativa como incompleta.
 - **Rodada inválida:** preservar dados e diagnóstico; não contar como repetição válida falha de fonte, mecanismo divergente, timeout, drop, pendência ou skip obrigatório. Identificar causa e reexecutar conforme a regra congelada; se a revisão ou protocolo mudar, explicitar a fronteira e repetir a série afetada, sem misturar condições incompatíveis. Atípico válido não é motivo para repetir.
