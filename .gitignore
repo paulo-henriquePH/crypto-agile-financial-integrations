@@ -8,11 +8,13 @@ secrets/
 .env
 .env.*
 !.env.example
+
+# Caches e dependências locais em diretórios de ferramentas conhecidos.
 .venv/
 __pycache__/
-*.pyc
 .pytest_cache/
-.spikes/
-*.log
-*.tmp
+/contracts/vectors/json/reference/node_modules/
 
+# Relatórios locais da verificação histórica (.spikes/verify-sprint1/).
+# Grave as demais saídas fora do checkout; não ignore por extensão.
+/.spikes/

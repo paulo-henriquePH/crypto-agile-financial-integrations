@@ -153,7 +153,7 @@ class SourcesTests(unittest.TestCase):
 
     def test_s3_07_real_synthetic_sample_and_discrepancy(self):
         evidence = json.loads((Path(__file__).resolve().parents[1] /
-                               "docs/sprint-3/evidence/s3-07.json").read_text(encoding="utf-8"))
+                               "fixtures/s3-07.json").read_text(encoding="utf-8"))
         samples = evidence["samples"]["C6-REST"]
         client, server = copy.deepcopy(samples["success.link.client"]), copy.deepcopy(samples["success.link.server"])
         # Historical sample uses distinct keys per direction; the allowlist comes from both participants.

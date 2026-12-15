@@ -45,7 +45,7 @@ As verificações focadas de S3-05 a S3-07 foram feitas em árvore modificada, a
 | S3-04 — transporte | [POSTs sintéticos e negativos T08](s3-04.json): ambos os grupos observados em cliente e servidor nos três enlaces; sem afirmar processamento financeiro híbrido |
 | S3-05 — integrações REST | [Matriz C1–C6](s3-05.json): dois enlaces v2 com política estática, pedidos/resultados/erros assinados, negativos DUAL e lançamentos; não demonstra SOAP nem MATCHED |
 | S3-06 — integração SOAP | [C1/C4 WS-Security](s3-06.json): registro, consulta, Fault assinado, negativos T05/T07/T08 e limite de resposta; C2/C3/C5/C6 SOAP bloqueadas; não é repetição em commit limpo |
-| S3-07 — instrumentação | [Dicionário](../medidas.md) e [amostra C6-REST/C4-SOAP](s3-07.json): segmentos por camada, bytes TLS pareados nas duas pontas, mecanismos e política por registro, sucesso e recusa por protocolo, discrepância induzida marcada inválida; segmentos TCP indisponíveis sob emulação amd64; sem benchmark |
+| S3-07 — instrumentação | [Dicionário](../medidas.md) e [amostra C6-REST/C4-SOAP](../../../fixtures/s3-07.json): segmentos por camada, bytes TLS pareados nas duas pontas, mecanismos e política por registro, sucesso e recusa por protocolo, discrepância induzida marcada inválida; segmentos TCP indisponíveis sob emulação amd64; sem benchmark |
 | S3-08 — integração | [Matriz integrada, regressão S2-15 e contraprova](s3-08.json): casos por célula e enlace |
 | S3-09 — encerramento | [Registro da mesma rodada, em checkout limpo](s3-09.json): hashes dos relatórios, equivalência de árvores, comandos e limites |
 

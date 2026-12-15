@@ -4,7 +4,7 @@ Apresentação em português para banca acadêmica: 9 slides e aproximadamente 8
 
 [Baixar o PDF dos slides](resultados-sprint-3.pdf) (9 páginas em 16:9, sem as notas do apresentador). Os links das evidências no PDF abrem a revisão publicada no GitHub.
 
-Os rodapés apontam para as fontes locais da [revisão `96bf4cc`](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/tree/96bf4cce1641d80581bfbb1f657e274d7fde9d7d/docs/sprint-3): [instrumentação funcional](../evidence/s3-07.json), [matriz integrada e contraprova](../evidence/s3-08.json) e [reprodução em cópia limpa](../evidence/s3-09.json). S3-08 e S3-09 documentam a mesma rodada integrada. O piloto sob carga, a mudança de política com operações em trânsito e o benchmark comparativo são etapas futuras.
+As fontes nesta árvore são [instrumentação funcional](../../../fixtures/s3-07.json), [matriz integrada e contraprova](../evidence/s3-08.json) e [reprodução em cópia limpa](../evidence/s3-09.json). O PDF preserva os links fixados na [revisão `96bf4cc`](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/tree/96bf4cce1641d80581bfbb1f657e274d7fde9d7d/docs/sprint-3). S3-08 e S3-09 documentam a mesma rodada integrada. O piloto sob carga, a mudança de política com operações em trânsito e o benchmark comparativo são etapas futuras.
 
 ## Abrir localmente
 

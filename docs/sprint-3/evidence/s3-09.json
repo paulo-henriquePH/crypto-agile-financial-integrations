@@ -50,7 +50,7 @@
     "a224d42": "test(sprint3): S3-08 (revisão verificada)"
   },
   "evidence": {
-    "S3-07": "docs/sprint-3/evidence/s3-07.json",
+    "S3-07": "fixtures/s3-07.json",
     "S3-08": "docs/sprint-3/evidence/s3-08.json"
   },
   "verified": [
