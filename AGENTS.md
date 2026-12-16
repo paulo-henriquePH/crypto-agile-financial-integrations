@@ -25,7 +25,7 @@ Leia os arquivos de contexto pertinentes antes de propor ou executar uma mudanç
 
 ### Conventional Commits
 
-- Após executar as verificações pertinentes e confirmar que passaram, registre as alterações em commits locais. Se uma verificação obrigatória falhar ou não puder ser executada, informe o bloqueio e deixe a mudança sem commit.
+- Execute as verificações pertinentes antes de registrar a entrega em commits locais. Se uma verificação obrigatória falhar ou não puder ser executada, informe o bloqueio. A pedido explícito do usuário, registre o trabalho em um commit provisório para retomada, deixando claro quais verificações faltam. O commit provisório não significa aceite nem libera coleta oficial, merge ou release.
 - Faça commits pequenos e coesos no formato `<tipo>(<escopo opcional>): <descrição>`, como `docs(agentes): documentar política de Gitflow`. Use tipos como `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci` e `chore`. Indique quebras de compatibilidade com `!` e explique o impacto e a migração no rodapé `BREAKING CHANGE:`.
 - Mantenha a mensagem em uma ou duas linhas: o assunto e, se necessário, uma linha curta de complemento. Não adicione `Co-Authored-By`, menção a IA ou outro rodapé de atribuição, inclusive em commits de merge.
 - Revise o diff preparado para o commit (`git diff --cached`) e inclua apenas arquivos ou trechos desta tarefa. Não inclua mudanças preexistentes nem reescreva histórico compartilhado.
@@ -41,6 +41,6 @@ Leia os arquivos de contexto pertinentes antes de propor ou executar uma mudanç
 | `hotfix/*` | `main` | Merge direto em `main` e reintegração em `develop`, ambos sem PR. Se houver `release/*` ativa, reintegre a correção nela por PR. |
 
 - Antes de editar, confirme a branch de trabalho. Use nomes descritivos em minúsculas, com hífens (ex.: `docs/politica-gitflow`). Preserve branches existentes e não troque de branch se isso puder deslocar alterações de outra tarefa.
-- Não crie commits de trabalho em `main`. Integre apenas por merge direto de `release/*` ou `hotfix/*`, sem pull request (PR), após revisão e aprovação das verificações obrigatórias. Em `develop`, commits e pushes diretos são permitidos após as validações aplicáveis. Não faça force push em branches compartilhadas.
+- Não crie commits de trabalho em `main`. Integre apenas por merge direto de `release/*` ou `hotfix/*`, sem pull request (PR), após revisão e aprovação das verificações obrigatórias. Em `develop`, commits diretos seguem a regra de verificações acima, inclusive para trabalho provisório; push só com autorização explícita. Não faça force push em branches compartilhadas.
 - Ao final de uma tarefa feita em branch de trabalho, depois das validações e do commit, pergunte ao usuário se pode fazer o merge, indicando as branches de origem e destino. Aguarde a confirmação explícita antes de executar o merge. Sem confirmação, deixe a branch sem merge. A confirmação do merge não autoriza push.
 - Só faça push (incluindo publicação de branches ou tags), abra PRs ou execute merges quando o usuário solicitar.
