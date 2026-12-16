@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
@@ -91,7 +92,7 @@ def byte_capture(dest, case, run_id, witness):
 
 
 class CampaignTests(unittest.TestCase):
-    def test_pinned_multiplatform_database_uses_qualified_reference_not_its_config_id(self):
+    def test_pinned_multiplatform_database_uses_qualified_reference_not_its_variant_id(self):
         class Gate:
             composed = ["docker", "compose", "-p", "old"]
 
@@ -109,6 +110,55 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(config["db"]["image"], runtime.PG)
             self.assertEqual(config["db"]["pull_policy"], "never")
             self.assertEqual(config["platform"]["image"], "sha256:fixture")
+
+    def test_running_db_requires_approved_container_variant_not_just_index(self):
+        class Gate:
+            project = "fixture"
+
+            @staticmethod
+            def compose(*args, **kwargs):
+                return "container"
+
+            @staticmethod
+            def sql(query):
+                return datetime.now(UTC).isoformat()
+
+        index = runtime.PG.rsplit("@", 1)[1]
+        approved = runtime.final_images.DB_ID
+        q = dict(images={"db": approved, "platform": "sha256:service"}, cpus=[2, 3], memoryMiBPerContainer=256)
+        row = [index, "running", "healthy", "2,3", "268435456", runtime.PG, approved, "linux/amd64"]
+        for service, change, error in (
+            ("db", {}, None),
+            ("db", {0: approved}, None),
+            ("db", {0: "sha256:other-index"}, "identity"),
+            ("db", {5: "postgres:17.7-bookworm"}, "identity"),
+            ("db", {6: "", 7: ""}, "identity"),
+            ("db", {0: approved, 6: ""}, "identity"),
+            ("db", {6: index}, "identity"),
+            ("db", {7: "linux/arm64"}, "identity"),
+            ("db", {2: "unhealthy"}, "readiness"),
+            ("db", {3: "0,1"}, "resource"),
+            ("db", {4: "536870912"}, "resource"),
+            ("platform", {}, "identity"),
+            ("platform", {0: q["images"]["platform"]}, None),
+        ):
+            fields = [change.get(i, field) for i, field in enumerate(row)]
+            with self.subTest(service=service, change=change), tempfile.TemporaryDirectory() as tmp, \
+                    patch.object(runtime, "call", return_value="|".join(fields)) as inspect:
+                dest = Path(tmp)
+                if error:
+                    with self.assertRaisesRegex(ValueError, error):
+                        runtime.ready(Gate(), (service,), q, {service: service}, dest)
+                else:
+                    runtime.ready(Gate(), (service,), q, {service: service}, dest)
+                args = inspect.call_args.args
+                self.assertEqual(args[:4], ("docker", "inspect", "--type", "container"))
+                self.assertIn(".ImageManifestDescriptor", args[-2])
+                evidence = json.loads((dest / f"fixture-ready-{service}.json").read_bytes())
+                self.assertEqual(evidence["image"], fields[0])
+                if service == "db":
+                    self.assertEqual(evidence["imageManifestDigest"], fields[6] or None)
+                    self.assertEqual(evidence["imageManifestPlatform"], fields[7] or None)
 
     def test_profile_driver_selects_existing_verified_cell_classes(self):
         draft = plan.make(SOURCE, 408, 409, 8, 10, 20)

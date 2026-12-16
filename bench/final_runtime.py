@@ -211,17 +211,32 @@ def ready(gate, services, q, roles, dest):
     observed = {}
     for name in services:
         container = gate.compose("ps", "-q", name, capture=True).strip()
-        img, state, health, cpus, mem = call(
-            "docker", "inspect", "--format",
+        img, state, health, cpus, mem, ref, variant, platform = call(
+            "docker", "inspect", "--type", "container", "--format",
             "{{.Image}}|{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}"
-            "|{{.HostConfig.CpusetCpus}}|{{.HostConfig.Memory}}", container,
+            "|{{.HostConfig.CpusetCpus}}|{{.HostConfig.Memory}}|{{.Config.Image}}"
+            "|{{with .ImageManifestDescriptor}}{{.Digest}}{{end}}"
+            "|{{with .ImageManifestDescriptor}}{{with .Platform}}{{.OS}}/{{.Architecture}}{{end}}{{end}}",
+            container,
         ).split("|")
         observed[name] = dict(image=img, status=state, health=health or None, cpuset=cpus, memoryBytes=int(mem))
+        role = roles[name]
+        expected = q["images"][role]
+        if role == "db":
+            observed[name].update(imageReference=ref, imageManifestDigest=variant or None,
+                                  imageManifestPlatform=platform or None)
+            # Docker Desktop may report the pinned index in .Image. Only the
+            # container's own descriptor proves which manifest it ran.
+            image_ok = (ref == PG and img in (expected, PG.rsplit("@", 1)[1])
+                        and variant == expected and platform == "linux/amd64")
+        else:
+            image_ok = img == expected
         save(dest / (gate.project + f"-ready-{name}.json"), observed[name])
-        require(img == q["images"][roles[name]] and state == "running" and
+        require(image_ok, f"{name}: running image identity differs or is unproven")
+        require(state == "running" and
                 (name not in (*LINKS, "db") or health == "healthy") and
                 cpus == ",".join(map(str, q["cpus"])) and int(mem) == q["memoryMiBPerContainer"] * 1024**2,
-                f"{name}: running image, readiness or resource limit differs")
+                f"{name}: readiness or resource limit differs")
     before = datetime.now(UTC)
     db_time = datetime.fromisoformat(gate.sql("SELECT clock_timestamp()"))
     require(before - timedelta(seconds=2) <= db_time <= datetime.now(UTC) + timedelta(seconds=2),

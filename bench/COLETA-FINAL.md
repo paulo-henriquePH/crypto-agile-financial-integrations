@@ -193,7 +193,12 @@ python3 -B -m bench.final collect --mode short --stage continuity \
 O runner confirma os clocks e o daemon local, imagens `linux/amd64`, recursos,
 espaço e `TCP_INFO` via sonda isolada. Usa projetos Compose novos, sem build
 ou pull; verifica prontidão, limites e imagens dos serviços ativos e relógio
-do PostgreSQL antes de emitir ordens. A primeira etapa executa **uma** transição
+do PostgreSQL antes de emitir ordens. No banco, o `.Image` do contêiner pode
+ser o digest do índice exato fixado, mas a execução só passa com a referência
+fixada e o `ImageManifestDescriptor` do próprio contêiner apontando para o
+manifesto `linux/amd64` aprovado. O índice sozinho não comprova a variante.
+Ver [ADR 0006](../docs/adr/0006-prontidao-postgresql-multiarch.md).
+A primeira etapa executa **uma** transição
 `binding` no protocolo da matriz, com 13 ordens e verificação de trânsito,
 convergência e conciliação nos três bancos. Reaproveita `bench.pilot_financial`
 e `matrix.py`. Exige mecanismos nas duas pontas, métricas CPU/memória, BIO TLS
