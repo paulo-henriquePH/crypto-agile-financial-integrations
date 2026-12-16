@@ -13,7 +13,7 @@
 | ID | Na contingência | O que ainda exige aceite |
 |---|---|---|
 | S5-01 | Docker Desktop/WSL2 qualificado somente para o recorte de contingência, sujeito à abertura de cada tentativa. | Host Linux `amd64` nativo e janela efetiva para tempos; não prometer qualificação nativa. |
-| S5-02 | Primeira tentativa de `binding` selada e recuperada, inválida antes das ordens; correção da prova de variante PostgreSQL em validação. | `binding` e C1 v1→v2 reais com selos e revisão; congelamento não liberado. |
+| S5-02 | Após duas tentativas inválidas e correções de prontidão e fontes, o `binding` em `409d36f` passou no runner: 13 de 13 concluídas, contraprova negativa pelo motivo esperado, recuperação conferiu 70 artefatos. | Parecer independente do selo do `binding`, C1 v1→v2 real com selo e análise revisada. Congelamento não liberado. |
 | S5-03 | Usar a [proveniência histórica verificada documentalmente](sprint-4/evidence/encerramento.md#t10--convergência). A busca focal de 16/12 não encontrou `matrix.json` no destino privado local, no histórico Git ou nos diretórios `.spikes` consultados. | Conferir SHA-256 e origem se a equipe recuperar os relatórios; sem eles, não publicar convergência nem totais de atrito. |
 | S5-04 | Mapear os [controles já demonstrados e as lacunas por ponta](sprint-4/evidence/encerramento.md#s4-01--definição-e-cobertura-funcional); conferir os testes focados disponíveis. | Testemunhos novos de A/U, reinícios em ambas as pontas por estado e reparo auditado onde faltam. |
 | S5-05 | Relatar apenas evidência histórica e, se aprovado, o ensaio curto em seção separada. | Runner oficial e matriz de 45 execuções/585 ordens com reconciliação e revisão. |
@@ -55,3 +55,17 @@ A tabela aponta fontes anteriores, **não resultados de reexecução na candidat
 2. Mostre a troca com operação em trânsito, o testemunho bilateral de política/TLS, a recuperação por consulta e a recusa sem fallback. Explique por que conclusão da operação e convergência dos enlaces são medidas distintas.
 3. Separe custo de contrato, interoperabilidade, bloqueios e atrito. A stack histórica restringe SOAP a C1/C4; assinatura SOAP clássica e troca de chaves TLS híbrida não significam autenticação TLS pós-quântica.
 4. Encerre com o estado real: o que foi histórico, o que foi reproduzido agora e o que não pôde ser medido. Não use tempos WSL2 como resultados nativos nem apresente a tentativa inválida como amostra.
+
+## Resposta parcial e limites
+
+Os registros da Sprint 4 sustentam a viabilidade da migração no recorte de laboratório, mas não recuperam a convergência ou o total de atrito. Na Sprint 5, houve um resultado técnico do ensaio curto em WSL2, ainda sujeito a revisão, sem substituir a matriz de 45 execuções.
+
+O [controle preparatório da Sprint 3](sprint-3/evidence/registro.md#revisão-preparatória--referência-de-migração) comparou a mesma boleta, ECDSA e X25519. A tabela é **histórica**: diferenças v2 − v1 em bytes de corpo HTTP, não cabeçalhos, TLS ou tempos.
+
+| Enlace | Pedido | Resposta |
+|---|---:|---:|
+| Plataforma REST | +352 B | +412 B |
+| Custodiante REST | +381 B | +249 B |
+| Administrador SOAP | +740 B | +729 B |
+
+JWCrypto e SignXML ofereceram provas independentes no recorte histórico; a stack bloqueou SOAP PQ. Não extrapolar esses resultados para TLS híbrido, latência, vazão ou produção. Sem a campanha nativa não há ranking de desempenho nem intervalo de confiança oficial.

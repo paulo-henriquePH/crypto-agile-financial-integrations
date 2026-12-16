@@ -57,13 +57,13 @@
 </section>
 <section>
   <div class="label">Resultado operacional da retomada</div>
-  <h2>A prontidão barrou o ensaio</h2>
+  <h2>O ensaio passou no runner</h2>
   <ul>
-    <li>A tentativa inicial foi selada e recuperada, mas terminou antes de emitir ordens.</li>
-    <li>O contêiner reportou o índice PostgreSQL fixado; o runner esperava o identificador da variante aprovada.</li>
-    <li>A correção exige o descritor do manifesto da variante <code>linux/amd64</code> no próprio contêiner. O índice sozinho não passa. A topologia corrigida ainda precisa de ensaio e revisão.</li>
+    <li>Preservamos duas tentativas inválidas: uma por prontidão da imagem, outra pelo comparador de assinaturas legado.</li>
+    <li>Na revisão <code>409d36f</code>, o <code>binding</code> concluiu 13 de 13 ordens no WSL2, e a contraprova falhou como esperado.</li>
+    <li>A recuperação do selo verificou a integridade de 70 artefatos. O parecer independente ainda é necessário antes de C1 v1→v2.</li>
   </ul>
-  <div class="foot">05 / 06 · Fonte: ADR 0006 · A tentativa inválida não é resultado de continuidade</div>
+  <div class="foot">05 / 06 · ADRs 0006–0008 · Ensaio curto, não coleta oficial</div>
 </section>
 <section>
   <div class="label">Conclusão e próximos passos</div>
