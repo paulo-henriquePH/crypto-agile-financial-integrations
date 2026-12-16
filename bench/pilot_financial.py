@@ -232,6 +232,12 @@ def validate_financial_sources(trace, tcp_required):
 
     from .sources import validate_pair
 
+    def tls_totals(metric, stage):
+        tls = metric.get("tls")
+        snapshot = tls.get(stage) if isinstance(tls, dict) else None
+        values = tuple(snapshot.get(k) for k in ("bytesRead", "bytesWritten")) if isinstance(snapshot, dict) else ()
+        return values if len(values) == 2 and all(type(n) is int and n >= 0 for n in values) else None
+
     docs = policies(trace["databases"], trace["offers"])
     clients = [*trace["clients"], *(dict(e["result"], service="manager") for e in trace["offers"]["events"])]
     issues, intervals = [], []
@@ -248,6 +254,10 @@ def validate_financial_sources(trace, tcp_required):
             cconn, sconn = m["connection"], sm["connection"]
             socket_ids = (cconn["connectionId"], sconn["connectionId"])
             first = socket_ids not in previous
+            baseline = previous.get(socket_ids)
+            # Position and counter continuity use observed exchanges, not
+            # only exchanges whose signatures and other sources validated.
+            previous[socket_ids] = (tls_totals(m, "final"), tls_totals(sm, "final"))
             spec = {}
             for d, logical in (("inbound", "response"), ("outbound", "request")):
                 version = m["policy"][d]["version"]
@@ -272,13 +282,8 @@ def validate_financial_sources(trace, tcp_required):
                 continue
             stage = "start" if persistent else "handshake"
             if not first:
-                for side, metric in enumerate((m, sm)):
-                    if any(
-                        metric["tls"][stage][k] != previous[socket_ids][side][k]
-                        for k in ("bytesRead", "bytesWritten")
-                    ):
-                        issues.append(f"{link} {row['correlationId']}: session counter gap")
-            previous[socket_ids] = (m["tls"]["final"], sm["tls"]["final"])
+                if (tls_totals(m, stage), tls_totals(sm, stage)) != baseline:
+                    issues.append(f"{link} {row['correlationId']}: session counter gap")
             intervals.append(
                 {
                     "link": link,

@@ -207,7 +207,10 @@ A primeira etapa executa **uma** transição
 convergência e conciliação nos três bancos. Reaproveita `bench.pilot_financial`
 e `matrix.py`. Exige mecanismos nas duas pontas, métricas CPU/memória, BIO TLS
 e TCP reais, inclusive reaproveitamento observado com diferenças de contadores
-na conexão persistente. A contraprova sem grupo observado deve falhar pelo
+na conexão persistente. A [ADR 0008](../docs/adr/0008-fontes-binding-legado.md)
+distingue ECDSA DER em v1 de `r||s` em v2 e preserva a posição observada das
+trocas em uma sessão, inclusive quando outra fonte falha.
+A contraprova sem grupo observado deve falhar pelo
 motivo esperado; não é falha nominal. O supervisor limita a etapa a 20 minutos.
 Se o supervisor precisar matar processos locais, containers podem ter ficado
 ativos: não retomar, nem reaproveitar projeto, volumes ou operações; o operador

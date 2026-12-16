@@ -3,6 +3,7 @@
 import copy
 import io
 import json
+import sys
 import tempfile
 import unittest
 from collections import Counter
@@ -10,6 +11,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from . import final, final_campaign as campaign, final_plan as plan, final_profiles as profiles, final_runtime as runtime
@@ -31,7 +33,8 @@ def pair(link, expected):
                         tcpBytesReceived=r, tcpBytesAcked=w)
 
         def mechanism(ids):
-            return [dict(keyId=k, algorithm=a, signatureBytes=s, publicKeyBytes=p)
+            return [dict(keyId=k, algorithm=a, signatureBytes=71 if expected["binding"] == "legacy" else s,
+                         publicKeyBytes=p)
                     for k, (a, s, p) in zip(ids, SIGNATURES[expected["profile"]], strict=True)]
 
         return dict(metrics=dict(schema="cafi-s3-07-measures/1", clock="time.perf_counter_ns", totalNs=10,
@@ -92,6 +95,52 @@ def byte_capture(dest, case, run_id, witness):
 
 
 class CampaignTests(unittest.TestCase):
+    def test_invalid_first_exchange_does_not_invent_a_second_handshake(self):
+        expected = plan.classic_case("v1")["links"]["platform"]
+        left, right = [], []
+        for i in range(2):
+            row = pair("platform", expected)
+            for side, prior in (("client", left), ("server", right)):
+                record = row[side]
+                record.update(service="manager", messageId=f"message-{i}", correlationId=f"request-{i}")
+                m = record["metrics"]
+                m["connection"].update(regime="persistent", connectionId=side, admittedAt=i)
+                m["tls"]["start"] = m["tls"]["handshake"].copy()
+                if i:
+                    del m["tls"]["handshake"]
+                    del m["timings"]["tls.handshake"]
+                    for field in ("bytesRead", "bytesWritten"):
+                        end = prior[0]["metrics"]["tls"]["final"][field]
+                        m["tls"]["final"][field] += end - m["tls"]["start"][field]
+                        m["tls"]["start"][field] = end
+                prior.append(record)
+        direction_keys = (("request", "requestKeyIds"), ("response", "responseKeyIds"))
+        docs = {1: {"directions": {logical: dict(wireProfile="legacy", tlsGroup="X25519", signingKeyIds=expected[keys])
+                                    for logical, keys in direction_keys}}}
+        trace = dict(databases={}, offers={"events": []}, clients=left, peers={"platform": right})
+        stub = SimpleNamespace(CLIENTS={"manager": "platform"}, PROFILES={"legacy": ("legacy", "ECDSA")},
+                               policies=lambda *_: {"platform": docs})
+        with patch.dict(sys.modules, {"financial_trace": stub}):
+            result = runtime.pilot_financial.validate_financial_sources(trace, True)
+            self.assertEqual(result["problems"], [])
+            self.assertEqual([r["handshake"] for r in result["intervals"]], [True, False])
+            left[0]["metrics"]["mechanisms"]["signed"][0]["signatureBytes"] = 73
+            result = runtime.pilot_financial.validate_financial_sources(trace, True)
+            self.assertEqual(result["problems"], ["platform request-0: client: signed signatures/keys"])
+            self.assertEqual([r["handshake"] for r in result["intervals"]], [False])
+            left[1]["metrics"]["tls"]["start"]["bytesWritten"] += 1
+            right[1]["metrics"]["tls"]["start"]["bytesRead"] += 1
+            result = runtime.pilot_financial.validate_financial_sources(trace, True)
+            self.assertIn("platform request-1: session counter gap", result["problems"])
+
+    def test_jws_keeps_fixed_ecdsa_width(self):
+        expected = plan.classic_case("v2")["links"]["platform"]
+        samples = pair("platform", expected)
+        runtime.static_pair(**samples, expected=expected)
+        samples["client"]["metrics"]["mechanisms"]["signed"][0]["signatureBytes"] = 71
+        with self.assertRaisesRegex(ValueError, "signatures/keys"):
+            runtime.static_pair(**samples, expected=expected)
+
     def test_pinned_multiplatform_database_uses_qualified_reference_not_its_variant_id(self):
         class Gate:
             composed = ["docker", "compose", "-p", "old"]

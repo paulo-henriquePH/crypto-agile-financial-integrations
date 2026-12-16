@@ -319,7 +319,7 @@ class SourceTests(unittest.TestCase):
             def sign(side):
                 return [dict(keyId={"client": "GESTORA-ALFA-0", "server": "PLATFORM-0"}[side],
                              algorithm="ECDSA-P256-SHA256",
-                             signatureBytes=64, publicKeyBytes=91)]
+                             signatureBytes=71 if side == "client" else 72, publicKeyBytes=91)]
 
             return dict(metrics=dict(
                 schema="cafi-s3-07-measures/1", clock="time.perf_counter_ns", totalNs=10,
@@ -341,6 +341,15 @@ class SourceTests(unittest.TestCase):
         paired = static_pair(client, server, expected=expected)
         self.assertEqual(paired["client"]["bodySent"], 20)
         self.assertEqual(paired["client"]["tlsBytes"]["written"], 70)
+        for invalid in (7, 73, "71", True):
+            tampered = copy.deepcopy((client, server))
+            tampered[0]["metrics"]["mechanisms"]["signed"][0]["signatureBytes"] = invalid
+            with self.assertRaisesRegex(ValueError, "signatures/keys"):
+                static_pair(*tampered, expected=expected)
+        tampered = copy.deepcopy((client, server))
+        tampered[1]["metrics"]["mechanisms"]["verified"][0]["signatureBytes"] = 70
+        with self.assertRaisesRegex(ValueError, "bilateral signatures/keys"):
+            static_pair(*tampered, expected=expected)
         tampered = copy.deepcopy((client, server))
         for report in tampered:
             for signatures in report["metrics"]["mechanisms"].values():
