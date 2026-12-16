@@ -136,6 +136,10 @@ estação/WSL/daemon; afinidade e memória reservadas; relógios Windows/WSL;
 espaço privado para evidências (piso S5-01 de 33 GiB **mais** margem explícita
 de sistema/Docker/WSL); privacidade e acesso do revisor. Registre essas
 observações em evidência local sanitizada, sem senha, token ou credencial.
+Na estação de contingência, execute `bench/windows_short_cpu.ps1` no
+PowerShell para registrar seis intervalos consecutivos de CPU Windows.
+Não descarte intervalos; a sonda não substitui a confirmação de exclusividade
+nem as demais checagens. Ver [ADR 0007](../docs/adr/0007-amostragem-carga-contingencia.md).
 Use um `qualification.json` novo, dentro de `S5-02`, com este formato
 **(esqueleto inválido para coleta)**:
 
