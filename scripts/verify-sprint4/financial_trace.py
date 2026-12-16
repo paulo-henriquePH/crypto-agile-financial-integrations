@@ -84,17 +84,27 @@ class FinancialTrace:
     def __init__(self, gate, run_id):
         self.gate, self.run_id = gate, run_id
 
-    def collect(self, offers, client_records):
+    def database(self, link):
+        sources = {**COMMON, **SOURCES[link]}
+        sql = ",".join(
+            f"'{name}',(SELECT coalesce(jsonb_agg(to_jsonb(r)),'[]'::jsonb) FROM ({q}) r)"
+            for name, q in sources.items()
+        )
+        return json.loads(self.gate.sql("SELECT jsonb_build_object(" + sql + ")", link))
+
+    def listener(self, link):
+        lines = self.gate.compose("logs", "--no-log-prefix", link, capture=True).splitlines()
+        return [json.loads(line) for line in lines if line.strip()]
+
+    def collect(self, offers, client_records, *, archive=None, listener_reader=None):
         databases, peers = {}, {}
         for link in LINKS:
-            sources = {**COMMON, **SOURCES[link]}
-            sql = ",".join(
-                f"'{name}',(SELECT coalesce(jsonb_agg(to_jsonb(r)),'[]'::jsonb) FROM ({q}) r)"
-                for name, q in sources.items()
-            )
-            databases[link] = json.loads(self.gate.sql("SELECT jsonb_build_object(" + sql + ")", link))
-            lines = self.gate.compose("logs", "--no-log-prefix", link, capture=True).splitlines()
-            peers[link] = [json.loads(line) for line in lines if line.strip()]
+            databases[link] = self.database(link)
+            if archive is not None:
+                archive(f"database-{link}", databases[link])
+            peers[link] = (listener_reader or self.listener)(link)
+            if archive is not None and listener_reader is None:
+                archive(f"listener-{link}", peers[link])
         return dict(
             schema="cafi-s4-08-financial/1",
             runId=self.run_id,

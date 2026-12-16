@@ -25,7 +25,7 @@ def quiesce(timeout=None):
 
 
 def run(*, run_id, seed, rate, duration, clients, queue_limit, timeout, drain,
-         submit, clock=time.perf_counter_ns, sleep=time.sleep):
+         submit, clock=time.perf_counter_ns, sleep=time.sleep, on_event=None):
     if rate <= 0 or duration <= 0 or clients <= 0 or queue_limit < 0 or timeout <= 0 or drain < 0:
         raise ValueError("invalid open-loop settings")
     count = int(rate * duration)
@@ -39,13 +39,13 @@ def run(*, run_id, seed, rate, duration, clients, queue_limit, timeout, drain,
     _unfinished.clear()
     try:
         return _run_locked(run_id, seed, rate, duration, clients, queue_limit,
-                           timeout, drain, submit, clock, sleep)
+                            timeout, drain, submit, clock, sleep, on_event)
     finally:
         _run_lock.release()
 
 
 def _run_locked(run_id, seed, rate, duration, clients, queue_limit, timeout, drain,
-                submit, clock, sleep):
+                 submit, clock, sleep, on_event):
     count = int(rate * duration)
     interval = 1_000_000_000 / rate
     start = clock()
@@ -54,6 +54,10 @@ def _run_locked(run_id, seed, rate, duration, clients, queue_limit, timeout, dra
     events = []
     max_queue = 0
     finish_limit = start + int((duration + drain) * 1_000_000_000)
+
+    def journal(kind, event):
+        if on_event is not None:
+            on_event(kind, event.copy())
 
     def invoke(identifier):
         try:
@@ -74,6 +78,7 @@ def _run_locked(run_id, seed, rate, duration, clients, queue_limit, timeout, dra
             else:
                 event["error"] = value
             del active[future]
+            journal("settled", event)
 
     def dispatch():
         while pending and len(active) < clients:
@@ -81,10 +86,12 @@ def _run_locked(run_id, seed, rate, duration, clients, queue_limit, timeout, dra
             event["sentNs"] = clock()
             event["queueDelayNs"] = event["sentNs"] - event["scheduledNs"]
             event["state"] = "sent"
+            journal("dispatch", event)
             try:
                 future = pool.submit(invoke, event["id"])
             except Exception as exc:
                 event["state"], event["error"] = "generator-failed", type(exc).__name__
+                journal("settled", event)
                 continue
             active[future] = event
 
@@ -101,10 +108,12 @@ def _run_locked(run_id, seed, rate, duration, clients, queue_limit, timeout, dra
             event = {"runId": run_id, "id": f"synthetic-{seed}-{index}", "scheduledNs": scheduled,
                      "arrivalDelayNs": max(0, now - scheduled)}
             events.append(event)
+            journal("offered", event)
             if now >= finish_limit or len(active) >= clients and len(pending) >= queue_limit:
                 event["state"] = "generator-dropped"
                 if now >= finish_limit:
                     event["reason"] = "drain-deadline"
+                journal("settled", event)
             else:
                 event["state"] = "queued"
                 pending.append(event)
@@ -118,8 +127,10 @@ def _run_locked(run_id, seed, rate, duration, clients, queue_limit, timeout, dra
         reap()  # classify completions by their actual time, not by when the generator observed them
         for event in pending:
             event["state"] = "drain-expired"
+            journal("settled", event)
         for event in active.values():
             event["state"] = "unresolved"  # future may complete later; no fabricated outcome
+            journal("settled", event)
     finally:
         # A non-cooperative driver cannot be stopped by Python threads. Return a frozen
         # unresolved record at the deadline. Retain active futures as a process-wide
