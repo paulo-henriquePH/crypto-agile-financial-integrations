@@ -13,6 +13,9 @@
   h1 { font-size: 72px; } h2 { font-size: 54px; }
   p { max-width: 31em; margin: 0.8em 0; }
   li { margin: .5em 0; }
+  table { border-collapse: collapse; min-width: 68%; }
+  td, th { padding: .18em .7em; border-bottom: 1px solid #b4ccc6; text-align: right; }
+  td:first-child, th:first-child { text-align: left; }
   .label { color: #08716c; text-transform: uppercase; font-weight: 700; letter-spacing: .12em; font-size: 16px; }
   .foot { position: absolute; bottom: 0.42in; left: 0.85in; color: #475a60; font-size: 16px; }
   @media print { * { print-color-adjust: exact; } }
@@ -57,12 +60,15 @@
 </section>
 <section>
   <div class="label">Resultado operacional da retomada</div>
-  <h2>O ensaio passou no runner</h2>
-  <ul>
-    <li>Preservamos duas tentativas inválidas: uma por prontidão da imagem, outra pelo comparador de assinaturas legado.</li>
-    <li>Na revisão <code>409d36f</code>, o <code>binding</code> concluiu 13 de 13 ordens no WSL2, e a contraprova falhou como esperado.</li>
-    <li>A recuperação do selo verificou a integridade de 70 artefatos. O parecer independente ainda é necessário antes de C1 v1→v2.</li>
-  </ul>
+  <h2>Continuidade e bytes em WSL2</h2>
+  <p><strong>13 de 13 ordens conciliadas</strong> no <code>binding</code>. A contraprova falhou como esperado. C1 v1→v2: análise reproduzida e aceita no recorte curto.</p>
+  <table>
+    <tr><th>Enlace</th><th>Δ corpo HTTP</th><th>Δ TLS sem handshake</th></tr>
+    <tr><td>Plataforma REST</td><td>+352 / +412</td><td>+357 / +417</td></tr>
+    <tr><td>Custodiante REST</td><td>+381 / +249</td><td>+386 / +255</td></tr>
+    <tr><td>Administrador SOAP</td><td>+740 / +729</td><td>+743 / +729</td></tr>
+  </table>
+  <p>Bytes v2 − v1, pedido / resposta. Mesmo enlace, boleta, ECDSA e X25519.</p>
   <div class="foot">05 / 06 · ADRs 0006–0008 · Ensaio curto, não coleta oficial</div>
 </section>
 <section>
@@ -70,7 +76,7 @@
   <h2>Viabilidade funcional, não ranking</h2>
   <ul>
     <li>Os registros históricos sustentam a viabilidade da migração no laboratório. Não demonstram desempenho de produção ou aceite integral do MVP.</li>
-    <li>Nova campanha curta: <code>binding</code> → revisão do selo → C1 v1/v2 → análise revisada.</li>
+    <li>Campanha curta: <code>binding</code>, C1 v1/v2 e replay da análise com aceite independente.</li>
     <li>Coleta oficial e tempos nativos continuam pendentes; dados de WSL2 não substituem Linux <code>amd64</code> nativo.</li>
   </ul>
   <div class="foot">06 / 06 · Referências e lacunas: docs/CONTINGENCIA-SPRINT-5.md</div>

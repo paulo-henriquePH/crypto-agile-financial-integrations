@@ -1,6 +1,6 @@
 # Sprint 5 — contingência de entrega
 
-**Entrega parcial até o aceite.** A data de apresentação não autoriza mudar a ordem da [ADR 0004](adr/0004-recorte-coleta-final.md), diminuir amostras em silêncio ou anunciar o MVP completo. A prioridade é entregar uma demonstração verificável, com as lacunas explícitas. Use somente dados sintéticos.
+**Entrega parcial: ensaio curto aceito, série oficial pendente.** A data de apresentação não autoriza mudar a ordem da [ADR 0004](adr/0004-recorte-coleta-final.md), diminuir amostras em silêncio ou anunciar o MVP completo. A prioridade é entregar uma demonstração verificável, com as lacunas explícitas. Use somente dados sintéticos.
 
 ## Ordem de trabalho
 
@@ -13,17 +13,17 @@
 | ID | Na contingência | O que ainda exige aceite |
 |---|---|---|
 | S5-01 | Docker Desktop/WSL2 qualificado somente para o recorte de contingência, sujeito à abertura de cada tentativa. | Host Linux `amd64` nativo e janela efetiva para tempos; não prometer qualificação nativa. |
-| S5-02 | Após duas tentativas inválidas e correções de prontidão e fontes, o `binding` em `409d36f` passou no runner: 13 de 13 concluídas, contraprova negativa pelo motivo esperado, recuperação conferiu 70 artefatos. | Parecer independente do selo do `binding`, C1 v1→v2 real com selo e análise revisada. Congelamento não liberado. |
+| S5-02 | **Ensaio curto encerrado e aceito.** Em `409d36f`, `binding` conciliou 13 de 13 ordens; C1 v1→v2 passou na mesma campanha. O revisor reproduziu a análise dos dois selos. | Calibrar taxa, prazos, aquecimento e fontes no host nativo; concluir S5-04, validar o encadeamento final e formalizar destino e acesso aos dados sanitizados. |
 | S5-03 | Usar a [proveniência histórica verificada documentalmente](sprint-4/evidence/encerramento.md#t10--convergência). A busca focal de 16/12 não encontrou `matrix.json` no destino privado local, no histórico Git ou nos diretórios `.spikes` consultados. | Conferir SHA-256 e origem se a equipe recuperar os relatórios; sem eles, não publicar convergência nem totais de atrito. |
 | S5-04 | Mapear os [controles já demonstrados e as lacunas por ponta](sprint-4/evidence/encerramento.md#s4-01--definição-e-cobertura-funcional); conferir os testes focados disponíveis. | Testemunhos novos de A/U, reinícios em ambas as pontas por estado e reparo auditado onde faltam. |
 | S5-05 | Relatar apenas evidência histórica e, se aprovado, o ensaio curto em seção separada. | Runner oficial e matriz de 45 execuções/585 ordens com reconciliação e revisão. |
-| S5-06 | Se a S5-02 produzir o selo aceito e o par C1, relatar a comparação como ensaio, com unidades e recorte. | Série oficial de oito células elegíveis e quatro diagnósticos após o aceite da migração. |
+| S5-06 | Comparação C1 v1→v2 disponível como ensaio, não como amostra oficial. | Série oficial de oito células elegíveis e quatro diagnósticos após o aceite da migração. |
 | S5-07 | Entregar desenho de `BENCH_ECHO`, sem números de desempenho. | Execução nativa, fontes válidas e aceite da série anterior. |
 | S5-08 | Entregar desenho de primitivas e handshakes, sem ranking ou IC inferido. | Execução nativa após `BENCH_ECHO`. |
 | S5-09 | Usar a [matriz de cobertura](#matriz-de-cobertura-t01t14) e anexar saídas das regressões realmente executadas. | CI fixada e aceite integrado T01–T14 na candidata, não substituído pelo mapa ou pelo offline. |
 | S5-10 | Responder primeiro sobre a viabilidade funcional no recorte histórico e distinguir compatibilidade de desempenho. | Análise oficial somente com os dados válidos e revisados; não calcular estatística da série a partir de um ensaio. |
 | S5-11 | Usar o [guia operacional do ensaio](../bench/COLETA-FINAL.md), o [roteiro de demonstração](#roteiro-de-demonstração) e os [slides reproduzíveis de contingência](apresentacao/README.md). | Verificação da demonstração e revisão do PDF. |
-| S5-12 | Encaminhar referências privadas e hashes para leitura independente; não prometer repetição na janela do executor. | Reprodução por pessoa/agente separado, checkout limpo e ambiente reservado, sem ajuda dos autores. |
+| S5-12 | Revisor independente recuperou os selos e reproduziu a análise do ensaio byte a byte, sem modificar a campanha. | Reprodução integral da entrega, incluindo demonstração e recorte oficial, por pessoa/agente separado. |
 | S5-13 | Registrar **entrega parcial** e distinguir revisão histórica, candidata e revisão do pacote. | Aceite do MVP e da campanha, decisões diferentes. Não marcar nenhum deles como concluído sem provas. |
 | S5-14 | Índice de evidências públicas e privadas; manter fontes atuais e hashes. | Curadoria final só depois de reproduzir os comandos e validar acesso; nenhuma remoção automática. |
 | S5-15 | Aprovada na base `11354fd`; preservar fixture, contratos e vetores. | Nenhuma nova ação de higiene necessária para o recorte. |
@@ -58,7 +58,7 @@ A tabela aponta fontes anteriores, **não resultados de reexecução na candidat
 
 ## Resposta parcial e limites
 
-Os registros da Sprint 4 sustentam a viabilidade da migração no recorte de laboratório, mas não recuperam a convergência ou o total de atrito. Na Sprint 5, houve um resultado técnico do ensaio curto em WSL2, ainda sujeito a revisão, sem substituir a matriz de 45 execuções.
+Os registros da Sprint 4 sustentam a viabilidade da migração no recorte de laboratório, mas não recuperam a convergência ou o total de atrito. O `binding` aceito em WSL2 reforça essa conclusão para 13 ordens sintéticas, com duas operações financeiras em trânsito na ativação. Esse resultado não substitui a matriz de 45 execuções.
 
 O [controle preparatório da Sprint 3](sprint-3/evidence/registro.md#revisão-preparatória--referência-de-migração) comparou a mesma boleta, ECDSA e X25519. A tabela é **histórica**: diferenças v2 − v1 em bytes de corpo HTTP, não cabeçalhos, TLS ou tempos.
 
@@ -69,3 +69,17 @@ O [controle preparatório da Sprint 3](sprint-3/evidence/registro.md#revisão-pr
 | Administrador SOAP | +740 B | +729 B |
 
 JWCrypto e SignXML ofereceram provas independentes no recorte histórico; a stack bloqueou SOAP PQ. Não extrapolar esses resultados para TLS híbrido, latência, vazão ou produção. Sem a campanha nativa não há ranking de desempenho nem intervalo de confiança oficial.
+
+### Ensaio curto atual: C1 v1→v2
+
+Em `409d36f`, o revisor reproduziu a comparação com a mesma boleta, ECDSA e X25519. Os valores abaixo são **v2 − v1**, em bytes, uma comparação por enlace. O intervalo TLS é reportado do ponto de vista do cliente e não inclui o handshake; os contadores TCP do kernel são uma fonte separada.
+
+| Enlace | Corpo HTTP pedido / resposta | TLS escrito / lido |
+|---|---:|---:|
+| Plataforma REST | +352 / +412 | +357 / +417 |
+| Custodiante REST | +381 / +249 | +386 / +255 |
+| Administrador SOAP | +740 / +729 | +743 / +729 |
+
+O recorte v2 confirmou JWCrypto nos dois enlaces REST e SignXML em SOAP clássico, incluindo resposta e Fault assinados. O diagnóstico SOAP PQ verificou a primitiva ML-DSA-65, mas o SignXML não reconheceu a URI e o conector permaneceu sem suporte.
+
+`shortComplete: true` indica que o runner completou o ensaio; `officialCellsCompleted: 0`. Os selos, qualificações e trilhas para o revisor ficam no pacote privado e não são publicados com o código.

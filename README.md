@@ -14,6 +14,8 @@ Plataforma de integração entre gestoras, administradores fiduciários e custod
 
 **Sprint 4 — migração com operações em andamento.** As políticas passaram a ser versionadas e ativadas num instante combinado entre os participantes. Nove transições rodaram com carga constante e operações em trânsito, sem perda nem duplicidade: troca de formato, troca de assinatura, troca do grupo TLS, as duas juntas e rotação de chaves. Agora dá para medir o custo da migração, e não só o de cada configuração parada. O plano de coleta da Sprint 5 foi reduzido ao essencial ([ADR 0004](docs/adr/0004-recorte-coleta-final.md)), e a separabilidade do perfil duplo foi analisada na [ADR 0005](docs/adr/0005-separabilidade-perfil-duplo.md). [Detalhes](docs/sprint-4/README.md).
 
+**Sprint 5 — entrega parcial de contingência.** Em WSL2, o ensaio curto da revisão `409d36f` teve aceite independente: 13 ordens conciliadas na continuidade e uma comparação C1 v1→v2 em cada um dos três enlaces. A análise foi reproduzida a partir dos dois selos. Isso não constitui coleta oficial, qualificação para medir tempos nativos ou aceite integral do MVP. [Resultados, pendências e roteiro de demonstração](docs/CONTINGENCIA-SPRINT-5.md).
+
 ## Visão geral
 
 As integrações entre instituições financeiras sustentam o envio de operações, a consulta de posições e movimentações e o acompanhamento da liquidação de ativos. A substituição de mecanismos de autenticação, certificados, chaves e algoritmos em uma migração pós-quântica pode comprometer a interoperabilidade e a continuidade desses processos.
