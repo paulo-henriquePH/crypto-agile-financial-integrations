@@ -122,6 +122,8 @@ Dependência significa entrega revisada. Preparação, documentação e verifica
 
 ## Calendário e decisões de contingência
 
+Para entrega sob prazo com dependências não liberadas, use o [roteiro de contingência e a matriz de cobertura](CONTINGENCIA-SPRINT-5.md). Esse roteiro não aprova uma etapa nem substitui os critérios acima.
+
 | Janela | Prioridade |
 |---|---|
 | Dia 1 | O coordenador abre o registro de tarefas, define as sessões dos agentes e confirma o acesso ao host. Inventariar arquivos e mover a fixture antes de congelar as entradas; ensaiar o modo final; buscar evidência histórica; iniciar verificações focadas, regressões e guias. |

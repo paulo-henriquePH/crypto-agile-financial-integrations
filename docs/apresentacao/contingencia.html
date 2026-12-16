@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>CAFI — entrega parcial da Sprint 5</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 24px/1.42 system-ui, sans-serif; color: #132b39; }
+  section { width: 13.333in; height: 7.5in; padding: 0.72in 0.85in; break-after: page;
+    border-top: 18px solid #08716c; position: relative; background: #f6faf9; }
+  section:last-child { break-after: auto; }
+  h1, h2 { line-height: 1.1; margin: 0.25em 0 0.55em; letter-spacing: -0.035em; }
+  h1 { font-size: 72px; } h2 { font-size: 54px; }
+  p { max-width: 31em; margin: 0.8em 0; }
+  li { margin: .5em 0; }
+  .label { color: #08716c; text-transform: uppercase; font-weight: 700; letter-spacing: .12em; font-size: 16px; }
+  .foot { position: absolute; bottom: 0.42in; left: 0.85in; color: #475a60; font-size: 16px; }
+  @media print { * { print-color-adjust: exact; } }
+</style>
+<section>
+  <div class="label">Crypto-Agile Financial Integrations</div>
+  <h1>Migrar sem interromper<br>o processamento</h1>
+  <p>Como mudar o contrato e os mecanismos criptográficos de integrações REST e SOAP sem perder nem duplicar uma operação?</p>
+  <p><strong>Sprint 5 — entrega parcial.</strong> Resultados históricos e limites da validação atual.</p>
+  <div class="foot">01 / 06 · Dados sintéticos · Projeto acadêmico</div>
+</section>
+<section>
+  <div class="label">O que foi demonstrado na Sprint 4</div>
+  <h2>Continuidade sob mudança</h2>
+  <ul>
+    <li>Os registros das rodadas aprovadas descrevem nove transições e 117 ordens conciliadas por rodada, sem perda nem duplicidade.</li>
+    <li>O oráculo compara admissões, débito, crédito, liquidação e conciliação; verifica política e TLS nas duas pontas.</li>
+    <li>Os relatórios originais de convergência não foram recuperados. Não há tempo nem total de atrito para apresentar dessas rodadas.</li>
+  </ul>
+  <div class="foot">02 / 06 · Fonte: docs/sprint-4/evidence/encerramento.md · Evidência histórica, não série final</div>
+</section>
+<section>
+  <div class="label">Roteiro de demonstração</div>
+  <h2>Uma operação em trânsito</h2>
+  <ol>
+    <li>Apresente a boleta sintética e a operação antes da ativação.</li>
+    <li>Mostre a troca de política, as evidências bilaterais e a recuperação por consulta, sem fallback.</li>
+    <li>Encontre a mesma operação em <strong>SETTLED</strong> e <strong>MATCHED</strong> e confira o efeito financeiro único.</li>
+  </ol>
+  <p>Sem ensaio novo revisado, use os registros históricos identificados, não uma encenação apresentada como execução atual.</p>
+  <div class="foot">03 / 06 · Fonte: docs/sprint-4/evidence/s4-07-local.md</div>
+</section>
+<section>
+  <div class="label">Compatibilidade</div>
+  <h2>Não é só medir tempo</h2>
+  <ul>
+    <li>Separar mudança de contrato, interoperabilidade de bibliotecas, células bloqueadas e atrito durante a transição.</li>
+    <li>Comparar C1 v1 com C1 v2 mantendo o enlace, a ação, a boleta, ECDSA e X25519.</li>
+    <li>SOAP C1/C4 são elegíveis na stack fixada; quatro células SOAP com assinatura pós-quântica não são. Grupo TLS híbrido não equivale a autenticação TLS pós-quântica.</li>
+  </ul>
+  <div class="foot">04 / 06 · Fonte: ADR 0004 e evidências da Sprint 3</div>
+</section>
+<section>
+  <div class="label">Resultado operacional da retomada</div>
+  <h2>A prontidão barrou o ensaio</h2>
+  <ul>
+    <li>A tentativa inicial foi selada e recuperada, mas terminou antes de emitir ordens.</li>
+    <li>O contêiner reportou o índice PostgreSQL fixado; o runner esperava o identificador da variante aprovada.</li>
+    <li>A correção exige o descritor do manifesto da variante <code>linux/amd64</code> no próprio contêiner. O índice sozinho não passa. A topologia corrigida ainda precisa de ensaio e revisão.</li>
+  </ul>
+  <div class="foot">05 / 06 · Fonte: ADR 0006 · A tentativa inválida não é resultado de continuidade</div>
+</section>
+<section>
+  <div class="label">Conclusão e próximos passos</div>
+  <h2>Viabilidade funcional, não ranking</h2>
+  <ul>
+    <li>Os registros históricos sustentam a viabilidade da migração no laboratório. Não demonstram desempenho de produção ou aceite integral do MVP.</li>
+    <li>Nova campanha curta: <code>binding</code> → revisão do selo → C1 v1/v2 → análise revisada.</li>
+    <li>Coleta oficial e tempos nativos continuam pendentes; dados de WSL2 não substituem Linux <code>amd64</code> nativo.</li>
+  </ul>
+  <div class="foot">06 / 06 · Referências e lacunas: docs/CONTINGENCIA-SPRINT-5.md</div>
+</section>
+</html>
