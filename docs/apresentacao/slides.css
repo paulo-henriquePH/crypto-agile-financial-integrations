@@ -37,6 +37,7 @@ body, body.reveal-viewport { background: var(--white); }
 .scene ol, .scene ul { padding: 0; list-style: none; }
 .scene h1, .scene h2 { max-width: 1190px; color: var(--navy); font-size: 50px; font-weight: 700; line-height: 1.1; letter-spacing: -.035em; text-wrap: pretty; }
 .scene h1 { max-width: 1280px; font-size: 53px; text-wrap: balance; }
+#resultados, #sprint5, #encerramento { text-wrap: balance; }
 .scene h3, .scene dt { color: var(--navy); font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.018em; }
 .scene b, .scene strong { font-weight: 700; }
 .scene code { font: inherit; font-weight: 560; }
@@ -156,6 +157,7 @@ body, body.reveal-viewport { background: var(--white); }
 .metrics > div + div { border-left: 1px solid var(--line); }
 .results .context-label { margin-bottom: 18px; color: var(--navy); font-size: 22px; font-weight: 700; }
 .metrics dt { color: var(--teal); font-size: 96px; font-weight: 800; line-height: 1; letter-spacing: -.05em; }
+.metrics .pending dt { color: var(--navy); }
 .metrics dd { max-width: 310px; margin-top: 11px; font-size: 27px; }
 .results .verification { margin-top: 32px; padding-top: 15px; border-top: 1px solid var(--line); }
 .results .context-note { margin-top: 11px; }
@@ -207,6 +209,8 @@ body, body.reveal-viewport { background: var(--white); }
 .matrix td span, .matrix th code { font-size: 22px; }
 .matrix figcaption { margin-top: 15px; }
 .matrix figcaption p + p { margin-top: 6px; }
+.byte-deltas th:first-child { width: 40%; }
+.byte-deltas th, .byte-deltas td { padding: 10px 17px; }
 .dual { display: grid; grid-template-columns: .9fr 1.1fr; gap: 25px; }
 .payload { padding: 22px; background: var(--wash); }
 .payload p, .dual dd { margin-top: 10px; }

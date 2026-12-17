@@ -42,7 +42,7 @@ O projeto propõe uma camada de integração com componentes criptográficos sub
 
 O formato mudou as rotas, mídias e envelopes, sem mudar a boleta. Os bytes não medem latência e as três linhas representam operações diferentes.
 
-**[Apresentação oficial (PDF)](docs/apresentacao/crypto-agile-financial-integrations.pdf)** · [Editar, apresentar e exportar os slides](docs/apresentacao/README.md). A base é a apresentação da Sprint 4: 10 slides principais e cinco apêndices técnicos. Os números do ensaio curto acima são posteriores a essa apresentação.
+**[Apresentação final (PDF)](docs/apresentacao/crypto-agile-financial-integrations.pdf)** · [Editar, apresentar e exportar os slides](docs/apresentacao/README.md). São 9 minutos, 10 slides principais e cinco apêndices técnicos. A apresentação distingue os resultados históricos das Sprints 3 e 4 do ensaio curto da Sprint 5 e explicita que a campanha oficial, a comparação estatística de desempenho em ambiente nativo e o aceite integral do MVP continuam pendentes.
 
 ## Acesso às evidências
 
