@@ -1,6 +1,6 @@
 # Modelo de ameaças do laboratório
 
-Baseline histórica definida na SPEC v0.1; ver a [SPEC atual](../../SPEC.md), especialmente §§2–5 e §8, o [escopo](../sprint-1/scope.md) e [S1-02](../SPRINT-1.md). Data da baseline: 2026-11-19. Este documento define controles e verificações requeridos; não afirma que já foram implementados ou aprovados. O laboratório usa exclusivamente dados sintéticos.
+Baseline histórica definida na SPEC v0.1; ver a [SPEC atual](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/SPEC.md), especialmente §§2–5 e §8, o [escopo](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-1/scope.md) e [S1-02](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/SPRINT-1.md). Data da baseline: 2026-11-19. Este documento define controles e verificações requeridos; não afirma que já foram implementados ou aprovados. O laboratório usa exclusivamente dados sintéticos.
 
 ## Ativos, atores e confiança
 

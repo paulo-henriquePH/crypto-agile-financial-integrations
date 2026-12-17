@@ -4,7 +4,7 @@
 
 ## Contexto e alternativas
 
-A [SPEC §7](../../SPEC.md#7-observabilidade-e-avaliação), o [escopo S4-06](../sprint-4/scope.md#piloto-e-congelamento-da-coleta) e a [S3-07](../sprint-3/medidas.md) exigem comparar taxa ofertada à atendida sem omissão coordenada. Um gerador *closed-loop* acoplaria o próximo envio ao tempo de resposta, ocultando saturação; deslocar slots atrasados teria o mesmo efeito. Comparar diretamente custodiante REST e administrador SOAP confundiria transporte e função financeira. A instrumentação S3-07 só testemunha conexões novas por troca.
+A [SPEC §7](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/SPEC.md#7-observabilidade-e-avaliação), o [escopo S4-06](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-4/scope.md#piloto-e-congelamento-da-coleta) e a [S3-07](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-3/medidas.md) exigem comparar taxa ofertada à atendida sem omissão coordenada. Um gerador *closed-loop* acoplaria o próximo envio ao tempo de resposta, ocultando saturação; deslocar slots atrasados teria o mesmo efeito. Comparar diretamente custodiante REST e administrador SOAP confundiria transporte e função financeira. A instrumentação S3-07 só testemunha conexões novas por troca.
 
 ## Decisão
 
@@ -14,4 +14,4 @@ Usar adapters de operação sintética `BENCH_ECHO`: mesmo ID e string de dados,
 
 ## Consequências e limites
 
-Não altera contratos/vetores v1/v2, política operacional, serviços ou resultados históricos. A preparação testa contabilidade local e schema, **não** capacidade de carga, autenticação, fontes reais, migração T10/T11 ou estatística comparativa. O gate S4-09 depende de S4-08. Executar piloto somente em host dedicado, com protocolo e parâmetros versionados, logs sanitizados, hashes e validação de ambas as pontas; reconciliar IDs com persistência e efeitos, inclusive pendências bloqueadas, antes de alegar zero perdas. [README de bench](../../bench/README.md) indica comandos focados e pendências.
+Não altera contratos/vetores v1/v2, política operacional, serviços ou resultados históricos. A preparação testa contabilidade local e schema, **não** capacidade de carga, autenticação, fontes reais, migração T10/T11 ou estatística comparativa. O gate S4-09 depende de S4-08. Executar piloto somente em host dedicado, com protocolo e parâmetros versionados, logs sanitizados, hashes e validação de ambas as pontas; reconciliar IDs com persistência e efeitos, inclusive pendências bloqueadas, antes de alegar zero perdas. [README de bench](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/bench/README.md) indica comandos focados e pendências.
