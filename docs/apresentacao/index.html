@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crypto-Agile Financial Integrations — Migre por integração. Decida com evidência.</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="node_modules/reveal.js/dist/reset.css">
+  <link rel="stylesheet" href="node_modules/reveal.js/dist/reveal.css">
+  <link rel="stylesheet" href="slides.css">
+</head>
+<body>
+  <div class="reveal">
+    <main class="slides" aria-label="Crypto-Agile Financial Integrations">
+      <section class="opening-cover" aria-labelledby="capa" data-background-color="var(--navy)">
+        <div class="scene divider-scene">
+          <header>
+            <p class="eyebrow">CRYPTO-AGILE FINANCIAL INTEGRATIONS</p>
+            <h1 id="capa">Crypto-Agile Financial Integrations</h1>
+            <p class="subtitle">Migração criptográfica gradual em integrações financeiras, com preservação da operação.</p>
+          </header>
+          <footer class="sources">Inteli · Projeto acadêmico</footer>
+        </div>
+      </section>
+
+      <section aria-labelledby="contextualizacao">
+        <div class="scene cover">
+          <header>
+            <p class="eyebrow">Crypto-Agile Financial Integrations</p>
+            <h1 id="contextualizacao">O mercado financeiro precisa evoluir sua segurança sem comprometer suas operações.</h1>
+            <p class="subtitle">A transição para a criptografia pós-quântica exige mudanças nos sistemas que conectam instituições financeiras.</p>
+          </header>
+          <ol class="visual sequence three contextualizacao">
+            <li><h3>Integrações financeiras</h3><p>Para realizar operações financeiras, as instituições trocam informações entre seus sistemas.</p></li>
+            <li><h3>Proteção criptográfica</h3><p>A criptografia protege essas comunicações e permite verificar a autenticidade das mensagens.</p></li>
+            <li><h3>Necessidade de evolução</h3><p>Computadores quânticos suficientemente avançados poderão comprometer alguns dos mecanismos que protegem essas trocas.</p></li>
+          </ol>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/README.md#visão-geral">README · visão geral</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/README.md#criptoagilidade">README · criptoagilidade</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:50 · 0:00–0:50</strong></p>
+          <p>Quando uma gestora envia uma instrução para outra instituição, o sistema precisa proteger os dados que circulam e permitir que o destinatário confira quem mandou a mensagem. Essa proteção é parte do fluxo financeiro, não um serviço isolado que se troca sem conversar com ninguém.</p>
+          <p>Alguns mecanismos usados hoje poderão perder segurança diante de computadores quânticos suficientemente avançados. A criptografia pós-quântica foi desenvolvida para resistir a esse tipo de ameaça. Nosso projeto investiga como introduzir essa proteção em sistemas que já precisam operar juntos. Para ver o que está em jogo, vamos partir de uma boleta.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="negocio">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Contexto de negócio</p>
+            <h2 id="negocio">Tudo começa com uma boleta.</h2>
+          </header>
+          <div class="visual business">
+            <figure class="ticket">
+              <figcaption class="context-label">Boleta ilustrativa · venda não atribuída ao fundo</figcaption>
+              <h3>Venda · SBSPD4</h3>
+              <p class="ticket-total">R$ 14.271,32</p>
+              <dl class="ticket-terms">
+                <div><dt>Liquidação</dt><dd>16/12/2026</dd></div>
+                <div><dt>Quantidade</dt><dd>10</dd></div>
+                <div><dt>Taxa</dt><dd>7,01%</dd></div>
+                <div><dt>PU</dt><dd>R$ 1.427,132292</dd></div>
+              </dl>
+              <p class="ticket-fund"><b>Fundo de referência:</b> Verde FIF CIC Multimercado RL<br>Gestora: Verde Asset Management</p>
+            </figure>
+            <ol class="sequence roles" aria-label="Papéis no fluxo de mercado">
+              <li><b>Gestora</b> envia a boleta</li>
+              <li><b>Custodiante</b> liquida</li>
+              <li><b>Administrador</b> registra</li>
+            </ol>
+          </div>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/README.md#fluxo-inicial">README · fluxo entre participantes</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/SPEC.md#6-simulação-e-conciliação">SPEC · liquidação e conciliação</a>
+            <a href="https://www.verdeasset.com.br/#/performance">Verde Asset Management · fundo de referência</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:50 · 0:50–1:40</strong></p>
+          <p>A boleta registra os termos do que já foi negociado. Aqui, usamos uma venda para ilustrar esse fluxo de mercado. O fundo da Verde Asset Management é só uma referência: não atribuímos essa venda ao fundo. Nos experimentos, usamos outras ordens, com dados sintéticos e sem movimentação de recursos reais.</p>
+          <p>O fluxo começa quando a gestora envia a boleta. O custodiante liquida a operação e o administrador a registra. Liquidar e conciliar são coisas diferentes: conciliar é conferir se o que foi enviado, liquidado e registrado bate entre os sistemas. O que acontece com essa troca quando uma ponta está pronta para atualizar sua proteção e a outra ainda não?</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="problema">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Problema</p>
+            <h2 id="problema">Nem todas as instituições estão preparadas para migrar.</h2>
+            <p class="subtitle">A adoção de novos mecanismos criptográficos depende da capacidade tecnológica de cada participante.</p>
+          </header>
+          <div class="visual readiness">
+            <p class="context-label">Cenário ilustrativo</p>
+            <ul class="readiness-map" role="list" aria-label="Cenário ilustrativo de prontidão por participante">
+              <li>
+                <h3>Gestora</h3>
+                <p class="readiness-state">Em planejamento</p>
+                <p>Ainda avalia as mudanças necessárias para iniciar a migração.</p>
+              </li>
+              <li class="ready">
+                <h3>Custodiante</h3>
+                <p class="readiness-state">Preparado</p>
+                <p>Já possui suporte à nova tecnologia.</p>
+              </li>
+              <li>
+                <h3>Administrador</h3>
+                <p class="readiness-state">Restrição tecnológica</p>
+                <p>Depende da atualização de sistemas legados.</p>
+              </li>
+            </ul>
+            <p class="takeaway">Como evoluir a segurança sem interromper as operações entre essas instituições?</p>
+          </div>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/README.md#visão-geral">README · problema de integração</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/SPEC.md#migração-e-rotação">SPEC · condições de migração</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:45 · 1:40–2:25</strong></p>
+          <p>Imagine que a plataforma troque a assinatura das mensagens no mesmo dia em todas as conexões. O custodiante consegue verificar a nova assinatura. Já o sistema do administrador, ainda limitado à assinatura clássica, pode não reconhecer a mensagem e deixar de receber o registro de uma ordem já liquidada.</p>
+          <p>É um cenário ilustrativo, não uma avaliação de instituições reais. Se esperarmos por todos, uma integração que já está preparada fica à espera das demais. Se mudarmos sem combinar, arriscamos o fluxo da boleta. E se coordenássemos a mudança só entre as duas pontas de cada integração?</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="produto">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Produto</p>
+            <h2 id="produto">Nossa plataforma permite migrar uma integração por vez.</h2>
+            <p class="subtitle">A proteção de cada comunicação pode evoluir separadamente, desde que as duas pontas da integração estejam preparadas.</p>
+          </header>
+          <figure class="visual product">
+            <div class="product-map">
+              <svg class="product-wires" viewBox="0 0 1296 344" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M207 172H421 M874 258H1089"/>
+                <path class="changed" d="M874 86H1089"/>
+                <circle cx="207" cy="172" r="3.5"/><circle cx="421" cy="172" r="3.5"/>
+                <circle class="changed" cx="874" cy="86" r="3.5"/><circle class="changed" cx="1089" cy="86" r="3.5"/>
+                <circle cx="874" cy="258" r="3.5"/><circle cx="1089" cy="258" r="3.5"/>
+              </svg>
+              <div class="endpoint manager"><strong>Gestora</strong></div>
+              <div class="hub">
+                <h3>Plataforma</h3>
+                <ul>
+                  <li>Validar e registrar ordens</li>
+                  <li>Gerenciar políticas de proteção</li>
+                  <li>Acompanhar e conciliar operações</li>
+                </ul>
+              </div>
+              <div class="endpoint custodian"><strong>Custodiante</strong></div>
+              <div class="endpoint administrator"><strong>Administrador</strong></div>
+              <p class="wire-label left"><span class="sr-only">Gestora ↔ Plataforma: </span><b>REST</b><span>Proteção atual</span></p>
+              <p class="wire-label top"><span class="sr-only">Plataforma ↔ Custodiante: </span><b>REST</b><span>Nova proteção</span></p>
+              <p class="wire-label bottom"><span class="sr-only">Plataforma ↔ Administrador: </span><b>SOAP</b><span>Proteção atual</span></p>
+            </div>
+            <figcaption class="takeaway">A evolução da proteção ocorre por enlace, sem alterar a lógica financeira da operação.</figcaption>
+          </figure>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/README.md#escopo-do-mvp">README · conectores e escopo do produto</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/SPEC.md#migração-e-rotação">SPEC · compatibilidade bilateral</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:55 · 2:25–3:20</strong></p>
+          <p>A plataforma fica entre os três participantes. Recebe a boleta, valida os dados, guarda o histórico sob um identificador e traduz a comunicação para o sistema de cada parceiro. Depois acompanha a liquidação simulada e confere os registros. REST e SOAP são duas formas de comunicação entre sistemas; não é preciso trocar as duas para atualizar uma assinatura.</p>
+          <p>No cenário anterior, só a integração com o custodiante está pronta para mudar. A linha verde marca essa escolha: plataforma e custodiante confirmam que ambos conseguem produzir e verificar a assinatura escolhida. As outras duas integrações mantêm suas assinaturas. Adaptar o sistema ou o contrato de um parceiro não é reescrever as regras financeiras. Vejamos como essas duas camadas convivem.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="funcionamento">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Funcionamento da solução</p>
+            <h2 id="funcionamento">A segurança muda. O fluxo financeiro permanece.</h2>
+            <p class="subtitle">A plataforma separa a lógica da operação financeira dos mecanismos de proteção da integração.</p>
+          </header>
+          <div class="visual lanes">
+            <div class="lane">
+              <header><h3>O que permanece</h3><span>Operação financeira</span></header>
+              <ol class="sequence four">
+                <li>Enviar a ordem</li><li>Registrar</li><li>Liquidar</li><li>Conciliar</li>
+              </ol>
+            </div>
+            <div class="lane protection">
+              <header><h3>O que muda</h3><span>Exemplo de mudança de política</span></header>
+              <div class="policy-flow">
+                <div class="policy-state"><h4>Política atual</h4><p>Proteção clássica</p></div>
+                <div class="policy-cutover">
+                  <p><b>Ativação coordenada</b></p>
+                  <svg viewBox="0 0 300 14" aria-hidden="true"><path d="M1 7h297m-8-6 8 6-8 6"/></svg>
+                  <p class="policy-conditions">Compatibilidade confirmada, ativação agendada<br> e tratamento das mensagens anteriores.</p>
+                </div>
+                <div class="policy-state new-policy"><h4>Nova política</h4><p>Proteção pós-quântica</p></div>
+              </div>
+            </div>
+            <p class="takeaway">A proteção evolui sem exigir o redesenho da operação financeira.</p>
+          </div>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/README.md#escopo-do-mvp">README · separação das regras</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/SPEC.md#migração-e-rotação">SPEC · ativação e transição</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:55 · 3:20–4:15</strong></p>
+          <p>A faixa de cima acompanha a ordem. A de baixo ilustra uma mudança de política de proteção, da clássica para a pós-quântica. É um exemplo, não o destino de toda transição. As pontas confirmam a compatibilidade e combinam o horário da ativação, que não corresponde a uma etapa financeira.</p>
+          <p>No horário marcado, novas trocas usam a política nova. O que já começou está sujeito a regras específicas e ao prazo original; a janela de transição não autoriza novos pedidos na sessão antiga. Se houver incompatibilidade, não há retorno automático a uma proteção mais fraca. Isso não impede toda interrupção de comunicação. O que a plataforma faz quando uma confirmação não chega é o tema do próximo teste.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="demonstracao">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Demonstração experimental</p>
+            <h2 id="demonstracao">E se a confirmação de uma ordem se perder durante a migração?</h2>
+            <p class="subtitle">Uma ordem foi registrada pelo custodiante, mas sua confirmação não chegou à plataforma.</p>
+          </header>
+          <figure class="visual recovery">
+            <figcaption class="context-label">Experimento realizado em laboratório com dados sintéticos.</figcaption>
+            <svg class="recovery-sequence" viewBox="0 0 1296 306" role="img" aria-labelledby="recovery-title recovery-description">
+              <title id="recovery-title">Sequência da recuperação, da plataforma ao custodiante</title>
+              <desc id="recovery-description">A plataforma envia a ordem ao custodiante, que a registra. A confirmação se perde antes de chegar à plataforma. Após a ativação da nova política, a plataforma consulta a ordem original, recebe o registro e conclui a conciliação.</desc>
+              <defs>
+                <marker id="recovery-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="m1 1 8 4-8 4" fill="none" stroke="context-stroke" stroke-width="1.7"/>
+                </marker>
+              </defs>
+              <line class="life" x1="222" y1="40" x2="222" y2="294"/>
+              <line class="life" x1="1050" y1="40" x2="1050" y2="294"/>
+              <text class="participant" x="222" y="27" text-anchor="middle">Plataforma</text>
+              <text class="participant" x="1050" y="27" text-anchor="middle">Custodiante</text>
+              <path class="message" d="M222 80H1050" marker-end="url(#recovery-arrow)"/>
+              <text x="636" y="69" text-anchor="middle">Envio da ordem</text>
+              <text class="annotation" x="1074" y="86">Ordem registrada</text>
+              <path class="message lost" d="M1050 125H307" marker-end="url(#recovery-arrow)"/>
+              <path class="message lost-point" d="m290 119 12 12m0-12-12 12"/>
+              <text class="loss-label" x="636" y="114" text-anchor="middle">Confirmação perdida</text>
+              <path class="cutover" d="M182 159H1090"/>
+              <rect class="cutover-label" x="509" y="144" width="254" height="30"/>
+              <text class="current" x="636" y="166" text-anchor="middle">Nova política ativada</text>
+              <path class="message current" d="M222 208H1050" marker-end="url(#recovery-arrow)"/>
+              <text class="current" x="636" y="197" text-anchor="middle">Consulta da ordem original</text>
+              <path class="message current" d="M1050 255H222" marker-end="url(#recovery-arrow)"/>
+              <text class="current" x="636" y="244" text-anchor="middle">Ordem recuperada</text>
+              <text class="annotation" x="244" y="289">Conciliação concluída</text>
+            </svg>
+            <dl class="metrics recovery-metrics" aria-label="Resultados observados">
+              <div><dt>1</dt><dd>Débito de caixa</dd></div>
+              <div><dt>1</dt><dd>Crédito de ativos</dd></div>
+              <div><dt>0</dt><dd>Reenvios da ordem</dd></div>
+            </dl>
+          </figure>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-4/evidence/s4-07-local.md#resposta-perdida-na-ativação">S4-07 · resposta perdida, recuperação e conciliação</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:55 · 4:15–5:10</strong></p>
+          <p>O que acontece se o custodiante gravar a instrução, mas a confirmação nunca chegar? É uma falha de comunicação, não prova de falha da operação. O ensaio usou uma ordem sintética, não a venda ilustrada na boleta. A instrução foi gravada na versão anterior. Após a ativação e o reinício do custodiante, a plataforma consultou usando a nova proteção.</p>
+          <p>O histórico retornou a ordem original até a liquidação simulada. O diário mostra um envio e uma consulta, não dois envios da instrução. Ao conferir o efeito final, o ensaio encontrou um débito de caixa, um crédito de ativos e registros conciliados. Uma consulta recuperou a ordem sem reenvio. Para saber se o resultado ia além deste caso, o projeto testou vários tipos de transição.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="resultados">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Resultados experimentais</p>
+            <h2 id="resultados">As transições testadas preservaram as ordens.</h2>
+            <p class="subtitle">Duas rodadas experimentais aprovadas em laboratório, incluindo cenários com interrupções de comunicação.</p>
+          </header>
+          <div class="visual results">
+            <dl class="metrics">
+              <div><dt>9</dt><dd>Transições aprovadas por rodada</dd></div>
+              <div><dt>117</dt><dd>Ordens conciliadas por rodada</dd></div>
+              <div><dt>0</dt><dd>Ordens perdidas ou duplicadas observadas</dd></div>
+            </dl>
+            <div class="tested">
+              <h3>O que foi testado</h3>
+              <dl>
+                <div><dt>Evolução do formato</dt><dd>Alteração da estrutura das mensagens.</dd></div>
+                <div><dt>Mudança criptográfica</dt><dd>Alteração dos perfis de assinatura e/ou do grupo TLS.</dd></div>
+                <div><dt>Rotação de chaves</dt><dd>Substituição de chaves criptográficas.</dd></div>
+              </dl>
+            </div>
+            <p class="verification">A conciliação foi verificada cruzando os registros da plataforma, do custodiante e do administrador.</p>
+          </div>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-4/evidence/s4-08-local.md#matriz-aceita-da-s4-08">S4-08 · captura r17 e auditoria offline</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-4/evidence/s4-10-local.md#matriz-nominal-e-contraprova-aprovadas">S4-10 · repetição independente</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-4/evidence/encerramento.md#t10--convergência">Sprint 4 · cobertura e lacunas</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>1:00 · 5:10–6:10</strong></p>
+          <p>Como sabemos que nenhuma ordem se perdeu ou foi duplicada nas rodadas aprovadas? Cruzamos os identificadores nos registros da plataforma, do custodiante e do administrador. Cada rodada cobriu nove transições: mudanças de formato, de assinatura ou de grupo TLS e rotações de chaves. Havia treze ordens sintéticas por cenário, com operações em andamento no corte. São 117 por rodada.</p>
+          <p>A captura r17 só passou na auditoria offline, depois da correção do verificador e da reavaliação das mesmas trilhas. A segunda rodada foi uma repetição independente. Houve interrupções de comunicação: o zero se refere apenas às perdas ou duplicidades observadas. Os relatórios históricos de convergência e os totais de atrito não foram recuperados, e essas duas rodadas não contam para a campanha oficial. Preservar as ordens é necessário; por onde começar depende também da compatibilidade.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="custos">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Viabilidade técnica</p>
+            <h2 id="custos">A migração envolve impactos e restrições técnicas.</h2>
+            <p class="subtitle">A escolha da estratégia de migração depende do impacto sobre a comunicação e da compatibilidade dos sistemas envolvidos.</p>
+          </header>
+          <div class="visual decision-evidence">
+            <figure class="evidence-panel">
+              <h3>Impacto no volume de dados</h3>
+              <p class="evidence-description">Tamanho do corpo HTTP para o mesmo pedido REST.</p>
+              <ul class="evidence-bars" role="list" aria-label="Tamanho do corpo do pedido, em bytes">
+                <li style="--bytes: 1456"><span>Clássica — ES256</span><div class="bar-row"><span class="bar" aria-hidden="true"></span><strong>1.456 B</strong></div></li>
+                <li style="--bytes: 5786"><span>Pós-quântica — ML-DSA-65</span><div class="bar-row"><span class="bar" aria-hidden="true"></span><strong>5.786 B</strong></div></li>
+                <li style="--bytes: 6058"><span>Dupla — ES256 + ML-DSA-65</span><div class="bar-row"><span class="bar" aria-hidden="true"></span><strong>6.058 B</strong></div></li>
+              </ul>
+              <figcaption>
+                <p class="ratio">ML-DSA-65: aproximadamente <strong>4×</strong> o volume do perfil clássico.</p>
+                <p class="context-note">Corpo HTTP sem cabeçalhos ou tráfego TLS. Não representa uma medição de latência.</p>
+              </figcaption>
+            </figure>
+            <div class="evidence-panel soap-evidence">
+              <h3>Restrições de compatibilidade</h3>
+              <p class="evidence-description">SOAP</p>
+              <ul class="soap-status" role="list">
+                <li><span aria-hidden="true">✓</span><p><b>TLS híbrido</b> — Suportado</p></li>
+                <li><span aria-hidden="true">✓</span><p><b>Assinatura clássica</b> — Suportada</p></li>
+                <li class="blocked"><span aria-hidden="true">×</span><p><b>Assinatura pós-quântica</b> — Bloqueada na stack testada</p></li>
+              </ul>
+              <p class="soap-note">O verificador XML testado não reconheceu o identificador da assinatura ML-DSA.</p>
+              <p class="soap-note">O TLS híbrido foi possível com assinatura clássica da mensagem.</p>
+            </div>
+            <p class="takeaway">A migração não precisa ocorrer de forma uniforme: cada integração pode evoluir conforme sua compatibilidade.</p>
+          </div>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-3/evidence/s3-08.json">S3-08 · bytes por perfil</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-3/evidence/s3-06.json">S3-06 · compatibilidade SOAP</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:55 · 6:10–7:05</strong></p>
+          <p>Por qual integração começar? No REST, mantivemos o mesmo pedido, o formato JWS e o grupo TLS. Com ML-DSA-65, o corpo teve cerca de quatro vezes o tamanho medido com ES256. O perfil duplo, com as duas assinaturas, foi o maior. Isso mede apenas bytes do corpo HTTP, não latência nem custo computacional. No SOAP, o verificador XML da stack testada não reconheceu o identificador da nova assinatura. Já o TLS híbrido funcionou mantendo a assinatura clássica da mensagem.</p>
+          <p>São duas verificações diferentes: no REST, precisamos saber se as pontas comportam o corpo maior; no SOAP, se conseguem produzir e verificar a assinatura escolhida. O critério é começar pelo enlace em que as duas pontas já suportem a mudança pretendida. A seguir, vamos separar o que esses testes já demonstram do que ainda precisa ser validado.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="limitacoes">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Limitações experimentais</p>
+            <h2 id="limitacoes">Validamos a migração, mas seu custo operacional ainda não foi quantificado.</h2>
+            <p class="subtitle">A campanha de desempenho permaneceu em calibração, sem condições suficientemente consolidadas para uma comparação confiável.</p>
+          </header>
+          <div class="visual experimental-limits">
+            <div class="limit-column">
+              <h3>Resultados obtidos</h3>
+              <ul role="list">
+                <li>Preservação dos efeitos financeiros nas transições testadas.</li>
+                <li>Evidências de compatibilidade e incompatibilidade criptográfica.</li>
+                <li>Medições exploratórias de volume de dados.</li>
+              </ul>
+            </div>
+            <div class="limit-column">
+              <h3>Limitações encontradas</h3>
+              <ul role="list">
+                <li>Imagens amd64 executadas em ambiente ARM virtualizado.</li>
+                <li>Dificuldade em manter os alvos de latência de rede (RTT).</li>
+                <li>Cinco séries experimentais que precisavam ser revalidadas.</li>
+              </ul>
+            </div>
+            <div class="method-consequence appendix-note">
+              <h3>Consequência metodológica</h3>
+              <p>Os resultados permitem avaliar a viabilidade funcional, mas ainda não permitem estabelecer o custo temporal e computacional da migração.</p>
+            </div>
+          </div>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/adr/0004-recorte-coleta-final.md#decisão">ADR 0004 · plano de coleta</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-4/evidence/s4-09-local.md">S4-09 · piloto de calibração</a>
+            <a href="../../README.md#resultados-e-limites">README · resultados e limites</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p>A pergunta de pesquisa tem duas partes: se a migração gradual é viável e quanto ela custa em operação e compatibilidade. Demonstramos a viabilidade funcional no recorte testado, identificamos configurações suportadas e bloqueadas e medimos bytes em ensaios exploratórios. Isso não substitui uma comparação quantitativa de desempenho nem mede integralmente o custo de compatibilidade.</p>
+          <p>No piloto, imagens Linux amd64 foram executadas sob emulação em um Mac Apple Silicon. Algumas qualificações de RTT ficaram fora da faixa prevista e cinco séries excederam o critério exploratório de variação entre repetições, exigindo revalidação. São limitações documentadas, não uma atribuição causal das diferenças observadas à virtualização ou à rede. O ensaio curto posterior em WSL2 teve aceite para seu recorte funcional e de bytes, mas não equivale à campanha oficial nem à coleta de tempos em ambiente nativo.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="contribuicoes">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Contribuições do projeto</p>
+            <h2 id="contribuicoes">O que entregamos?</h2>
+            <p class="subtitle">Uma implementação experimental de criptoagilidade aplicada às integrações financeiras.</p>
+          </header>
+          <div class="visual contributions">
+            <dl>
+              <div><dt>Plataforma criptoágil</dt><dd>Protótipo funcional com gestão de políticas criptográficas, conectores REST e SOAP e ativação coordenada por integração.</dd></div>
+              <div><dt>Validação operacional</dt><dd>Experimentos de transição, recuperação de ordens e conciliação dos efeitos financeiros.</dd></div>
+              <div><dt>Diagnóstico técnico</dt><dd>Matriz de compatibilidade criptográfica e medições exploratórias do volume de dados.</dd></div>
+            </dl>
+            <p class="context-note">Validação realizada em laboratório. A campanha experimental completa e o aceite integral do MVP permanecem pendentes.</p>
+          </div>
+          <footer class="sources">
+            <a href="../../README.md#resultados-e-limites">README · resultados e limites</a>
+            <a href="../../bench/evidence/s5-ensaio-curto.zip">ZIP · evidência complementar</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>1:00 · 7:05–8:05</strong></p>
+          <p>A primeira entrega é a plataforma experimental: a política de proteção é gerenciada por integração, sem reescrever as regras financeiras. A segunda é a evidência operacional: nas transições testadas, foi possível preservar as ordens e, no caso de confirmação perdida que vimos, recuperar a operação sem novo envio.</p>
+          <p>A terceira é o diagnóstico: temos um mapa de combinações suportadas e bloqueadas na stack testada e medições do volume de dados para recortes específicos. Isso ajuda a orientar a próxima validação, mas não substitui a campanha completa nem o aceite do MVP. A adoção ainda depende de validação em homologação e de medições de desempenho.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="encerramento">
+        <div class="scene">
+          <header>
+            <p class="eyebrow">Roadmap de evolução</p>
+            <h2 id="encerramento">Da validação funcional à mensuração do custo da migração.</h2>
+            <p class="subtitle">As próximas etapas devem transformar os resultados funcionais em evidências quantitativas comparáveis.</p>
+          </header>
+          <div class="visual roadmap">
+            <ol role="list">
+              <li>
+                <span class="step" aria-hidden="true">01</span>
+                <h3>Consolidar o ambiente experimental</h3>
+                <ul role="list">
+                  <li>Executar a campanha em Linux amd64 nativo.</li>
+                  <li>Calibrar e verificar as condições de rede.</li>
+                  <li>Revalidar as séries experimentais.</li>
+                </ul>
+              </li>
+              <li>
+                <span class="step" aria-hidden="true">02</span>
+                <h3>Quantificar o custo da migração</h3>
+                <ul role="list">
+                  <li>Medir latência, throughput e volume de dados.</li>
+                  <li>Mensurar o tempo de drenagem das sessões e avaliar o impacto da janela de aceitação da chave anterior.</li>
+                  <li>Registrar falhas de compatibilidade e resultados das contraprovas.</li>
+                </ul>
+              </li>
+              <li>
+                <span class="step" aria-hidden="true">03</span>
+                <h3>Orientar a adoção</h3>
+                <ul role="list">
+                  <li>Comparar os perfis e as estratégias de transição.</li>
+                  <li>Consolidar os resultados frente à pergunta de pesquisa.</li>
+                  <li>Selecionar uma integração para homologação com dados sintéticos.</li>
+                </ul>
+              </li>
+            </ol>
+            <p class="takeaway">Transformar a viabilidade demonstrada em evidência quantitativa para a tomada de decisão.</p>
+          </div>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/adr/0004-recorte-coleta-final.md#decisão">ADR 0004 · plano de coleta</a>
+            <a href="../../bench/evidence/s5-ensaio-curto.zip">ZIP · cobertura do ensaio</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><strong>0:55 · 8:05–9:00</strong></p>
+          <p><b>Comparação futura.</b> Usar C1 v2 como referência metodológica de cada série, com carga equivalente, condições de rede verificadas e repetições independentes em Linux amd64 nativo. Isolar o fator analisado: formato, perfil de assinatura ou grupo TLS. Medir latência, throughput e volume de dados; não inferir desempenho a partir dos bytes nem confundir throughput observado com vazão máxima.</p>
+          <p><b>Transição e controles.</b> Medir quanto tempo as sessões anteriores levam para drenar e, separadamente, avaliar o impacto da janela de aceitação condicionada da chave anterior. Registrar impactos operacionais e conferir a preservação dos efeitos financeiros. Separar falhas inesperadas de operação das recusas esperadas pelos controles de segurança. Nas contraprovas, documentar a falha introduzida intencionalmente, a causa esperada e o que foi observado.</p>
+          <p><b>Decisão.</b> Registrar falhas de compatibilidade sem tratar configurações bloqueadas como medições iguais a zero. Comparar apenas recortes equivalentes e consolidar o custo operacional e de compatibilidade frente à pergunta de pesquisa. Depois, selecionar uma integração para homologação com dados sintéticos. São etapas futuras, não resultados da campanha.</p>
+        </aside>
+      </section>
+
+      <section class="appendix-divider" aria-labelledby="apendices-tecnicos" data-background-color="var(--navy)">
+        <div class="scene divider-scene">
+          <header>
+            <p class="eyebrow">CRYPTO-AGILE FINANCIAL INTEGRATIONS</p>
+            <h2 id="apendices-tecnicos">Material complementar</h2>
+            <p class="subtitle">Decisões de engenharia, metodologia e evidências experimentais.</p>
+          </header>
+          <footer class="sources">Material de apoio à discussão</footer>
+        </div>
+      </section>
+
+      <section aria-labelledby="protocolos">
+        <div class="scene appendix">
+          <header><p class="eyebrow">Arquitetura e protocolos</p><h2 id="protocolos">Protocolos e mecanismos criptográficos</h2></header>
+          <dl class="visual concept-grid">
+            <div>
+              <dt>Forma de comunicação</dt>
+              <dd><b>REST/JSON</b> na entrada e na custódia.</dd>
+              <dd><b>SOAP/XML</b> liga a plataforma ao administrador.</dd>
+            </div>
+            <div>
+              <dt>Conexão</dt>
+              <dd><b>TLS 1.3 mútuo</b> estabelece chaves e protege o tráfego. O grupo híbrido combina X25519 e <span class="algorithm">ML-KEM-768</span>. A autenticação por certificado permanece clássica.</dd>
+            </div>
+            <div>
+              <dt>Mensagem</dt>
+              <dd><b>JWS General JSON:</b> ES256 (ECDSA P-256), <span class="algorithm">ML-DSA-65</span> ou ambas.</dd>
+              <dd><b>WS-Security:</b> assinatura XML com ECDSA P-256; o verificador testado não reconheceu o identificador de ML-DSA.</dd>
+            </div>
+            <div>
+              <dt>Controle por integração</dt>
+              <dd>Versão da política, formato, perfil de assinatura, chaves e grupo TLS; regras locais de identidade e autorização para pedido e resposta.</dd>
+            </div>
+          </dl>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/SPEC.md#5-proteção-criptográfica">SPEC · proteção e identidade</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-3/evidence/s3-06.json">S3-06 · compatibilidade XML</a>
+          </footer>
+        </div>
+      </section>
+
+      <section aria-labelledby="perfis">
+        <div class="scene appendix">
+          <header><p class="eyebrow">Compatibilidade criptográfica</p><h2 id="perfis">Matriz de compatibilidade REST e SOAP</h2></header>
+          <figure class="visual matrix compatibility-matrix">
+            <table>
+              <caption class="sr-only">Grupo TLS e perfil de assinatura da mensagem por configuração</caption>
+              <colgroup><col></colgroup>
+              <colgroup span="3"></colgroup>
+              <thead>
+                <tr><th scope="col" rowspan="2">Grupo TLS 1.3</th><th scope="colgroup" colspan="3">Perfil de assinatura da mensagem</th></tr>
+                <tr><th scope="col">Clássica</th><th scope="col">Pós-quântica</th><th scope="col">Dupla</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Clássico<br><code>X25519</code></th><td><b>C1</b><span>REST + SOAP</span></td><td><b>C2</b><span>REST; SOAP bloqueado</span></td><td><b>C3</b><span>REST; SOAP bloqueado</span></td></tr>
+                <tr><th scope="row">Híbrido<br><code>X25519MLKEM768</code></th><td><b>C4</b><span>REST + SOAP</span></td><td><b>C5</b><span>REST; SOAP bloqueado</span></td><td><b>C6</b><span>REST; SOAP bloqueado</span></td></tr>
+              </tbody>
+            </table>
+            <figcaption class="appendix-note">
+              <p>C1 v2 é a referência. Nas migrações mistas, SOAP mantém ECDSA. Nas transições de C1 para C4/C5/C6, só muda o grupo TLS do SOAP. Células bloqueadas não são medidas iguais a zero.</p>
+              <p><b>9 transições:</b> formato de v1 para v2, de C1 para C2/C3/C4/C5/C6 e rotação em C1/C2/C3.</p>
+              <p><b>Referência adicional:</b> o corpo do mesmo pedido REST com perfil duplo teve 6.058 bytes.</p>
+            </figcaption>
+          </figure>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/README.md#configurações-e-medidas">Metodologia · C1–C6</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-4/evidence/s4-08-local.md#critérios-da-matriz">S4-08 · transições</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-3/evidence/s3-08.json">S3-08 · bytes do perfil duplo</a>
+          </footer>
+        </div>
+      </section>
+
+      <section aria-labelledby="duplo">
+        <div class="scene appendix">
+          <header><p class="eyebrow">Decisões de engenharia</p><h2 id="duplo">Perfil de assinatura dupla</h2></header>
+          <figure class="visual dual">
+            <div class="payload">
+              <h3>Um conteúdo, duas assinaturas</h3>
+              <p>O conteúdo assinado declara <code>signatureProfile: DUAL</code> e os signatários.</p>
+              <p class="pair"><b>ES256</b><span>+</span><b>ML-DSA-65</b></p>
+            </div>
+            <dl>
+              <div><dt>Verificador JWS genérico</dt><dd>Se remover a assinatura ML-DSA, a assinatura ES256 restante ainda verifica isoladamente.</dd></div>
+              <div><dt>Receptor do projeto</dt><dd>Em DUAL, recusa se faltar uma assinatura. Em ES256, recusa uma mensagem que declara DUAL. Alterar o perfil declarado invalida a assinatura restante.</dd></div>
+            </dl>
+            <figcaption class="appendix-note"><b>Não separabilidade fraca, não forte.</b> A proteção depende da política da integração e do perfil declarado no conteúdo. Não é uma assinatura composta.</figcaption>
+          </figure>
+          <footer class="sources"><a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/adr/0005-separabilidade-perfil-duplo.md#o-que-o-nosso-formato-faz">ADR 0005 · teste e decisão</a></footer>
+        </div>
+      </section>
+
+      <section aria-labelledby="ativacao">
+        <div class="scene appendix activation">
+          <header>
+            <p class="eyebrow">Mecanismos de transição</p>
+            <h2 id="ativacao">Como ocorre a transição entre duas políticas?</h2>
+            <p class="subtitle">A ativação da nova proteção não invalida automaticamente todas as comunicações iniciadas anteriormente.</p>
+          </header>
+          <div class="visual transition-visual">
+            <svg class="transition-timeline" viewBox="0 0 1296 264" role="img" aria-labelledby="transition-title transition-description">
+              <title id="transition-title">Vigência das políticas e janela de verificação anterior</title>
+              <desc id="transition-description">Novos pedidos e conexões usam a política anterior antes de A e a nova política de A em diante, inclusive após U. A verificação anterior é vigente antes de A, condicionada de A até antes de U e encerrada a partir de U. A janela não define o prazo das sessões anteriores.</desc>
+              <text class="milestone" x="514" y="22" text-anchor="middle">A — Ativação da nova política</text>
+              <text class="milestone" x="940" y="22" text-anchor="middle">U — Encerramento da janela de verificação anterior</text>
+              <path class="timeline-boundary" d="M514 31V203M940 31V203"/>
+              <text class="period" x="388" y="58" text-anchor="middle">Antes de A</text>
+              <text class="period" x="727" y="58" text-anchor="middle">De A até antes de U</text>
+              <text class="period" x="1117" y="58" text-anchor="middle">A partir de U</text>
+              <text class="track-name" x="0" y="95">Novos pedidos<tspan x="0" dy="25">e conexões</tspan></text>
+              <rect class="previous" x="262" y="82" width="252" height="43"/>
+              <rect class="next-policy" x="514" y="82" width="780" height="43"/>
+              <text x="388" y="110" text-anchor="middle">Política anterior</text>
+              <text class="on-teal" x="904" y="110" text-anchor="middle">Nova política</text>
+              <text class="track-name" x="0" y="157">Verificação com a<tspan x="0" dy="25">política anterior</tspan></text>
+              <rect class="previous" x="262" y="144" width="252" height="43"/>
+              <rect class="conditional" x="514" y="144" width="426" height="43"/>
+              <text x="388" y="172" text-anchor="middle">Vigente</text>
+              <text x="727" y="172" text-anchor="middle">Aceitação condicionada</text>
+              <text class="closed" x="1117" y="172" text-anchor="middle">Encerrada</text>
+              <path class="window-bracket" d="M514 203v12h426v-12"/>
+              <text class="window-label" x="727" y="237" text-anchor="middle">Janela de transição</text>
+              <path class="time-axis" d="M262 255H1294m-8-5 8 5-8 5"/>
+              <text class="period" x="1284" y="242" text-anchor="end">Tempo</text>
+            </svg>
+            <dl class="transition-summary">
+              <div><dt>Antes da ativação</dt><dd>Preparar políticas e confirmar compatibilidade bilateral.</dd></div>
+              <div><dt>Durante a transição</dt><dd>Concluir trocas anteriormente admitidas dentro dos seus limites.</dd></div>
+              <div><dt>Após a janela</dt><dd>Encerrar a verificação sob a política anterior.</dd></div>
+            </dl>
+            <p class="takeaway">Sem downgrade automático. Operações inconclusivas são consultadas sob a política vigente.</p>
+          </div>
+          <footer class="sources">
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/SPEC.md#migração-e-rotação">SPEC · fronteiras temporais e exceção da gestora</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/sprint-4/evidence/s4-08-local.md#controles-da-candidata-r17">S4-08 · controles de transição</a>
+          </footer>
+        </div>
+        <aside class="notes">
+          <p><b>Preparação e agenda.</b> Preparar a política e as chaves por integração e direção. Sem confirmação das duas pontas, não há agendamento. A agenda é persistida.</p>
+          <p><b>A — ativação inclusiva e drenagem.</b> A partir de A, novos pedidos e conexões exigem a política nova. A sessão antiga não admite pedidos novos; a troca admitida antes de A só pode terminar até seu prazo original. A duração da drenagem das sessões não é a duração da janela de verificação da política anterior, e U não é prazo de validade da sessão.</p>
+          <p><b>U — fim exclusivo da verificação anterior.</b> Na janela, a verificação sob a política anterior exige mensagem válida de uma tentativa preparada e admitida antes de A, ou resposta correlacionada a essa tentativa. A emissão deve ser anterior a A mais a tolerância configurada, e a chave não pode estar revogada. A tolerância não estende U nem o prazo original da sessão. A partir de U, encerra-se a verificação sob a política anterior.</p>
+          <p><b>Resposta e recuperação.</b> A emissão da resposta usa a política vigente na saída. Se a troca ficar inconclusiva, consultar sob a política atual. Sem downgrade automático. O reenvio à custódia ou à administração exige ausência autenticada.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="bytes-formato">
+        <div class="scene appendix byte-scene">
+          <header>
+            <p class="eyebrow">Evidência experimental complementar</p>
+            <h2 id="bytes-formato">Qual foi o impacto da mudança de formato no volume de dados?</h2>
+            <p class="subtitle">Comparação exploratória entre as versões v1 e v2 das mensagens, mantendo os mecanismos criptográficos clássicos.</p>
+          </header>
+          <div class="visual byte-experiment">
+            <div class="format-context">
+              <dl class="format-flow" aria-label="Mudança do formato v1 para o formato v2">
+                <div><dt>Formato v1</dt><dd>Versão anterior.</dd></div>
+                <div><dt>Formato v2</dt><dd>Versão atualizada.</dd></div>
+              </dl>
+              <p>O formato v2 passou a usar JWS no REST e WS-Security com assinatura XML no SOAP.</p>
+            </div>
+            <div class="matrix byte-deltas">
+              <table>
+                <caption>Variação do volume de dados: v2 menos v1, em bytes.</caption>
+                <colgroup><col class="integration-col"></colgroup>
+                <colgroup span="2"></colgroup>
+                <colgroup span="2"></colgroup>
+                <thead>
+                  <tr><th scope="col" rowspan="2">Integração</th><th scope="colgroup" colspan="2">Corpo HTTP</th><th scope="colgroup" colspan="2">TLS no cliente</th></tr>
+                  <tr><th scope="col">Pedido</th><th scope="col">Resposta</th><th scope="col">Escrito</th><th scope="col">Lido</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Gestora → Plataforma (REST)</th><td>+352</td><td>+412</td><td>+357</td><td>+417</td></tr>
+                  <tr><th scope="row">Plataforma → Custodiante (REST)</th><td>+381</td><td>+249</td><td>+386</td><td>+255</td></tr>
+                  <tr><th scope="row">Plataforma → Administrador (SOAP)</th><td>+740</td><td>+729</td><td>+743</td><td>+729</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="byte-result appendix-note">
+              <p><b>Resultado observado</b></p>
+              <p>O formato v2 aumentou o volume de dados nos três enlaces, mesmo sem alteração dos algoritmos criptográficos.</p>
+            </div>
+            <p class="byte-method"><b>C1 · revisão medida <code>409d36f</code>.</b> Uma troca por versão e enlace, com a mesma boleta e ação lógica; ECDSA e X25519 mantidos.<br>Corpo HTTP sem cabeçalhos; TLS sem handshake. Não mede latência. Os enlaces representam operações diferentes; não há comparação de desempenho entre REST e SOAP.</p>
+          </div>
+          <footer class="sources">
+            <a href="../../README.md#resultados-e-limites">README · tabela por enlace</a>
+            <a href="../../bench/evidence/s5-ensaio-curto.zip">ZIP · relatorio.md e dados-sanitizados.json</a>
+            <a href="https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/docs/adr/0002-formatos-migracao.md#decisão">ADR 0002 · formatos v1 e v2</a>
+          </footer>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="node_modules/reveal.js/dist/reveal.js"></script>
+  <script src="node_modules/reveal.js/plugin/notes/notes.js"></script>
+  <script src="slides.js"></script>
+</body>
+</html>

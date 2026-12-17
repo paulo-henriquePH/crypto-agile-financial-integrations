@@ -1,12 +1,18 @@
 .git
 .secrets
 secrets
-.spikes
-.venv
-**/__pycache__
 **/*.key
 **/*-private.pem
 **/*.p12
 **/*.pfx
 .env*
 
+# Relatórios locais da verificação histórica.
+.spikes
+
+# Caches e dependências instaladas, não os vetores ou lockfiles.
+**/.venv
+**/__pycache__
+**/.pytest_cache
+contracts/vectors/json/reference/node_modules
+docs/apresentacao/node_modules

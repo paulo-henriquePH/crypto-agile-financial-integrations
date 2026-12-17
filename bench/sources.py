@@ -12,6 +12,28 @@ def _natural(value):
     return type(value) is int and value >= 0
 
 
+def _signatures_match(actual, spec):
+    profile = spec["profile"]
+    expected = SIGNATURES[profile]
+    if not isinstance(actual, list) or len(actual) != len(expected):
+        return False
+    legacy = spec["binding"] == "legacy"
+    if legacy and profile != "ECDSA":
+        return False
+    for item, (algorithm, width, public_width) in zip(actual, expected, strict=True):
+        if not isinstance(item, dict):
+            return False
+        size = item.get("signatureBytes")
+        # v1 transports the ASN.1 DER sequence of two P-256 integers. JWS
+        # and WS-Security use the fixed-width r||s representation instead.
+        if not _natural(size) or not (8 <= size <= 72 if legacy else size == width):
+            return False
+        if (item.get("algorithm") != algorithm or item.get("publicKeyBytes") != public_width
+                or not item.get("keyId") or item["keyId"] not in spec["keyIds"]):
+            return False
+    return True
+
+
 def validate_pair(client, server, security, *, persistent=False, tcp_required=True, first=True, directions=None):
     """Return explicit invalidation reasons; never discard invalid samples.
 
@@ -62,11 +84,7 @@ def validate_pair(client, server, security, *, persistent=False, tcp_required=Tr
         mechanisms = m.get("mechanisms") or {}
         for direction in ("signed", "verified"):
             spec = configured["outbound" if direction=="signed" else "inbound"]
-            expected = SIGNATURES[spec["profile"]]
-            actual = mechanisms.get(direction)
-            if not isinstance(actual, list) or [(s.get("algorithm"), s.get("signatureBytes"),
-                                                   s.get("publicKeyBytes")) for s in actual] != expected or any(
-                    not s.get("keyId") or s["keyId"] not in spec["keyIds"] for s in actual):
+            if not _signatures_match(mechanisms.get(direction), spec):
                 problems.append(f"{side}: {direction} signatures/keys")
         tls = m.get("tls") or {}
         if set(tls) != set(stages):
@@ -97,6 +115,9 @@ def validate_pair(client, server, security, *, persistent=False, tcp_required=Tr
             problems.append(f"{side}: process counters")
     if not problems:
         c, s = client["metrics"], server["metrics"]
+        if any(c["mechanisms"][a] != s["mechanisms"][b]
+               for a, b in (("signed", "verified"), ("verified", "signed"))):
+            problems.append("bilateral signatures/keys do not pair")
         if (c["connection"].get("localPort"), c["connection"].get("peerPort")) != (
                 s["connection"].get("peerPort"), s["connection"].get("localPort")):
             problems.append("connection ports do not pair")

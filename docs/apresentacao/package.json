@@ -1,0 +1,9 @@
+{
+  "name": "cafi-apresentacao-sprint-4",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@fontsource/inter": "5.3.1",
+    "reveal.js": "5.2.1"
+  }
+}

@@ -123,7 +123,7 @@ def prepared_clients(command, env, count, *, ready_timeout=60):
             proc.stderr.close()
 
 
-def client(gate, identity, timeout, crossing_id, dest, *, resident=False, prepared=None):
+def client(gate, identity, timeout, crossing_id, dest, *, resident=False, prepared=None, diagnostic_text=True):
     args = ['create', identity]
     if identity == crossing_id:
         args.append('2026-11-24')
@@ -143,11 +143,13 @@ def client(gate, identity, timeout, crossing_id, dest, *, resident=False, prepar
             if proc.returncode:
                 raise subprocess.CalledProcessError(proc.returncode, proc.args, stdout, stderr)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
-        diagnostic = (exc.stderr or '')
+        diagnostic = (exc.stderr or '') if diagnostic_text else ''
         if isinstance(diagnostic, bytes):
             diagnostic = diagnostic.decode(errors='replace')
-        write(dest / (gate.name + '-' + identity + '-client-error.json'),
-              dict(clientOrderId=identity, type=type(exc).__name__, error=diagnostic[-4000:]))
+        detail = dict(clientOrderId=identity, type=type(exc).__name__, error=diagnostic[-4000:])
+        if not diagnostic_text:
+            detail['exit'] = getattr(exc, 'returncode', None)
+        write(dest / (gate.name + '-' + identity + '-client-error.json'), detail)
         raise
     response, measured = map(json.loads, stdout.splitlines())
     return dict(**response, metrics=measured)

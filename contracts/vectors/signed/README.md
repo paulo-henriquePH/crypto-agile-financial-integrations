@@ -68,7 +68,7 @@ docker run @iso cafi-soap:s1 python tests/contracts/verify_signed_vectors.py --i
 docker run @iso cafi-spikes:s1 python tests/contracts/verify_signed_vectors.py # saída 1: falta rfc8785
 
 # Crie uma pasta de saída aprovada e separada do repositório.
-$out = Join-Path $env:LOCALAPPDATA "Temp\opencode\cafi-s1-17-$([guid]::NewGuid())"
+$out = Join-Path $env:TEMP "cafi-s1-17-$([guid]::NewGuid())"
 New-Item -ItemType Directory -Path $out | Out-Null
 docker run @iso --mount "type=bind,source=$out,target=/out" cafi-soap:s1 python contracts/vectors/signed/generate.py --out /out/fresh
 docker run @iso --mount "type=bind,source=$out,target=/out,readonly" cafi-soap:s1 python tests/contracts/verify_signed_vectors.py --corpus /out/fresh --trust /out/fresh/trust.json
