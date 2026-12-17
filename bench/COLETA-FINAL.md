@@ -1,7 +1,7 @@
 # S5-02 — Preparação e ensaio curto da ADR 0004
 
 **Rascunho não congelado. Coleta oficial bloqueada. Campanha nativa de tempos incompleta.**
-Este roteiro não altera contratos, vetores ou metodologia. O [piloto S4](PILOTO.md)
+Este roteiro não altera contratos, vetores ou metodologia. O [piloto S4](https://github.com/paulo-henriquePH/crypto-agile-financial-integrations/blob/837d82396ef04fc0b042c979d8d129271ec25ee2/bench/PILOTO.md)
 continua histórico; não use suas repetições nem sua grade exploratória como amostras finais.
 
 ## Preparar e validar sem Docker

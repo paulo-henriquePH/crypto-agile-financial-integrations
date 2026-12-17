@@ -64,7 +64,7 @@ class Accounting(unittest.TestCase):
         segments = {name for name in used if not name.startswith('size:')}
         self.assertEqual(segments, set(metrics.SEGMENTS))
         self.assertEqual({name[5:] for name in used if name.startswith('size:')}, set(metrics.SIZES))
-        table = (ROOT / 'docs/sprint-3/medidas.md').read_text(encoding='utf-8')
+        table = (ROOT / 'README.md').read_text(encoding='utf-8').split('## Dicionário de medidas', 1)[1]
         for name in [*metrics.SEGMENTS, *metrics.SIZES, *metrics.TLS_FIELDS, *metrics.PROCESS_FIELDS]:
             self.assertIn(f'`{name}`', table)
         for layer, unit, _ in metrics.SEGMENTS.values():

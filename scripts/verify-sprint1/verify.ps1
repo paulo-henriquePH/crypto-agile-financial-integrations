@@ -125,7 +125,7 @@ try {
     $checkoutStatus = Read-Git @('status', '--porcelain=v1', '--untracked-files=all')
     $pathspec = @('.dockerignore', 'contracts', 'fixtures', 'tests/contracts', 'spikes',
         'deploy/contracts', 'deploy/spikes/Dockerfile', 'deploy/spikes/versions.json')
-    $runner = @('verify.ps1', 'verify.py', 'unit_cases.py', 'README.md') |
+    $runner = @('verify.ps1', 'verify.py', 'unit_cases.py') |
         ForEach-Object { "scripts/verify-sprint1/$_" }
     $inputStatus = Read-Git (@('status', '--porcelain=v1', '--untracked-files=all', '--') + $pathspec + $runner)
     $report['source'] = [ordered]@{

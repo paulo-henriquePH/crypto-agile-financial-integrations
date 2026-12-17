@@ -53,7 +53,7 @@ def source():
     base = pilot.source()
     extra = (
         ".dockerignore", "fixtures/s3-07.json", "docs/adr/0004-recorte-coleta-final.md",
-        "docs/SPRINT-5.md", "README.md", "SPEC.md",
+        "README.md",
     )
     return {
         **base,

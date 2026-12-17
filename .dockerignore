@@ -15,5 +15,4 @@ secrets
 **/__pycache__
 **/.pytest_cache
 contracts/vectors/json/reference/node_modules
-docs/sprint-3/apresentacao/node_modules
-docs/sprint-4/apresentacao/node_modules
+docs/apresentacao/node_modules
